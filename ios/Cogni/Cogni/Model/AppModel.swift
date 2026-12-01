@@ -33,6 +33,23 @@ enum Ability: String, CaseIterable, Identifiable, Hashable {
     }
 }
 
+// The two test batteries the site offers (measurement.js). Mini first, like the
+// site's picker; the default choice is the Full test.
+enum Battery: String, CaseIterable, Identifiable {
+    case mini, full
+
+    var id: String { rawValue }
+    var name: String { self == .mini ? "Mini test" : "Full test" }
+    var short: String { self == .mini ? "Mini" : "Full" }
+    var subtests: Int { self == .mini ? 6 : 9 }
+    var minutes: Int { self == .mini ? 14 : 47 }
+    var blurb: String {
+        self == .mini
+            ? "One subtest per ability. The same report, with wider margins."
+            : "Every subtest. The most precise score and the fullest report."
+    }
+}
+
 struct Sitting: Identifiable, Hashable {
     let id: UUID
     var date: Date

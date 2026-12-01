@@ -100,3 +100,79 @@ extension Date {
     var monthName: String { formatted(.dateTime.month(.wide)) }
     var shortDay: String { formatted(.dateTime.day().month(.abbreviated)) }
 }
+
+// MARK: - The website's pill buttons
+
+// Measured from iq.css (.mdash-pillar-view / .home-cta.is-special / .iq-accent-pill):
+// 135° teal gradient at ~90%, 1px teal hairline, an inset top highlight, two
+// soft teal shadows, white semibold text with a leading arrow, 0.97 on press.
+extension Color {
+    nonisolated static let cogniTealDeep = Color(red: 15 / 255, green: 118 / 255, blue: 110 / 255)    // rgb(15,118,110)
+    nonisolated static let cogniTealBright = Color(red: 20 / 255, green: 184 / 255, blue: 166 / 255)  // rgb(20,184,166)
+}
+
+extension LinearGradient {
+    nonisolated static var cogniPill: LinearGradient {
+        LinearGradient(colors: [Color.cogniTealDeep.opacity(0.92), Color.cogniTealBright.opacity(0.88)],
+                       startPoint: .topLeading, endPoint: .bottomTrailing)
+    }
+}
+
+enum CogniPillSize { case regular, compact }
+
+struct CogniPillButtonStyle: ButtonStyle {
+    var size: CogniPillSize = .regular
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: size == .regular ? 15 : 13, weight: .semibold))
+            .lineLimit(1)
+            .foregroundStyle(.white)
+            .padding(.horizontal, size == .regular ? 18 : 14)
+            .padding(.vertical, size == .regular ? 13 : 9)
+            .frame(minHeight: size == .regular ? 46 : 34)
+            .background(LinearGradient.cogniPill, in: Capsule())
+            .overlay { Capsule().strokeBorder(Color.cogniTealBright.opacity(0.35), lineWidth: 1) }
+            .overlay {
+                Capsule().strokeBorder(
+                    LinearGradient(colors: [.white.opacity(0.28), .clear], startPoint: .top, endPoint: .center),
+                    lineWidth: 1)
+            }
+            .shadow(color: Color.cogniTealDeep.opacity(0.28), radius: 16, y: 8)
+            .shadow(color: Color.cogniTealDeep.opacity(0.18), radius: 4, y: 2)
+            .contentShape(Capsule())
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .animation(.easeOut(duration: 0.2), value: configuration.isPressed)
+    }
+}
+
+// The quiet partner: card fill, one hairline, primary text. For "Retake", "Practice".
+struct CogniQuietButtonStyle: ButtonStyle {
+    var size: CogniPillSize = .regular
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: size == .regular ? 15 : 13, weight: .semibold))
+            .lineLimit(1)
+            .foregroundStyle(.primary)
+            .padding(.horizontal, size == .regular ? 18 : 14)
+            .padding(.vertical, size == .regular ? 13 : 9)
+            .frame(minHeight: size == .regular ? 46 : 34)
+            .background(.card, in: Capsule())
+            .overlay { Capsule().strokeBorder(.primary.opacity(0.12), lineWidth: 1) }
+            .contentShape(Capsule())
+            .opacity(configuration.isPressed ? 0.7 : 1)
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .animation(.easeOut(duration: 0.2), value: configuration.isPressed)
+    }
+}
+
+extension ButtonStyle where Self == CogniPillButtonStyle {
+    static var cogniPill: CogniPillButtonStyle { CogniPillButtonStyle() }
+    static func cogniPill(_ size: CogniPillSize) -> CogniPillButtonStyle { CogniPillButtonStyle(size: size) }
+}
+
+extension ButtonStyle where Self == CogniQuietButtonStyle {
+    static var cogniQuiet: CogniQuietButtonStyle { CogniQuietButtonStyle() }
+    static func cogniQuiet(_ size: CogniPillSize) -> CogniQuietButtonStyle { CogniQuietButtonStyle(size: size) }
+}

@@ -427,12 +427,11 @@ private struct StepSheet: View {
                     if !needsPass && !step.done { model.markCurrentDone() }
                     dismiss()
                 } label: {
-                    Text(step.done ? "Done" : needsPass ? "Get Cogni Pass" : step.kind == .iq ? "Take the IQ test" : step.kind == .retest ? "Retake the IQ test" : "Start")
-                        .font(.headline)
+                    Label(step.done ? "Done" : needsPass ? "Get Cogni Pass" : step.kind == .iq ? "Take the IQ test" : step.kind == .retest ? "Retake the IQ test" : "Start",
+                          systemImage: needsPass ? "lock.fill" : "arrow.right")
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 6)
                 }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.cogniPill)
                 .disabled(step.done)
             }
             .padding(20)

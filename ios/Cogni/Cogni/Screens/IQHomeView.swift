@@ -1,18 +1,23 @@
 import SwiftUI
 
-// The IQ tab: the due nudge, the latest score, the six abilities, history.
+// The IQ tab: the test card (due nudge + Full / Mini choice), the latest
+// score, the six abilities, history.
 struct IQHomeView: View {
     @Environment(AppModel.self) private var model
+    @AppStorage("iqBattery") private var batteryRaw = Battery.full.rawValue
     @State private var showBrief = false
     @State private var dueDismissed = false
+
+    private var battery: Battery { Battery(rawValue: batteryRaw) ?? .full }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 14) {
-                    if model.testDueThisMonth && !dueDismissed {
-                        DueCard(onTake: { showBrief = true }, onLater: { dueDismissed = true })
-                    }
+                    TestCard(batteryRaw: $batteryRaw,
+                             due: model.testDueThisMonth && !dueDismissed,
+                             onTake: { showBrief = true },
+                             onLater: { withAnimation(.snappy) { dueDismissed = true } })
                     ScoreCard(onTake: { showBrief = true })
                     AbilitiesCard()
                     HistoryCard()
@@ -29,7 +34,7 @@ struct IQHomeView: View {
                 }
             }
             .sheet(isPresented: $showBrief) {
-                TestBriefSheet()
+                TestBriefSheet(battery: battery)
                     .presentationDetents([.medium])
                     .presentationDragIndicator(.visible)
             }
@@ -37,42 +42,109 @@ struct IQHomeView: View {
     }
 }
 
-// Mirrors the web's due-test card: compact, centred, one teal action.
-private struct DueCard: View {
+// The site's measure hub on one card: the monthly nudge when a sitting is due,
+// the Full / Mini choice always, one teal action.
+private struct TestCard: View {
     @Environment(AppModel.self) private var model
+    @Binding var batteryRaw: String
+    var due: Bool
     var onTake: () -> Void
     var onLater: () -> Void
 
+    private var battery: Battery { Battery(rawValue: batteryRaw) ?? .full }
+
     var body: some View {
         let first = model.sittings.isEmpty
-        VStack(spacing: 8) {
-            TealOrb(symbol: "brain.head.profile")
-                .padding(.bottom, 4)
-            Eyebrow(first ? "Your first sitting" : "\(Date.now.monthName) sitting", tint: .cogniTeal)
-            Text(first ? "You haven't taken your IQ test yet" : "Your \(Date.now.monthName) IQ test is due")
-                .font(.title3.weight(.semibold))
-                .multilineTextAlignment(.center)
-            Text(first
-                 ? "Six abilities, one score, and the plan tunes itself to the result."
-                 : "One sitting a month keeps your score and your plan honest. The Mini takes about 15 minutes.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: 300)
-            Button(action: onTake) {
-                Text("Take the test")
-                    .font(.subheadline.weight(.semibold))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 4)
+        VStack(spacing: 10) {
+            if due {
+                TealOrb(symbol: "brain.head.profile")
+                    .padding(.bottom, 2)
+                Eyebrow(first ? "Your first sitting" : "\(Date.now.monthName) sitting", tint: .cogniTeal)
+                Text(first ? "You haven't taken your IQ test yet" : "Your \(Date.now.monthName) IQ test is due")
+                    .font(.title3.weight(.semibold))
+                    .multilineTextAlignment(.center)
+                Text(first
+                     ? "Six abilities, one score, and the plan tunes itself to the result."
+                     : "One sitting a month keeps your score and your plan honest.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: 300)
+            } else {
+                Eyebrow("Next sitting")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text("Six abilities, one score. The Full test, or the Mini in about \(Battery.mini.minutes) minutes.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .buttonStyle(.glassProminent)
-            .padding(.top, 8)
-            Button("Not now", action: onLater)
-                .font(.footnote)
+            BatteryPicker(selection: $batteryRaw)
+                .padding(.top, due ? 8 : 4)
+            Text(battery.blurb)
+                .font(.caption)
                 .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .contentTransition(.opacity)
+                .animation(.easeInOut(duration: 0.2), value: batteryRaw)
+            Button(action: onTake) {
+                Label("Take the \(battery.name)", systemImage: "arrow.right")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.cogniPill)
+            .padding(.top, 4)
+            if due {
+                Button("Not now", action: onLater)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .padding(.top, 2)
+            }
         }
         .frame(maxWidth: .infinity)
-        .cogniCard(padding: 22)
+        .cogniCard(padding: 20)
+    }
+}
+
+// The site's sliding segmented control: two options, the white thumb slides.
+private struct BatteryPicker: View {
+    @Binding var selection: String
+    @Namespace private var thumb
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(Battery.allCases) { b in
+                let active = selection == b.rawValue
+                Button {
+                    withAnimation(.snappy(duration: 0.28)) { selection = b.rawValue }
+                } label: {
+                    VStack(spacing: 2) {
+                        Text(b.name)
+                            .font(.subheadline.weight(.semibold))
+                        Text("\(b.subtests) subtests · ~\(b.minutes) min")
+                            .font(.caption2)
+                            .foregroundStyle(active ? .secondary : .tertiary)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 9)
+                    .background {
+                        if active {
+                            Capsule()
+                                .fill(.card)
+                                .shadow(color: .black.opacity(0.08), radius: 6, y: 2)
+                                .matchedGeometryEffect(id: "thumb", in: thumb)
+                        }
+                    }
+                    .foregroundStyle(active ? .primary : .secondary)
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(active ? .isSelected : [])
+            }
+        }
+        .padding(4)
+        .background(.primary.opacity(0.06), in: Capsule())
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Which test")
     }
 }
 
@@ -88,41 +160,44 @@ private struct ScoreCard: View {
                     Spacer()
                     Pill(model.hasPass ? "Cogni Pass" : "Free", tint: model.hasPass ? .cogniTeal : .primary)
                 }
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text(model.hasPass ? "\(latest.score)" : "108")
-                        .font(.system(size: 68, weight: .bold, design: .rounded))
-                        .monospacedDigit()
-                        .blur(radius: model.hasPass ? 0 : 8)
-                        .accessibilityLabel(model.hasPass ? "IQ \(latest.score)" : "IQ score hidden until Cogni Pass")
-                    VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .center, spacing: 14) {
+                    if model.hasPass {
+                        Text(verbatim: "\(latest.score)")
+                            .font(.system(size: 64, weight: .bold, design: .rounded))
+                            .monospacedDigit()
+                            .accessibilityLabel("IQ \(latest.score)")
+                    } else {
+                        DecoyScore(fontSize: 64, blur: 9)
+                            .accessibilityElement()
+                            .accessibilityLabel("IQ score hidden until Cogni Pass")
+                    }
+                    VStack(alignment: .leading, spacing: 3) {
                         Text(model.hasPass ? latest.descriptor : "Score with Cogni Pass")
                             .font(.headline)
                         Text(model.hasPass ? "\(latest.percentile)th percentile" : "Taken · six abilities measured")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
+                    Spacer(minLength: 0)
                 }
                 HStack(spacing: 10) {
                     Button {
                     } label: {
-                        Label("View breakdown", systemImage: "chart.bar.fill")
-                            .font(.subheadline.weight(.semibold))
-                            .padding(.horizontal, 4)
-                            .padding(.vertical, 3)
+                        Label("View breakdown", systemImage: "arrow.right")
                     }
-                    .buttonStyle(.glassProminent)
+                    .buttonStyle(.cogniPill(.compact))
                     Button("Retake", action: onTake)
-                        .buttonStyle(.glass)
+                        .buttonStyle(.cogniQuiet(.compact))
+                    Spacer(minLength: 0)
                 }
+                .padding(.top, 2)
             } else {
                 Eyebrow("No sitting yet")
-                Text("Take your baseline")
-                    .font(.title2.weight(.semibold))
-                Text("About 15 minutes. The plan is built from the result.")
+                Text("Your score lands here")
+                    .font(.title3.weight(.semibold))
+                Text("One number, six ability indices and a percentile, after your first test.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
-                Button("Take the Mini test", action: onTake)
-                    .buttonStyle(.glassProminent)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -150,8 +225,12 @@ private struct AbilitiesCard: View {
                     Gauge(value: Double(value), in: 55...145) {
                         Text(ability.title)
                     } currentValueLabel: {
-                        Text(model.hasPass ? "\(value)" : "···")
-                            .monospacedDigit()
+                        if model.hasPass || model.latest == nil {
+                            Text(model.latest == nil ? "—" : "\(value)")
+                                .monospacedDigit()
+                        } else {
+                            DecoyScore(fontSize: 13, blur: 3, weight: .semibold)
+                        }
                     }
                     .gaugeStyle(.accessoryLinearCapacity)
                     .tint(Color.cogniTeal)
@@ -183,9 +262,13 @@ private struct HistoryCard: View {
                             .font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Text(model.hasPass ? "\(sitting.score)" : "···")
-                        .font(.subheadline.weight(.semibold))
-                        .monospacedDigit()
+                    if model.hasPass {
+                        Text(verbatim: "\(sitting.score)")
+                            .font(.subheadline.weight(.semibold))
+                            .monospacedDigit()
+                    } else {
+                        DecoyScore(fontSize: 15, blur: 3.5, weight: .semibold)
+                    }
                     Image(systemName: "chevron.right")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.tertiary)
@@ -197,9 +280,10 @@ private struct HistoryCard: View {
     }
 }
 
-// The subtest brief, as a native half sheet instead of a centred dialog.
+// The test brief, as a native half sheet instead of a centred dialog.
 struct TestBriefSheet: View {
     @Environment(\.dismiss) private var dismiss
+    var battery: Battery = .full
 
     var body: some View {
         NavigationStack {
@@ -207,8 +291,10 @@ struct TestBriefSheet: View {
                 HStack(spacing: 14) {
                     TealOrb(symbol: "brain.head.profile", size: 52)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Cogni Mini").font(.title3.weight(.semibold))
-                        Text("About 15 minutes · six abilities").foregroundStyle(.secondary).font(.subheadline)
+                        Text("Cogni \(battery.name)").font(.title3.weight(.semibold))
+                        Text("\(battery.subtests) subtests · about \(battery.minutes) minutes · six abilities")
+                            .foregroundStyle(.secondary)
+                            .font(.subheadline)
                     }
                 }
                 VStack(alignment: .leading, spacing: 10) {
@@ -220,12 +306,10 @@ struct TestBriefSheet: View {
                 Button {
                     dismiss()
                 } label: {
-                    Text("Start")
-                        .font(.headline)
+                    Label("Start the \(battery.name)", systemImage: "arrow.right")
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 6)
                 }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.cogniPill)
             }
             .padding(20)
             .navigationTitle("Before you start")
