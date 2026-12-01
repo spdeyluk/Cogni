@@ -423,16 +423,28 @@ private struct StepSheet: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                Button {
-                    if !needsPass && !step.done { model.markCurrentDone() }
-                    dismiss()
-                } label: {
-                    Label(step.done ? "Done" : needsPass ? "Get Cogni Pass" : step.kind == .iq ? "Take the IQ test" : step.kind == .retest ? "Retake the IQ test" : "Start",
-                          systemImage: needsPass ? "lock.fill" : "arrow.right")
-                        .frame(maxWidth: .infinity)
+                if step.done {
+                    // A finished step has nothing to start: say so, and offer the way out.
+                    Label("Completed", systemImage: "checkmark.circle.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Color.cogniTeal)
+                    Button {
+                        dismiss()
+                    } label: {
+                        Text("Close").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.cogniQuiet)
+                } else {
+                    Button {
+                        if !needsPass { model.markCurrentDone() }
+                        dismiss()
+                    } label: {
+                        Label(needsPass ? "Get Cogni Pass" : step.kind == .iq ? "Take the IQ test" : step.kind == .retest ? "Retake the IQ test" : "Start",
+                              systemImage: needsPass ? "lock.fill" : "arrow.right")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.cogniPill)
                 }
-                .buttonStyle(.cogniPill)
-                .disabled(step.done)
             }
             .padding(20)
             .toolbar {

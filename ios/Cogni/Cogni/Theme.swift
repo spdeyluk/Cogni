@@ -140,6 +140,7 @@ enum CogniPillSize { case regular, compact }
 
 struct CogniPillButtonStyle: ButtonStyle {
     var size: CogniPillSize = .regular
+    @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -159,6 +160,7 @@ struct CogniPillButtonStyle: ButtonStyle {
             .shadow(color: Color.cogniTealDeep.opacity(0.28), radius: 16, y: 8)
             .shadow(color: Color.cogniTealDeep.opacity(0.18), radius: 4, y: 2)
             .contentShape(Capsule())
+            .opacity(isEnabled ? 1 : 0.45)
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .animation(.easeOut(duration: 0.2), value: configuration.isPressed)
     }
@@ -167,6 +169,7 @@ struct CogniPillButtonStyle: ButtonStyle {
 // The quiet partner: card fill, one hairline, primary text. For "Retake", "Practice".
 struct CogniQuietButtonStyle: ButtonStyle {
     var size: CogniPillSize = .regular
+    @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -179,7 +182,7 @@ struct CogniQuietButtonStyle: ButtonStyle {
             .background(.card, in: Capsule())
             .overlay { Capsule().strokeBorder(.primary.opacity(0.12), lineWidth: 1) }
             .contentShape(Capsule())
-            .opacity(configuration.isPressed ? 0.7 : 1)
+            .opacity(!isEnabled ? 0.45 : configuration.isPressed ? 0.7 : 1)
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .animation(.easeOut(duration: 0.2), value: configuration.isPressed)
     }
