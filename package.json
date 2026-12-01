@@ -11,10 +11,7 @@
     "build": "node scripts/build-web.js",
     "serve": "node server.js",
     "test": "node --test",
-    "postinstall": "patch-package",
-    "mobile:prepare": "node scripts/prepare-mobile.js",
-    "ios:sync": "npm run mobile:prepare && npx cap sync ios",
-    "ios:open": "npx cap open ios"
+    "postinstall": "patch-package"
   },
   "dependencies": {
     "@capacitor-community/apple-sign-in": "^7.1.0",
