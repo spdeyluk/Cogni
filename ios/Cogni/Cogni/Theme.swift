@@ -15,9 +15,27 @@ extension LinearGradient {
     }
 }
 
+// Surfaces. Light is the system grouped palette; dark is the site's dark
+// theme (luxe.css): --bg #141416, --surface #1b1b1e, --surface-2 #232327,
+// a dark grey rather than iOS's pure black.
+extension Color {
+    nonisolated private static func dynamic(dark: (CGFloat, CGFloat, CGFloat), light: UIColor) -> Color {
+        Color(uiColor: UIColor { trait in
+            trait.userInterfaceStyle == .dark
+                ? UIColor(red: dark.0 / 255, green: dark.1 / 255, blue: dark.2 / 255, alpha: 1)
+                : light
+        })
+    }
+
+    nonisolated static var cogniScreen: Color { dynamic(dark: (0x14, 0x14, 0x16), light: .systemGroupedBackground) }
+    nonisolated static var cogniCard: Color { dynamic(dark: (0x1b, 0x1b, 0x1e), light: .secondarySystemGroupedBackground) }
+    nonisolated static var cogniRaised: Color { dynamic(dark: (0x23, 0x23, 0x27), light: .tertiarySystemGroupedBackground) }
+}
+
 extension ShapeStyle where Self == Color {
-    static var screen: Color { Color(.systemGroupedBackground) }
-    static var card: Color { Color(.secondarySystemGroupedBackground) }
+    static var screen: Color { .cogniScreen }
+    static var card: Color { .cogniCard }
+    static var raised: Color { .cogniRaised }
 }
 
 // A website card: white surface, 22pt continuous corners, one hairline.

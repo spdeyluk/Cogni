@@ -94,6 +94,9 @@ struct ProfileView: View {
                 #endif
             }
             .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .background(.screen)
+            .listRowBackground(Color.card)
             .navigationTitle("Profile")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {

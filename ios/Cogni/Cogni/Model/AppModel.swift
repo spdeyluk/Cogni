@@ -105,7 +105,7 @@ enum ExerciseTier: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .strongest: "Strongest evidence"
+        case .strongest: "Most effective"
         case .solid: "Good carry-over"
         case .light: "Light work"
         }

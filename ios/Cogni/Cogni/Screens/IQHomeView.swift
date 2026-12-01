@@ -112,9 +112,7 @@ private struct BatteryPicker: View {
     @Environment(\.colorScheme) private var scheme
 
     // White on the light card; one step lighter than the card in the dark.
-    private var thumbFill: Color {
-        scheme == .dark ? Color(.tertiarySystemGroupedBackground) : Color(.secondarySystemGroupedBackground)
-    }
+    private var thumbFill: Color { scheme == .dark ? .cogniRaised : .cogniCard }
 
     var body: some View {
         HStack(spacing: 0) {
