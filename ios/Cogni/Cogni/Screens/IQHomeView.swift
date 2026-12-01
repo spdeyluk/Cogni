@@ -109,6 +109,12 @@ private struct TestCard: View {
 private struct BatteryPicker: View {
     @Binding var selection: String
     @Namespace private var thumb
+    @Environment(\.colorScheme) private var scheme
+
+    // White on the light card; one step lighter than the card in the dark.
+    private var thumbFill: Color {
+        scheme == .dark ? Color(.tertiarySystemGroupedBackground) : Color(.secondarySystemGroupedBackground)
+    }
 
     var body: some View {
         HStack(spacing: 0) {
@@ -129,8 +135,8 @@ private struct BatteryPicker: View {
                     .background {
                         if active {
                             Capsule()
-                                .fill(.card)
-                                .shadow(color: .black.opacity(0.08), radius: 6, y: 2)
+                                .fill(thumbFill)
+                                .shadow(color: .black.opacity(scheme == .dark ? 0.3 : 0.08), radius: 6, y: 2)
                                 .matchedGeometryEffect(id: "thumb", in: thumb)
                         }
                     }

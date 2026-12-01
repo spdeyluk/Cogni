@@ -4,7 +4,7 @@ import SwiftUI
 // app on purpose. Identity on top, this month's numbers, Pass, settings.
 struct ProfileView: View {
     @Environment(AppModel.self) private var model
-    @AppStorage("appearance") private var appearance = "system"
+    @AppStorage("appearance") private var appearance = "dark"
     @AppStorage("reminders") private var reminders = true
 
     var body: some View {
@@ -101,7 +101,6 @@ struct ProfileView: View {
                 }
             }
         }
-        .preferredColorScheme(appearance == "light" ? .light : appearance == "dark" ? .dark : nil)
     }
 }
 

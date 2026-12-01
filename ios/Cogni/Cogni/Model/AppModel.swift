@@ -96,6 +96,30 @@ enum PlanRow: Identifiable, Hashable {
     }
 }
 
+// Exercises are ordered by how well they transfer, not by what they look
+// like: the drills with the best evidence for fluid reasoning come first.
+enum ExerciseTier: String, CaseIterable, Identifiable {
+    case strongest, solid, light
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .strongest: "Strongest evidence"
+        case .solid: "Good carry-over"
+        case .light: "Light work"
+        }
+    }
+
+    var blurb: String {
+        switch self {
+        case .strongest: "The best transfer to fluid reasoning. Do these first."
+        case .solid: "Working memory and number work. Reliable gains in their own index."
+        case .light: "Warm-ups and attention. Useful, not where the IQ points come from."
+        }
+    }
+}
+
 struct Exercise: Identifiable, Hashable {
     let id: String
     var name: String
@@ -103,6 +127,59 @@ struct Exercise: Identifiable, Hashable {
     var minutes: Int
     var symbol: String
     var free: Bool
+    var tier: ExerciseTier
+}
+
+struct Friend: Identifiable, Hashable {
+    let id: String
+    var name: String
+    var handle: String
+}
+
+struct FriendScore: Identifiable, Hashable {
+    let friend: Friend
+    var score: Int
+    var id: String { friend.id }
+}
+
+// What a finished session hands to the result screen.
+struct SessionResult: Hashable {
+    var exerciseId: String
+    var score: Int
+    var level: String
+    var best: Int
+    var average: Int
+    var accuracy: Int
+    var trials: Int
+    var minutes: Int
+    var friends: [FriendScore]
+}
+
+// A routine is an ordered stack of exercise blocks, each with its minutes.
+struct RoutineBlock: Identifiable, Hashable {
+    let exerciseId: String
+    var minutes: Int
+    var id: String { exerciseId }
+}
+
+struct Routine: Identifiable, Hashable {
+    let id: String
+    var name: String
+    var blurb: String
+    var symbol: String
+    var blocks: [RoutineBlock]
+    var free: Bool
+
+    var minutes: Int { blocks.reduce(0) { $0 + $1.minutes } }
+
+    init(id: String, name: String, blurb: String, symbol: String, free: Bool, blocks: [(String, Int)]) {
+        self.id = id
+        self.name = name
+        self.blurb = blurb
+        self.symbol = symbol
+        self.free = free
+        self.blocks = blocks.map { RoutineBlock(exerciseId: $0.0, minutes: $0.1) }
+    }
 }
 
 // MARK: - App state (sample data until Supabase is wired in)
@@ -210,17 +287,70 @@ final class AppModel {
     }
 
     static let exercises: [Exercise] = [
-        Exercise(id: "seqrecall", name: "Sequence Memory", domain: "Memory", minutes: 5, symbol: "list.number", free: true),
-        Exercise(id: "gridmemory", name: "Grid Memory", domain: "Memory", minutes: 5, symbol: "square.grid.3x3.fill", free: true),
-        Exercise(id: "numrecall", name: "Number Recall", domain: "Memory", minutes: 4, symbol: "textformat.123", free: false),
-        Exercise(id: "nback", name: "N-Back", domain: "Memory", minutes: 6, symbol: "arrow.uturn.backward.circle.fill", free: false),
-        Exercise(id: "verbal", name: "Word Memory", domain: "Verbal", minutes: 5, symbol: "character.book.closed.fill", free: false),
-        Exercise(id: "fallacy", name: "Spot the Fallacy", domain: "Verbal", minutes: 6, symbol: "bubble.left.and.exclamationmark.bubble.right.fill", free: false),
-        Exercise(id: "reaction", name: "Reaction Time", domain: "Speed", minutes: 3, symbol: "bolt.fill", free: true),
-        Exercise(id: "cct", name: "Cognitive Control", domain: "Speed", minutes: 6, symbol: "arrow.left.arrow.right", free: false),
-        Exercise(id: "ict", name: "Inhibitory Control", domain: "Speed", minutes: 6, symbol: "hand.raised.fill", free: false),
-        Exercise(id: "mentalmath", name: "Mental Math", domain: "Math", minutes: 5, symbol: "plus.forwardslash.minus", free: true),
-        Exercise(id: "rrt", name: "Relational Reasoning", domain: "Reasoning", minutes: 6, symbol: "point.3.connected.trianglepath.dotted", free: false),
-        Exercise(id: "patience", name: "Patience", domain: "Attention", minutes: 4, symbol: "hourglass", free: false)
+        Exercise(id: "nback", name: "N-Back", domain: "Memory", minutes: 6, symbol: "arrow.uturn.backward.circle.fill", free: false, tier: .strongest),
+        Exercise(id: "rrt", name: "Relational Reasoning", domain: "Reasoning", minutes: 6, symbol: "point.3.connected.trianglepath.dotted", free: false, tier: .strongest),
+        Exercise(id: "cct", name: "Cognitive Control", domain: "Speed", minutes: 6, symbol: "arrow.left.arrow.right", free: false, tier: .strongest),
+        Exercise(id: "ict", name: "Inhibitory Control", domain: "Speed", minutes: 6, symbol: "hand.raised.fill", free: false, tier: .strongest),
+        Exercise(id: "mentalmath", name: "Mental Math", domain: "Math", minutes: 5, symbol: "plus.forwardslash.minus", free: true, tier: .solid),
+        Exercise(id: "seqrecall", name: "Sequence Memory", domain: "Memory", minutes: 5, symbol: "list.number", free: true, tier: .solid),
+        Exercise(id: "gridmemory", name: "Grid Memory", domain: "Memory", minutes: 5, symbol: "square.grid.3x3.fill", free: true, tier: .solid),
+        Exercise(id: "numrecall", name: "Number Recall", domain: "Memory", minutes: 4, symbol: "textformat.123", free: false, tier: .solid),
+        Exercise(id: "verbal", name: "Word Memory", domain: "Verbal", minutes: 5, symbol: "character.book.closed.fill", free: false, tier: .solid),
+        Exercise(id: "fallacy", name: "Spot the Fallacy", domain: "Verbal", minutes: 6, symbol: "bubble.left.and.exclamationmark.bubble.right.fill", free: false, tier: .light),
+        Exercise(id: "reaction", name: "Reaction Time", domain: "Speed", minutes: 3, symbol: "bolt.fill", free: true, tier: .light),
+        Exercise(id: "patience", name: "Patience", domain: "Attention", minutes: 4, symbol: "hourglass", free: false, tier: .light)
+    ]
+
+    static let friends: [Friend] = [
+        Friend(id: "nora", name: "Nora", handle: "nora.k"),
+        Friend(id: "tomasz", name: "Tomasz", handle: "tomasz"),
+        Friend(id: "mina", name: "Mina", handle: "mina"),
+        Friend(id: "elliot", name: "Elliot", handle: "elliot")
+    ]
+
+    // A deterministic stand-in for a real session, until the exercises run.
+    static func sampleResult(for exercise: Exercise) -> SessionResult {
+        var h: UInt32 = 2_166_136_261
+        for b in exercise.id.utf8 { h = (h ^ UInt32(b)) &* 16_777_619 }
+        func next() -> Int { h = h &* 1_103_515_245 &+ 12345; return Int((h >> 16) & 0x7fff) }
+        let score = 62 + next() % 33
+        let best = max(score, score - 3 + next() % 9)
+        let level: String = switch exercise.id {
+        case "nback": "2-back"
+        case "rrt": "3 premises"
+        case "cct", "ict": "Level \(3 + next() % 3)"
+        default: "Round \(4 + next() % 5)"
+        }
+        return SessionResult(
+            exerciseId: exercise.id, score: score, level: level, best: best,
+            average: score - 3 - next() % 9, accuracy: 70 + next() % 28, trials: 24 + next() % 30,
+            minutes: exercise.minutes,
+            friends: friends.map { FriendScore(friend: $0, score: 55 + next() % 42) }
+        )
+    }
+
+    static func exercise(_ id: String) -> Exercise? { exercises.first { $0.id == id } }
+
+    // The site ships the Daily detox; the rest are stacks built the same way,
+    // each aimed at one thing. Minutes come from the catalog's block sizes.
+    static let routines: [Routine] = [
+        Routine(id: "daily-detox", name: "Daily detox", blurb: "Every exercise once, easiest settings. A short reset for the day.",
+                symbol: "sun.max.fill", free: true,
+                blocks: [("nback", 3), ("rrt", 3), ("cct", 2), ("ict", 2), ("gridmemory", 1), ("seqrecall", 1), ("numrecall", 1), ("verbal", 1), ("reaction", 1)]),
+        Routine(id: "morning-primer", name: "Morning primer", blurb: "Processing speed first thing. Fast and light, before the phone.",
+                symbol: "sunrise.fill", free: false,
+                blocks: [("reaction", 2), ("cct", 3), ("mentalmath", 3)]),
+        Routine(id: "working-memory", name: "Working memory block", blurb: "The four memory drills back to back. The index that moves fastest.",
+                symbol: "brain.fill", free: false,
+                blocks: [("nback", 4), ("seqrecall", 4), ("numrecall", 3), ("gridmemory", 3)]),
+        Routine(id: "deep-focus", name: "Deep focus", blurb: "Attention and inhibition. The antidote to the scroll.",
+                symbol: "scope", free: false,
+                blocks: [("patience", 8), ("ict", 6), ("cct", 6)]),
+        Routine(id: "reasoning-gym", name: "Reasoning gym", blurb: "Fluid and quantitative reasoning, with a verbal twist.",
+                symbol: "puzzlepiece.fill", free: false,
+                blocks: [("rrt", 6), ("fallacy", 6), ("mentalmath", 4)]),
+        Routine(id: "wind-down", name: "Wind-down", blurb: "Slow and quiet. Ten minutes before bed instead of the feed.",
+                symbol: "moon.stars.fill", free: false,
+                blocks: [("patience", 6), ("verbal", 4)])
     ]
 }
