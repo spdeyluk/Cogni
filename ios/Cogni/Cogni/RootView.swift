@@ -1,10 +1,10 @@
 import SwiftUI
 
 enum AppTab: Hashable {
-    case iq, plan, exercises, battle, profile
+    case iq, plan, exercises, profile
 }
 
-// The five sections, same order as the site's top bar. The tab bar is the
+// The four sections, same order as the site's top bar (Battle is parked for now). The tab bar is the
 // system one: it floats on Liquid Glass, shrinks on scroll, and on the Plan
 // tab carries the "Start" bar as its bottom accessory (the Music MiniPlayer
 // pattern) instead of a hand-made sticky button.
@@ -15,7 +15,6 @@ struct RootView: View {
         switch UserDefaults.standard.string(forKey: "tab") {
         case "plan": .plan
         case "exercises": .exercises
-        case "battle": .battle
         case "profile": .profile
         default: .iq
         }
@@ -31,9 +30,6 @@ struct RootView: View {
             }
             Tab("Exercises", systemImage: "square.grid.2x2.fill", value: .exercises) {
                 ExercisesView()
-            }
-            Tab("Battle", systemImage: "bolt.fill", value: .battle) {
-                BattleView()
             }
             Tab("Profile", systemImage: "person.crop.circle.fill", value: .profile) {
                 ProfileView()

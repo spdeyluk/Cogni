@@ -38,7 +38,6 @@ struct ProfileView: View {
                     LabeledContent("IQ", value: model.hasPass ? (model.latest.map { "\($0.score)" } ?? "—") : "Pass")
                     LabeledContent("Sittings", value: "\(model.sittings.count)")
                     LabeledContent("Days trained", value: "\(model.daysTrained)")
-                    LabeledContent("Battle rating", value: "\(model.battleRating)")
                 }
 
                 if !model.hasPass {

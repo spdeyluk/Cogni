@@ -98,8 +98,6 @@ final class AppModel {
     var sittings: [Sitting]
     var steps: [PlanStep]
     var daysTrained = 0
-    var battleRating = 1200
-    var battleRecord = (wins: 0, losses: 0)
 
     static let planName = "Your plan to reverse brainrot"
     static let weekThemes: [(name: String, blurb: String)] = [
