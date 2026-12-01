@@ -106,7 +106,7 @@ private struct TestCard: View {
 }
 
 // The site's sliding segmented control: two options, the white thumb slides.
-private struct BatteryPicker: View {
+struct BatteryPicker: View {
     @Binding var selection: String
     @Namespace private var thumb
     @Environment(\.colorScheme) private var scheme
@@ -186,6 +186,7 @@ private struct ScoreCard: View {
                 }
                 HStack(spacing: 10) {
                     Button {
+                        if !model.hasPass { model.requestPass() }
                     } label: {
                         Label("View breakdown", systemImage: "arrow.right")
                     }

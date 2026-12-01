@@ -5,6 +5,7 @@ import SwiftUI
 struct ProfileView: View {
     @Environment(AppModel.self) private var model
     @AppStorage("appearance") private var appearance = "dark"
+    @AppStorage("onboarded") private var onboarded = false
     @AppStorage("reminders") private var reminders = true
 
     var body: some View {
@@ -43,6 +44,7 @@ struct ProfileView: View {
                 if !model.hasPass {
                     Section {
                         Button {
+                            model.requestPass()
                         } label: {
                             HStack(spacing: 12) {
                                 TealOrb(symbol: "sparkles", size: 36)
@@ -53,7 +55,9 @@ struct ProfileView: View {
                                         .foregroundStyle(.secondary)
                                 }
                                 Spacer()
-                                Text("$15.99/mo").font(.subheadline.weight(.semibold))
+                                Image(systemName: "chevron.right")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.tertiary)
                             }
                         }
                         .tint(.primary)
@@ -90,6 +94,7 @@ struct ProfileView: View {
                     ))
                     Button("Complete current step") { model.markCurrentDone() }
                     Button("Reset plan") { model.resetPlan() }
+                    Button("Replay onboarding") { onboarded = false }
                 }
                 #endif
             }

@@ -192,6 +192,9 @@ final class AppModel {
     var sittings: [Sitting]
     var steps: [PlanStep]
     var daysTrained = 0
+    // The Pass offer. Presented app-wide from RootView; a sheet asks for it
+    // after it dismisses, so the cover can take the screen.
+    var paywallPresented = false
 
     static let planName = "Your plan to reverse brainrot"
     static let weekThemes: [(name: String, blurb: String)] = [
@@ -207,6 +210,19 @@ final class AppModel {
         hasPass = defaults.bool(forKey: "hasPass")
         sittings = defaults.bool(forKey: "noSitting") ? [] : [AppModel.sampleSitting()]
         steps = AppModel.samplePlan()
+        paywallPresented = defaults.bool(forKey: "paywall")
+    }
+
+    func requestPass(afterDismiss: Bool = false) {
+        guard !hasPass else { return }
+        if afterDismiss {
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(450))
+                paywallPresented = true
+            }
+        } else {
+            paywallPresented = true
+        }
     }
 
     // MARK: Derived

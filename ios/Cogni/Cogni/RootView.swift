@@ -10,6 +10,9 @@ enum AppTab: Hashable {
 // pattern) instead of a hand-made sticky button.
 struct RootView: View {
     @Environment(AppModel.self) private var model
+    @AppStorage("onboarded") private var onboarded = false
+    // `-onboarding 1` forces the intro; `-onboarded 1` suppresses it for screenshots.
+    @State private var showOnboarding = UserDefaults.standard.bool(forKey: "onboarding")
     // `-tab plan` as a launch argument opens on that tab (used by the screenshot script).
     @State private var tab: AppTab = {
         switch UserDefaults.standard.string(forKey: "tab") {
@@ -21,6 +24,7 @@ struct RootView: View {
     }()
 
     var body: some View {
+        @Bindable var model = model
         TabView(selection: $tab) {
             Tab("IQ Test", systemImage: "brain.head.profile", value: .iq) {
                 IQHomeView()
@@ -39,6 +43,23 @@ struct RootView: View {
         .tabViewBottomAccessory(isEnabled: tab == .plan) {
             PlanStartBar()
         }
+        .fullScreenCover(isPresented: $model.paywallPresented) {
+            PaywallView(onClose: { model.paywallPresented = false })
+        }
+        .overlay {
+            // A second presentation needs its own host view.
+            Color.clear
+                .allowsHitTesting(false)
+                .fullScreenCover(isPresented: $showOnboarding) {
+                    OnboardingView { startTest in
+                        onboarded = true
+                        showOnboarding = false
+                        if startTest { tab = .iq }
+                    }
+                }
+        }
+        .onAppear { if !onboarded { showOnboarding = true } }
+        .onChange(of: onboarded) { _, done in if !done { showOnboarding = true } }
     }
 }
 

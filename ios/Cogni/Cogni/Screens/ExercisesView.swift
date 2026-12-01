@@ -117,6 +117,7 @@ private struct ExerciseCard: View {
 // The exercise brief. Start runs the exercise; until the games are in, it
 // goes straight to a sample result so the whole loop can be felt.
 private struct ExerciseSheet: View {
+    @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     let exercise: Exercise
     let locked: Bool
@@ -152,7 +153,7 @@ private struct ExerciseSheet: View {
                         .foregroundStyle(.secondary)
                 }
                 Button {
-                    if locked { dismiss() } else { showResult = true }
+                    if locked { model.requestPass(afterDismiss: true); dismiss() } else { showResult = true }
                 } label: {
                     Label(locked ? "Get Cogni Pass" : "Start", systemImage: locked ? "lock.fill" : "arrow.right")
                         .frame(maxWidth: .infinity)
@@ -276,10 +277,12 @@ private struct RoutineCard: View {
 
 // Custom stacks are a Pass feature on the site too.
 private struct CreateRoutineRow: View {
+    @Environment(AppModel.self) private var model
     let locked: Bool
 
     var body: some View {
         Button {
+            if locked { model.requestPass() }
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: "plus")
@@ -306,6 +309,7 @@ private struct CreateRoutineRow: View {
 }
 
 private struct RoutineSheet: View {
+    @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     let routine: Routine
     let locked: Bool
@@ -360,6 +364,7 @@ private struct RoutineSheet: View {
                             .foregroundStyle(.secondary)
                     }
                     Button {
+                        if locked { model.requestPass(afterDismiss: true) }
                         dismiss()
                     } label: {
                         Label(locked ? "Get Cogni Pass" : "Start routine", systemImage: locked ? "lock.fill" : "arrow.right")
