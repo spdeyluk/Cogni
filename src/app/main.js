@@ -6213,8 +6213,9 @@ function wireLanding() {
   document.querySelector("#landing-start-2")?.addEventListener("click", continueWithGoogle);
   document.querySelector("#site-google")?.addEventListener("click", continueWithGoogle);
   document.querySelector("#landing-start-top")?.addEventListener("click", start);
+  // "Explore exercises": the training section, no sign-in in the way.
   document.querySelector("#landing-how")?.addEventListener("click", () => {
-    document.querySelector("#landing-how-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.querySelector("#landing-train")?.scrollIntoView({ behavior: "smooth", block: "start" });
   });
   const preview = document.querySelector("#landing-preview");
   if (preview && !preview.childElementCount) preview.innerHTML = iqPreviewHtml();
