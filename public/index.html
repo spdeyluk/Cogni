@@ -911,127 +911,191 @@
       <section class="friends-page" aria-label="Friends"></section>
 
       <section class="exercise-page" aria-label="Exercise selection">
-        <button class="routines-tile" id="open-routines" type="button">
-          <span class="routines-tile-copy">
-            <strong>Routines <span class="cogni-tag is-pro">Pro</span></strong>
-            <span>The Daily detox, or your own training stacks</span>
-          </span>
-          <span class="routines-tile-chevron" aria-hidden="true"></span>
-        </button>
-
-        <div class="section-heading exercise-heading">
-          <div>
-            <p class="exercise-type">Exercises</p>
-            <h2>Standalone Exercises</h2>
+        <div class="lib-head">
+          <h1 class="lib-title">Explore the exercise library</h1>
+          <label class="lib-scope"><select id="lib-scope" aria-label="Library"><option value="all">All exercises</option><option value="playlists">Playlists</option></select><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></label>
+        </div>
+        <div class="lib-tools">
+          <label class="lib-search">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+            <input id="lib-search" type="search" placeholder="Search exercises, e.g. working memory" autocomplete="off" spellcheck="false">
+            <kbd>/</kbd>
+          </label>
+          <button class="lib-sort" id="lib-sort" type="button"><span>Sort:</span> <strong id="lib-sort-value">Most effective</strong><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+          <div class="lib-view" role="group" aria-label="View">
+            <button class="is-active" type="button" data-lib-view="grid" aria-label="Grid"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg></button>
+            <button type="button" data-lib-view="list" aria-label="List"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h2M6 4h8M2 8h2M6 8h8M2 12h2M6 12h8"/></svg></button>
           </div>
         </div>
-
-          <article class="exercise-card exercise-card-active" data-open-exercise="nback" tabindex="0">
-          <span class="cogni-tag is-popular">Most popular</span>
-          <div>
+        <div class="lib-body">
+          <aside class="lib-filters" aria-label="Filters">
+            <div class="lib-filters-head"><span>Filters</span><button id="lib-filters-clear" type="button">None applied</button></div>
+            <details class="lib-group" open><summary>Domain<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4"/></svg></summary>
+              <label><input type="checkbox" data-filter="domain" value="Memory"><span>Memory</span></label>
+              <label><input type="checkbox" data-filter="domain" value="Focus"><span>Focus</span></label>
+              <label><input type="checkbox" data-filter="domain" value="Verbal"><span>Verbal</span></label>
+              <label><input type="checkbox" data-filter="domain" value="Math"><span>Math</span></label>
+            </details>
+            <details class="lib-group" open><summary>Effectiveness<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4"/></svg></summary>
+              <label><input type="checkbox" data-filter="tier" value="strongest"><span>Most effective</span></label>
+              <label><input type="checkbox" data-filter="tier" value="solid"><span>Good carry-over</span></label>
+              <label><input type="checkbox" data-filter="tier" value="light"><span>Light work</span></label>
+            </details>
+            <details class="lib-group" open><summary>Length<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4"/></svg></summary>
+              <label><input type="checkbox" data-filter="length" value="short"><span>Under 5 min</span></label>
+              <label><input type="checkbox" data-filter="length" value="long"><span>5 min and up</span></label>
+            </details>
+          </aside>
+          <div class="lib-main">
+            <div class="lib-results"><span id="lib-count">12 exercises</span><button class="lib-new" id="open-routines" type="button">New playlist <span aria-hidden="true">+</span></button></div>
+            <div class="lib-grid" id="lib-grid">
+          <article class="exercise-card exercise-card-active" data-open-exercise="nback" tabindex="0" data-domain="Memory" data-tier="strongest" data-minutes="6" data-name="N-Back" data-order="0">
             <p class="exercise-type">Memory</p>
-            <h2>N-Back</h2>
-            <p>Train position, color, shape, and audio matching with adaptive N-back sessions.</p>
-          </div>
-        </article>
-
-          <article class="exercise-card exercise-card-active" data-open-exercise="rrt" tabindex="0">
-          <span class="cogni-tag is-popular">Most popular</span>
-          <div>
+            <div class="lib-cover" aria-hidden="true"><i class="lib-glyph lib-glyph-memory"></i></div>
+            <div>
+              <h2>N-Back</h2>
+              <p>Train position, color, shape, and audio matching with adaptive N-back sessions.</p>
+            </div>
+            <ul class="lib-tags" aria-label="Details">
+              <li><i class="lib-ic lib-ic-strongest"></i>Most effective</li>
+              <li><i class="lib-ic lib-ic-time"></i>6 min</li>
+            </ul>
+          </article>
+          <article class="exercise-card exercise-card-active" data-open-exercise="rrt" tabindex="0" data-domain="Focus" data-tier="strongest" data-minutes="6" data-name="Relational Reasoning (RRT)" data-order="1">
             <p class="exercise-type">Focus</p>
-            <h2>Relational Reasoning (RRT)</h2>
-            <p>Spatial premise training for abstract logic and mental model building.</p>
-          </div>
-        </article>
-
-          <article class="exercise-card exercise-card-active" data-open-exercise="cct" tabindex="0">
-          <div>
+            <div class="lib-cover" aria-hidden="true"><i class="lib-glyph lib-glyph-focus"></i></div>
+            <div>
+              <h2>Relational Reasoning (RRT)</h2>
+              <p>Spatial premise training for abstract logic and mental model building.</p>
+            </div>
+            <ul class="lib-tags" aria-label="Details">
+              <li><i class="lib-ic lib-ic-strongest"></i>Most effective</li>
+              <li><i class="lib-ic lib-ic-time"></i>6 min</li>
+            </ul>
+          </article>
+          <article class="exercise-card exercise-card-active" data-open-exercise="cct" tabindex="0" data-domain="Focus" data-tier="strongest" data-minutes="6" data-name="Cognitive Control Training (CCT)" data-order="2">
             <p class="exercise-type">Focus</p>
-            <h2>Cognitive Control Training (CCT)</h2>
-            <p>Adaptive serial addition for focus, inhibition, and mental endurance.</p>
-          </div>
-        </article>
-
-          <article class="exercise-card exercise-card-active" data-open-exercise="ict" tabindex="0">
-          <div>
+            <div class="lib-cover" aria-hidden="true"><i class="lib-glyph lib-glyph-focus"></i></div>
+            <div>
+              <h2>Cognitive Control Training (CCT)</h2>
+              <p>Adaptive serial addition for focus, inhibition, and mental endurance.</p>
+            </div>
+            <ul class="lib-tags" aria-label="Details">
+              <li><i class="lib-ic lib-ic-strongest"></i>Most effective</li>
+              <li><i class="lib-ic lib-ic-time"></i>6 min</li>
+            </ul>
+          </article>
+          <article class="exercise-card exercise-card-active" data-open-exercise="ict" tabindex="0" data-domain="Focus" data-tier="strongest" data-minutes="6" data-name="Inhibitory Control (ICT)" data-order="3">
             <p class="exercise-type">Focus</p>
-            <h2>Inhibitory Control (ICT)</h2>
-            <p>Respond quickly to go cues, then withhold your response when a stop signal appears.</p>
-          </div>
-        </article>
-
-          <article class="exercise-card exercise-card-active" data-open-mini="gridmemory" tabindex="0">
-          <div>
+            <div class="lib-cover" aria-hidden="true"><i class="lib-glyph lib-glyph-focus"></i></div>
+            <div>
+              <h2>Inhibitory Control (ICT)</h2>
+              <p>Respond quickly to go cues, then withhold your response when a stop signal appears.</p>
+            </div>
+            <ul class="lib-tags" aria-label="Details">
+              <li><i class="lib-ic lib-ic-strongest"></i>Most effective</li>
+              <li><i class="lib-ic lib-ic-time"></i>6 min</li>
+            </ul>
+          </article>
+          <article class="exercise-card exercise-card-active" data-open-mini="gridmemory" tabindex="0" data-domain="Memory" data-tier="solid" data-minutes="5" data-name="Grid Memory" data-order="6">
             <p class="exercise-type">Memory</p>
-            <h2>Grid Memory</h2>
-            <p>A pattern of tiles flashes on the grid — reproduce it from memory. It grows each level.</p>
-          </div>
-        </article>
-
-          <article class="exercise-card exercise-card-active" data-open-mini="seqrecall" tabindex="0">
-          <div>
+            <div class="lib-cover" aria-hidden="true"><i class="lib-glyph lib-glyph-memory"></i></div>
+            <div>
+              <h2>Grid Memory</h2>
+              <p>A pattern of tiles flashes on the grid — reproduce it from memory. It grows each level.</p>
+            </div>
+            <ul class="lib-tags" aria-label="Details">
+              <li><i class="lib-ic lib-ic-solid"></i>Good carry-over</li>
+              <li><i class="lib-ic lib-ic-time"></i>5 min</li>
+            </ul>
+          </article>
+          <article class="exercise-card exercise-card-active" data-open-mini="seqrecall" tabindex="0" data-domain="Memory" data-tier="solid" data-minutes="5" data-name="Sequence Memory" data-order="5">
             <p class="exercise-type">Memory</p>
-            <h2>Sequence Memory</h2>
-            <p>Numbers appear across the board, then vanish — tap the squares in order from memory.</p>
-          </div>
-        </article>
-
-          <article class="exercise-card exercise-card-active" data-open-mini="numrecall" tabindex="0">
-          <div>
+            <div class="lib-cover" aria-hidden="true"><i class="lib-glyph lib-glyph-memory"></i></div>
+            <div>
+              <h2>Sequence Memory</h2>
+              <p>Numbers appear across the board, then vanish — tap the squares in order from memory.</p>
+            </div>
+            <ul class="lib-tags" aria-label="Details">
+              <li><i class="lib-ic lib-ic-solid"></i>Good carry-over</li>
+              <li><i class="lib-ic lib-ic-time"></i>5 min</li>
+            </ul>
+          </article>
+          <article class="exercise-card exercise-card-active" data-open-mini="numrecall" tabindex="0" data-domain="Memory" data-tier="solid" data-minutes="4" data-name="Number Recall" data-order="7">
             <p class="exercise-type">Memory</p>
-            <h2>Number Recall</h2>
-            <p>A number flashes, then you type it back. One more digit is added every round.</p>
-          </div>
-        </article>
-
-          <article class="exercise-card exercise-card-active" data-open-mini="verbal" tabindex="0">
-          <div>
+            <div class="lib-cover" aria-hidden="true"><i class="lib-glyph lib-glyph-memory"></i></div>
+            <div>
+              <h2>Number Recall</h2>
+              <p>A number flashes, then you type it back. One more digit is added every round.</p>
+            </div>
+            <ul class="lib-tags" aria-label="Details">
+              <li><i class="lib-ic lib-ic-solid"></i>Good carry-over</li>
+              <li><i class="lib-ic lib-ic-time"></i>4 min</li>
+            </ul>
+          </article>
+          <article class="exercise-card exercise-card-active" data-open-mini="verbal" tabindex="0" data-domain="Verbal" data-tier="solid" data-minutes="5" data-name="Word Memory" data-order="8">
             <p class="exercise-type">Verbal</p>
-            <h2>Word Memory</h2>
-            <p>Words appear one by one — mark each as new or already seen. The list keeps growing.</p>
-          </div>
-        </article>
-
-          <article class="exercise-card exercise-card-active" data-open-mini="reaction" tabindex="0">
-          <div>
+            <div class="lib-cover" aria-hidden="true"><i class="lib-glyph lib-glyph-verbal"></i></div>
+            <div>
+              <h2>Word Memory</h2>
+              <p>Words appear one by one — mark each as new or already seen. The list keeps growing.</p>
+            </div>
+            <ul class="lib-tags" aria-label="Details">
+              <li><i class="lib-ic lib-ic-solid"></i>Good carry-over</li>
+              <li><i class="lib-ic lib-ic-time"></i>5 min</li>
+            </ul>
+          </article>
+          <article class="exercise-card exercise-card-active" data-open-mini="reaction" tabindex="0" data-domain="Focus" data-tier="light" data-minutes="3" data-name="Reaction Time" data-order="10">
             <p class="exercise-type">Focus</p>
-            <h2>Reaction Time</h2>
-            <p>Wait for the screen to turn green, then tap as fast as you can. Five trials, averaged.</p>
-          </div>
-        </article>
-
-          <article class="exercise-card exercise-card-active" data-open-mini="mentalmath" tabindex="0">
-          <div>
+            <div class="lib-cover" aria-hidden="true"><i class="lib-glyph lib-glyph-focus"></i></div>
+            <div>
+              <h2>Reaction Time</h2>
+              <p>Wait for the screen to turn green, then tap as fast as you can. Five trials, averaged.</p>
+            </div>
+            <ul class="lib-tags" aria-label="Details">
+              <li><i class="lib-ic lib-ic-light"></i>Light work</li>
+              <li><i class="lib-ic lib-ic-time"></i>3 min</li>
+            </ul>
+          </article>
+          <article class="exercise-card exercise-card-active" data-open-mini="mentalmath" tabindex="0" data-domain="Math" data-tier="solid" data-minutes="5" data-name="Mental Math" data-order="4">
             <p class="exercise-type">Math</p>
-            <h2>Mental Math</h2>
-            <p>Ten quick questions — arithmetic, estimation, and odd-one-out. No calculator; it ramps up as you go.</p>
-          </div>
-        </article>
-
-          <article class="exercise-card exercise-card-active" data-open-mini="fallacy" tabindex="0">
-          <div>
+            <div class="lib-cover" aria-hidden="true"><i class="lib-glyph lib-glyph-math"></i></div>
+            <div>
+              <h2>Mental Math</h2>
+              <p>Ten quick questions — arithmetic, estimation, and odd-one-out. No calculator; it ramps up as you go.</p>
+            </div>
+            <ul class="lib-tags" aria-label="Details">
+              <li><i class="lib-ic lib-ic-solid"></i>Good carry-over</li>
+              <li><i class="lib-ic lib-ic-time"></i>5 min</li>
+            </ul>
+          </article>
+          <article class="exercise-card exercise-card-active" data-open-mini="fallacy" tabindex="0" data-domain="Verbal" data-tier="light" data-minutes="6" data-name="Spot the Fallacy" data-order="9">
             <p class="exercise-type">Verbal</p>
-            <h2>Spot the Fallacy</h2>
-            <p>Read a short everyday argument and name what's wrong with it — or spot when it's actually valid. Adapts as you sharpen.</p>
-          </div>
-        </article>
-
-          <article class="exercise-card exercise-card-active" data-open-mini="patience" tabindex="0">
-          <div>
+            <div class="lib-cover" aria-hidden="true"><i class="lib-glyph lib-glyph-verbal"></i></div>
+            <div>
+              <h2>Spot the Fallacy</h2>
+              <p>Read a short everyday argument and name what's wrong with it — or spot when it's actually valid. Adapts as you sharpen.</p>
+            </div>
+            <ul class="lib-tags" aria-label="Details">
+              <li><i class="lib-ic lib-ic-light"></i>Light work</li>
+              <li><i class="lib-ic lib-ic-time"></i>6 min</li>
+            </ul>
+          </article>
+          <article class="exercise-card exercise-card-active" data-open-mini="patience" tabindex="0" data-domain="Focus" data-tier="light" data-minutes="4" data-name="Patience" data-order="11">
             <p class="exercise-type">Focus</p>
-            <h2>Patience</h2>
-            <p>Hold one word in mind while others drift slowly past. Press only when yours returns. A long, calm session that rewards the quiet hold.</p>
+            <div class="lib-cover" aria-hidden="true"><i class="lib-glyph lib-glyph-focus"></i></div>
+            <div>
+              <h2>Patience</h2>
+              <p>Hold one word in mind while others drift slowly past. Press only when yours returns. A long, calm session that rewards the quiet hold.</p>
+            </div>
+            <ul class="lib-tags" aria-label="Details">
+              <li><i class="lib-ic lib-ic-light"></i>Light work</li>
+              <li><i class="lib-ic lib-ic-time"></i>4 min</li>
+            </ul>
+          </article>
+            </div>
           </div>
-        </article>
-
-
-        <button class="routines-tile" id="train-open-routines" type="button">
-          <span class="routines-tile-copy">
-            <strong>Routines</strong>
-            <span>Create or load your own training stacks</span>
-          </span>
-          <span class="routines-tile-chevron" aria-hidden="true"></span>
-        </button>
+        </div>
 
         <div class="train-focus">
           <h2 class="train-focus-title">Training Focus</h2>
@@ -2380,7 +2444,7 @@
           <div class="pricing-compare-row pricing-compare-head"><span>Included</span><span>Basic</span><span>Pro</span></div>
           <div class="pricing-compare-row"><span>All exercises</span><span>✓</span><span>✓</span></div>
           <div class="pricing-compare-row"><span>Progress &amp; data</span><span>✓</span><span>✓</span></div>
-          <div class="pricing-compare-row"><span>Custom routines</span><span>—</span><span>✓</span></div>
+          <div class="pricing-compare-row"><span>Custom playlists</span><span>—</span><span>✓</span></div>
           <div class="pricing-compare-row"><span>AI training coach</span><span>—</span><span>✓</span></div>
           <div class="pricing-compare-row"><span>Cogni Measurement</span><span>—</span><span>✓</span></div>
         </div>
@@ -2458,17 +2522,17 @@
       <form method="dialog">
         <div class="routine-dialog-header">
           <div>
-            <p class="exercise-type">Routines</p>
-            <h2>Pick a routine</h2>
+            <p class="exercise-type">Playlists</p>
+            <h2>Pick a playlist</h2>
           </div>
-          <button class="dialog-close-button modal-close-x" id="close-routine-load-dialog" value="cancel" type="button" aria-label="Close routine loader">✕</button>
+          <button class="dialog-close-button modal-close-x" id="close-routine-load-dialog" value="cancel" type="button" aria-label="Close playlist loader">✕</button>
         </div>
         <article class="routine-empty">
-          <p>No routines created yet.</p>
-          <span>Create a routine to stack exercises into a repeatable training block.</span>
+          <p>No playlists created yet.</p>
+          <span>Create a playlist to stack exercises into a repeatable training block.</span>
         </article>
         <div class="routine-list" id="routine-list"></div>
-        <button class="routine-create-inline" id="routine-load-create" type="button">+ Create new routine</button>
+        <button class="routine-create-inline" id="routine-load-create" type="button">+ Create new playlist</button>
       </form>
     </dialog>
 
@@ -2476,15 +2540,15 @@
       <form method="dialog">
         <div class="routine-dialog-header">
           <div>
-            <p class="exercise-type">Routine Builder</p>
-            <h2 id="routine-dialog-title">Create routine</h2>
+            <p class="exercise-type">Playlist Builder</p>
+            <h2 id="routine-dialog-title">Create playlist</h2>
           </div>
-          <button class="dialog-close-button modal-close-x" id="close-routine-dialog" value="cancel" type="button" aria-label="Close routine builder">✕</button>
+          <button class="dialog-close-button modal-close-x" id="close-routine-dialog" value="cancel" type="button" aria-label="Close playlist builder">✕</button>
         </div>
 
         <div class="routine-builder-grid">
           <label class="routine-name-field">
-            <span>Routine name</span>
+            <span>Playlist name</span>
             <input id="routine-name" type="text" maxlength="64" value="Focus stack">
           </label>
           <div class="routine-total-card">
@@ -2512,7 +2576,7 @@
 
         <div class="routine-dialog-actions">
           <button id="delete-routine" type="button">Delete</button>
-          <button id="save-routine" type="button">Save Routine</button>
+          <button id="save-routine" type="button">Save Playlist</button>
         </div>
       </form>
     </dialog>

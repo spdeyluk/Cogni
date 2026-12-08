@@ -374,3 +374,101 @@ html.mode-pro .site-header-actions { justify-self: end; }
 /* The report's ability hexagon follows the accent (slate in light, the light grey in dark), not the old teal. */
 html.mode-pro .mdash-hex-area { stroke: var(--accent) !important; fill: color-mix(in srgb, var(--accent) 12%, transparent) !important; }
 html.mode-pro .mdash-hex-dot { stroke: var(--accent) !important; }
+
+/* ===================================================================
+   The exercise library — kled.ai/datasets, measured: 24px regular title,
+   48px search and controls at 12px radius on the surface grey, a 236px
+   filter column, a 14px count with the small navy "+" button, cards with
+   a 13px eyebrow, 16px medium title, 14px muted copy and a row of
+   icon tags separated by hairlines.
+   =================================================================== */
+html.mode-pro .exercises-open .exercise-page { display: block !important; grid-template-columns: none !important; gap: 0 !important; max-width: 1180px; margin: 0 auto; }
+html.mode-pro .exercise-page > .train-focus, html.mode-pro .exercise-page > .train-sections, html.mode-pro .exercise-page > .train-empty, html.mode-pro .exercise-tag-filter { display: none !important; }
+html.mode-pro .lib-head { display: flex; align-items: center; gap: 24px; padding: 8px 0 20px; }
+html.mode-pro .lib-title { margin: 0 !important; font-size: 24px !important; font-weight: 400 !important; letter-spacing: 0 !important; color: var(--accent) !important; }
+html.mode-pro .lib-scope { position: relative; display: inline-flex; align-items: center; height: 48px; padding: 0 40px 0 17px; border-radius: 12px; background: var(--surface); color: var(--muted); }
+html.mode-pro .lib-scope select { appearance: none; -webkit-appearance: none; border: 0; background: transparent; color: inherit; font: inherit; font-size: 14px; font-weight: 500; letter-spacing: 0.02em; cursor: pointer; padding: 0; }
+html.mode-pro .lib-scope svg, html.mode-pro .lib-sort svg { position: absolute; right: 14px; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+html.mode-pro .lib-tools { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+html.mode-pro .lib-search { position: relative; display: flex; align-items: center; height: 48px; padding: 0 46px 0 40px; border-radius: 12px; background: var(--surface); }
+html.mode-pro .lib-search > svg { position: absolute; left: 14px; width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-linecap: round; }
+html.mode-pro .lib-search input { width: 100%; border: 0 !important; background: transparent !important; color: var(--text) !important; font: inherit; font-size: 14px !important; letter-spacing: 0.02em; outline: 0; padding: 0 !important; box-shadow: none !important; }
+html.mode-pro .lib-search input::placeholder { color: var(--text-2); }
+html.mode-pro .lib-search input::-webkit-search-cancel-button { -webkit-appearance: none; }
+html.mode-pro .lib-search kbd { position: absolute; right: 14px; display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid var(--line); border-radius: 6px; font-family: var(--font-sans); font-size: 12px; color: var(--muted); }
+html.mode-pro .lib-sort { position: relative; display: inline-flex; align-items: center; gap: 5px; height: 48px; padding: 0 40px 0 16px; border: 0; border-radius: 12px; background: var(--surface); color: var(--muted); font: inherit; font-size: 14px; letter-spacing: 0.02em; cursor: pointer; }
+html.mode-pro .lib-sort strong { font-weight: 500; color: var(--accent); }
+html.mode-pro .lib-view { display: flex; gap: 4px; height: 48px; padding: 4px; border-radius: 12px; background: var(--surface); }
+html.mode-pro .lib-view button { width: 40px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
+html.mode-pro .lib-view button.is-active { background: var(--surface-2); color: var(--text); }
+html.mode-pro .lib-view svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+html.mode-pro .lib-body { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 24px; padding-top: 24px; }
+html.mode-pro .lib-filters { padding-right: 24px; border-right: 1px solid var(--line); }
+html.mode-pro .lib-filters-head { display: flex; justify-content: space-between; align-items: center; padding: 6px 0 18px; font-size: 14px; letter-spacing: 0.01em; color: var(--muted); }
+html.mode-pro .lib-filters-head button { border: 0; background: transparent; padding: 0; font: inherit; font-size: 14px; color: var(--line-strong); cursor: default; }
+html.mode-pro .lib-filters-head button.is-active { color: var(--accent); cursor: pointer; }
+html.mode-pro .lib-group { padding: 14px 0 16px; border-top: 1px solid var(--line); }
+html.mode-pro .lib-group summary { display: flex; justify-content: space-between; align-items: center; list-style: none; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--text); }
+html.mode-pro .lib-group summary::-webkit-details-marker { display: none; }
+html.mode-pro .lib-group summary svg { width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; transition: transform 200ms; }
+html.mode-pro .lib-group:not([open]) summary svg { transform: rotate(180deg); }
+html.mode-pro .lib-group label { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 14px; letter-spacing: 0.01em; color: var(--text); cursor: pointer; }
+html.mode-pro .lib-group label:first-of-type { padding-top: 14px; }
+html.mode-pro .lib-group input { appearance: none; -webkit-appearance: none; width: 16px; height: 16px; margin: 0; border: 1px solid var(--line-strong); border-radius: 4px; background: transparent; display: grid; place-items: center; cursor: pointer; }
+html.mode-pro .lib-group input:checked { background: var(--accent); border-color: var(--accent); }
+html.mode-pro .lib-group input:checked::after { content: ""; width: 9px; height: 5px; border: 0 solid var(--on-accent); border-width: 0 0 1.5px 1.5px; transform: translateY(-1px) rotate(-45deg); }
+html.mode-pro .lib-results { display: flex; justify-content: space-between; align-items: center; padding: 6px 0 22px; font-size: 14px; color: var(--muted); }
+html.mode-pro .lib-new { display: inline-flex; align-items: center; gap: 8px; height: 26px; padding: 0 8px 0 10px; border: 0; border-radius: 8px; background: var(--btn-fill); color: var(--btn-text); font: inherit; font-size: 14px; font-weight: 500; letter-spacing: 0.01em; cursor: pointer; }
+html.mode-pro .lib-new:hover { background: var(--btn-fill-hover); }
+html.mode-pro .lib-new span { font-size: 16px; line-height: 1; }
+html.mode-pro .lib-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; }
+html.mode-pro .lib-grid.is-list { grid-template-columns: minmax(0, 1fr); }
+html.mode-pro .lib-grid .exercise-card {
+  display: grid !important; gap: 12px !important; align-content: start !important; min-height: 0 !important; aspect-ratio: auto !important;
+  padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; cursor: pointer;
+}
+html.mode-pro .lib-grid .exercise-card.lib-hidden { display: none !important; }
+html.mode-pro .lib-grid .exercise-card .exercise-type { margin: 0 !important; font-size: 13px !important; letter-spacing: 0.01em; color: var(--muted) !important; text-transform: none !important; font-weight: 400 !important; }
+html.mode-pro .lib-cover { display: grid; place-items: center; height: 150px; border-radius: 8px; background: var(--surface); background-image: url("assets/landing-dots-dark.svg"); background-size: 480px; transition: background-color 150ms; }
+html.mode-pro[data-theme="light"] .lib-cover { background-image: url("assets/landing-dots.svg"); }
+html.mode-pro .lib-grid .exercise-card:hover .lib-cover { background-color: var(--surface-2); }
+html.mode-pro .lib-glyph { width: 40px; height: 40px; border-radius: 10px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); display: grid; place-items: center; }
+html.mode-pro .lib-glyph::before { content: ""; width: 18px; height: 18px; background: var(--text); -webkit-mask: var(--glyph) center / contain no-repeat; mask: var(--glyph) center / contain no-repeat; }
+html.mode-pro .lib-grid .exercise-card h2 { margin: 0 0 4px !important; font-size: 16px !important; font-weight: 500 !important; letter-spacing: 0.01em !important; color: var(--text) !important; }
+html.mode-pro .lib-grid .exercise-card p { margin: 0 !important; font-size: 14px !important; line-height: 1.2 !important; letter-spacing: 0.02em; color: var(--muted) !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+html.mode-pro .lib-grid .exercise-card .cogni-tag { display: none !important; }
+html.mode-pro .lib-grid.is-list .exercise-card { grid-template-columns: 220px minmax(0, 1fr); grid-template-rows: auto auto auto; column-gap: 20px; }
+html.mode-pro .lib-grid.is-list .lib-cover { grid-row: 1 / 4; height: 118px; }
+/* The tag row: coloured 16px icons, 14px medium labels, 1px hairlines between. */
+html.mode-pro .lib-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 0; margin: 2px 0 0; padding: 0; list-style: none; font-size: 14px; font-weight: 500; letter-spacing: 0.02em; color: var(--accent); }
+html.mode-pro .lib-tags li { display: inline-flex; align-items: center; gap: 8px; padding: 0 12px; border-left: 1px solid var(--line-strong); }
+html.mode-pro .lib-tags li:first-child { padding-left: 0; border-left: 0; }
+html.mode-pro .lib-ic { width: 16px; height: 16px; border-radius: 4px; background: var(--ic, #7c5cff); display: inline-grid; place-items: center; flex: none; }
+html.mode-pro .lib-ic::before { content: ""; width: 10px; height: 10px; background: #fff; -webkit-mask: var(--glyph) center / contain no-repeat; mask: var(--glyph) center / contain no-repeat; }
+html.mode-pro .lib-ic-memory, html.mode-pro .lib-glyph-memory { --ic: #7c5cff; --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='1' width='6' height='6' rx='1.2'/%3E%3Crect x='9' y='1' width='6' height='6' rx='1.2'/%3E%3Crect x='1' y='9' width='6' height='6' rx='1.2'/%3E%3Crect x='9' y='9' width='6' height='6' rx='1.2'/%3E%3C/svg%3E"); }
+html.mode-pro .lib-ic-focus, html.mode-pro .lib-glyph-focus { --ic: #2f7cf6; --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 2.4a4.6 4.6 0 1 1 0 9.2 4.6 4.6 0 0 1 0-9.2zM8 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z'/%3E%3C/svg%3E"); }
+html.mode-pro .lib-ic-verbal, html.mode-pro .lib-glyph-verbal { --ic: #e2498a; --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='2.5' width='14' height='2' rx='1'/%3E%3Crect x='1' y='7' width='10' height='2' rx='1'/%3E%3Crect x='1' y='11.5' width='12' height='2' rx='1'/%3E%3C/svg%3E"); }
+html.mode-pro .lib-ic-math, html.mode-pro .lib-glyph-math { --ic: #19a974; --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='7' y='1.5' width='2' height='7' rx='1'/%3E%3Crect x='4.5' y='4' width='7' height='2' rx='1'/%3E%3Crect x='4.5' y='11.5' width='7' height='2' rx='1'/%3E%3C/svg%3E"); }
+html.mode-pro .lib-ic-strongest { --ic: #15254e; --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M9 1 3 9h4l-1 6 7-9H9z'/%3E%3C/svg%3E"); }
+html.mode-pro .lib-ic-solid { --ic: #505c7a; --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 11h9l-2.5-2.5L10 7l5 4-5 4-1.5-1.5L11 12H2zM14 5H5l2.5 2.5L6 9 1 5l5-4 1.5 1.5L5 4h9z'/%3E%3C/svg%3E"); }
+html.mode-pro .lib-ic-light { --ic: #969daf; --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M14 2c-6 0-11 3-11 9 0 1 .2 2 .6 3C5 10 8 7 12 5c-3 3-5 6-6.5 9H7c5 0 8-4 7-12z'/%3E%3C/svg%3E"); }
+html.mode-pro .lib-ic-time { --ic: #8a909c; --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 2a5 5 0 1 1 0 10A5 5 0 0 1 8 3zm-.8 2h1.6v3.2l2.2 1.3-.8 1.3L7.2 9z'/%3E%3C/svg%3E"); }
+html.mode-pro[data-theme="dark"] .lib-ic-strongest { --ic: #eff0f3; }
+html.mode-pro[data-theme="dark"] .lib-ic-strongest::before, html.mode-pro[data-theme="dark"] .lib-ic-solid::before { background: #161616; }
+html.mode-pro[data-theme="dark"] .lib-ic-solid { --ic: #c9ccd5; }
+@media (max-width: 900px) {
+  html.mode-pro .lib-tools { grid-template-columns: 1fr; }
+  html.mode-pro .lib-body { grid-template-columns: minmax(0, 1fr); }
+  html.mode-pro .lib-filters { border-right: 0; padding-right: 0; }
+  html.mode-pro .lib-grid { grid-template-columns: minmax(0, 1fr); }
+}
+/* The library carries its own title; the generic page header steps aside. */
+html.mode-pro .exercises-open .brand-lockup, html.mode-pro .exercises-open #page-lede { display: none !important; }
+html.mode-pro .lib-sort, html.mode-pro .lib-view, html.mode-pro .lib-scope, html.mode-pro .lib-search { background: var(--surface) !important; }
+html.mode-pro .lib-view button { background: transparent !important; }
+html.mode-pro .lib-view button.is-active { background: var(--surface-2) !important; }
+html.mode-pro .lib-new { background: var(--btn-fill) !important; color: var(--btn-text) !important; }
+html.mode-pro .lib-tags { font-size: 13px; }
+html.mode-pro .lib-tags li { padding: 0 10px; gap: 7px; }
+html.mode-pro .lib-ic { width: 15px; height: 15px; }
+html.mode-pro .exercises-open .hero { display: none !important; }

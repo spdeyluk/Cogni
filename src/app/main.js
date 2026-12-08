@@ -440,7 +440,7 @@ const adhdQuestions = [
   ["Inattention", "I forget appointments or obligations."],
   ["Inattention", "I rely heavily on reminders."],
   ["Inattention", "I forget parts of conversations."],
-  ["Inattention", "I forget routine responsibilities."],
+  ["Inattention", "I forget playlist responsibilities."],
   ["Hyperactivity", "I feel restless when sitting for long periods."],
   ["Hyperactivity", "I fidget with my hands or feet."],
   ["Hyperactivity", "I frequently change position while sitting."],
@@ -3394,7 +3394,7 @@ function renderMiniResult(id, result) {
   document.querySelector("#mini-ex-status").textContent = result.endedEarly ? "Ended early" : "Session complete";
   // Inside a routine run: one Continue button instead of replay/done.
   const actions = activeRoutineRun
-    ? `<div class="mini-result-actions"><button class="mini-primary" type="button" data-mini-routine-next>Continue routine</button></div>`
+    ? `<div class="mini-result-actions"><button class="mini-primary" type="button" data-mini-routine-next>Continue playlist</button></div>`
     : `<div class="mini-result-actions">
         <button class="mini-primary" type="button" data-mini-replay>Play again</button>
         <button class="mini-secondary" type="button" data-mini-done>Done</button>
@@ -4624,6 +4624,7 @@ function showFriendsPage() {
 function initExerciseTagFilter() {
   const page = document.querySelector(".exercise-page");
   if (!page) return;
+  if (page.querySelector("#lib-grid")) return; // the library has its own filters
   if (page.querySelector(".exercise-tag-filter")) return; // already built — keep it
   const heading = page.querySelector(".exercise-heading");
   const cards = [...page.querySelectorAll(".exercise-card")];
@@ -6183,6 +6184,67 @@ function wirePricing() {
 }
 let selectedPlan = "free";
 
+// The exercise library (web): kled-style search, filters, sort, view and count
+// over the static cards. "/" focuses the search; the scope select opens playlists.
+function wireLibrary() {
+  const page = document.querySelector(".exercise-page");
+  const grid = page?.querySelector("#lib-grid");
+  if (!grid) return;
+  const cards = [...grid.querySelectorAll(".exercise-card")];
+  const search = page.querySelector("#lib-search");
+  const count = page.querySelector("#lib-count");
+  const clear = page.querySelector("#lib-filters-clear");
+  const boxes = [...page.querySelectorAll(".lib-filters input[type=checkbox]")];
+  const sortBtn = page.querySelector("#lib-sort");
+  const sortValue = page.querySelector("#lib-sort-value");
+  const sorts = [["effective", "Most effective"], ["short", "Shortest first"], ["az", "A to Z"]];
+  const tierRank = { strongest: 0, solid: 1, light: 2 };
+  let sortIndex = 0;
+  const bucket = (minutes) => (minutes < 5 ? "short" : "long");
+  const apply = () => {
+    const q = (search?.value ?? "").trim().toLowerCase();
+    const picked = { domain: new Set(), tier: new Set(), length: new Set() };
+    boxes.filter((b) => b.checked).forEach((b) => picked[b.dataset.filter]?.add(b.value));
+    let shown = 0;
+    cards.forEach((card) => {
+      const d = card.dataset;
+      const ok = (!q || card.textContent.toLowerCase().includes(q))
+        && (!picked.domain.size || picked.domain.has(d.domain))
+        && (!picked.tier.size || picked.tier.has(d.tier))
+        && (!picked.length.size || picked.length.has(bucket(Number(d.minutes))));
+      card.classList.toggle("lib-hidden", !ok);
+      if (ok) shown += 1;
+    });
+    if (count) count.textContent = `${shown} ${shown === 1 ? "exercise" : "exercises"}`;
+    const n = boxes.filter((b) => b.checked).length;
+    if (clear) { clear.textContent = n ? `Clear ${n}` : "None applied"; clear.classList.toggle("is-active", n > 0); }
+    const key = sorts[sortIndex][0];
+    const byName = (a, b) => a.dataset.name.localeCompare(b.dataset.name);
+    [...cards].sort((a, b) => key === "az" ? byName(a, b)
+      : key === "short" ? (Number(a.dataset.minutes) - Number(b.dataset.minutes)) || byName(a, b)
+      : (tierRank[a.dataset.tier] - tierRank[b.dataset.tier]) || (Number(a.dataset.order) - Number(b.dataset.order)))
+      .forEach((card) => grid.append(card));
+  };
+  search?.addEventListener("input", apply);
+  boxes.forEach((b) => b.addEventListener("change", apply));
+  clear?.addEventListener("click", () => { boxes.forEach((b) => { b.checked = false; }); apply(); });
+  sortBtn?.addEventListener("click", () => { sortIndex = (sortIndex + 1) % sorts.length; if (sortValue) sortValue.textContent = sorts[sortIndex][1]; apply(); });
+  page.querySelectorAll("[data-lib-view]").forEach((btn) => btn.addEventListener("click", () => {
+    page.querySelectorAll("[data-lib-view]").forEach((b) => b.classList.toggle("is-active", b === btn));
+    grid.classList.toggle("is-list", btn.dataset.libView === "list");
+  }));
+  const scope = page.querySelector("#lib-scope");
+  scope?.addEventListener("change", () => { if (scope.value === "playlists") { scope.value = "all"; openRoutinesOrUpsell(); } });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "/" || !search) return;
+    if (/input|textarea|select/i.test(document.activeElement?.tagName ?? "")) return;
+    if (page.getBoundingClientRect().width === 0) return;
+    event.preventDefault();
+    search.focus();
+  });
+  apply();
+}
+
 let landingWired = false;
 function wireLanding() {
   if (landingWired) return;
@@ -6551,6 +6613,7 @@ function friendlyAuthError(error, fallback = "Something went wrong. Try again.")
 
 async function initAuth() {
   wireLanding();
+  wireLibrary();
   wireAuthGate();
   wireSignInFirst();
   const nativeWall = cogniUiMode === "play";
@@ -12480,7 +12543,7 @@ function defaultRoutineSettings(exerciseId) {
 function openRoutineBuilder(routine = null) {
   routineDraft = routine ? structuredClone(routine) : createEmptyRoutine();
   if (!routineDraft.blocks.length) routineDraft.blocks.push(createRoutineBlock("nback"));
-  elements.routineDialogTitle.textContent = routine ? "Edit routine" : "Create routine";
+  elements.routineDialogTitle.textContent = routine ? "Edit playlist" : "Create playlist";
   elements.deleteRoutine.hidden = !routine;
   resetRoutineSaveButton();
   renderRoutineDraft();
@@ -12495,7 +12558,7 @@ function openRoutineLoader() {
     elements.routineLoadDialog.showModal();
     return;
   }
-  showRoutineNotice(loadRoutines().length ? "Choose a saved routine below." : "No routines created yet.");
+  showRoutineNotice(loadRoutines().length ? "Choose a saved playlist below." : "No playlists created yet.");
 }
 
 function closeRoutineLoadDialog() {
@@ -12517,7 +12580,7 @@ function renderRoutineDraft() {
   elements.routineEstimatedTotal.textContent = formatRoutineDuration(estimateRoutineSeconds(routineDraft));
   elements.routineBlockList.innerHTML = routineDraft.blocks.length
     ? routineDraft.blocks.map((block, index) => routineBlockTemplate(block, index)).join("")
-    : `<div class="routine-block-empty">Add an exercise to start building the routine.</div>`;
+    : `<div class="routine-block-empty">Add an exercise to start building the playlist.</div>`;
 }
 
 function routineBlockTemplate(block, index) {
@@ -12783,7 +12846,7 @@ function saveRoutineDraft() {
   const routines = loadRoutines();
   const normalized = {
     ...routineDraft,
-    name: elements.routineName.value.trim() || "Untitled routine",
+    name: elements.routineName.value.trim() || "Untitled playlist",
     updatedAt: new Date().toISOString()
   };
   const existingIndex = routines.findIndex((item) => item.id === normalized.id);
@@ -12801,7 +12864,7 @@ function saveRoutineDraft() {
 function resetRoutineSaveButton() {
   elements.saveRoutine.disabled = false;
   elements.saveRoutine.classList.remove("routine-save-confirmed");
-  elements.saveRoutine.textContent = "Save Routine";
+  elements.saveRoutine.textContent = "Save Playlist";
 }
 
 function deleteRoutineDraft() {
@@ -12815,7 +12878,7 @@ function renderRoutineList() {
   const routines = loadRoutines();
   const presets = routinePresets();
   elements.routineEmpty.hidden = routines.length > 0;
-  elements.routineEmpty.querySelector("p").textContent = "No routines of your own yet.";
+  elements.routineEmpty.querySelector("p").textContent = "No playlists of your own yet.";
   elements.routineEmpty.querySelector("span").textContent = "Create one to stack exercises into a repeatable training block.";
   const card = (routine) => `
     <article class="routine-card${routine.preset ? " is-preset" : ""}" data-routine-id="${escapeHtml(routine.id)}">
@@ -12886,13 +12949,13 @@ function startRoutine(routine) {
       }
     }));
   if (!blocks.length) {
-    showRoutineNotice("Add a playable exercise to this routine first.");
+    showRoutineNotice("Add a playable exercise to this playlist first.");
     return;
   }
   if (elements.routineDialog.open) closeRoutineDialog();
   activeRoutineRun = {
     id: routine.id,
-    name: routine.name || "Routine",
+    name: routine.name || "Playlist",
     blocks,
     index: 0,
     waitingForSummary: false,
