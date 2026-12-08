@@ -472,3 +472,20 @@ html.mode-pro .lib-tags { font-size: 13px; }
 html.mode-pro .lib-tags li { padding: 0 10px; gap: 7px; }
 html.mode-pro .lib-ic { width: 15px; height: 15px; }
 html.mode-pro .exercises-open .hero { display: none !important; }
+
+/* Controls: no inner outlines from the app's global select/button rules. */
+html.mode-pro .lib-scope select, html.mode-pro .lib-scope select:focus {
+  border: 0 !important; background: transparent !important; box-shadow: none !important; outline: 0 !important;
+  padding: 0 !important; margin: 0 !important; height: auto !important; min-height: 0 !important; border-radius: 0 !important; color: var(--muted) !important;
+}
+html.mode-pro .lib-view button, html.mode-pro .lib-view button:hover, html.mode-pro .lib-view button:focus {
+  border: 0 !important; box-shadow: none !important; outline: 0 !important; padding: 0 !important; min-height: 0 !important; height: 40px !important; width: 40px !important; border-radius: 9px !important;
+}
+html.mode-pro .lib-view button:hover { color: var(--text) !important; }
+html.mode-pro .lib-sort, html.mode-pro .lib-sort:hover, html.mode-pro .lib-sort:focus { border: 0 !important; box-shadow: none !important; outline: 0 !important; min-height: 0 !important; height: 48px !important; }
+/* Tag icons the way kled colours them: orange, purple, two greys. */
+html.mode-pro .lib-ic-strongest, html.mode-pro[data-theme="dark"] .lib-ic-strongest { --ic: #f58a2a; }
+html.mode-pro .lib-ic-solid, html.mode-pro[data-theme="dark"] .lib-ic-solid { --ic: #b347f0; }
+html.mode-pro .lib-ic-light, html.mode-pro[data-theme="dark"] .lib-ic-light { --ic: #8a909c; }
+html.mode-pro .lib-ic-time, html.mode-pro[data-theme="dark"] .lib-ic-time { --ic: #7e8390; }
+html.mode-pro[data-theme="dark"] .lib-ic-strongest::before, html.mode-pro[data-theme="dark"] .lib-ic-solid::before { background: #fff; }
