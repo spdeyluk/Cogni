@@ -933,8 +933,16 @@
             <details class="lib-group" open><summary>Domain<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4"/></svg></summary>
               <label><input type="checkbox" data-filter="domain" value="Memory"><span>Memory</span></label>
               <label><input type="checkbox" data-filter="domain" value="Focus"><span>Focus</span></label>
+              <label><input type="checkbox" data-filter="domain" value="Reasoning"><span>Reasoning</span></label>
+              <label><input type="checkbox" data-filter="domain" value="Spatial"><span>Spatial</span></label>
               <label><input type="checkbox" data-filter="domain" value="Verbal"><span>Verbal</span></label>
               <label><input type="checkbox" data-filter="domain" value="Math"><span>Math</span></label>
+              <label><input type="checkbox" data-filter="domain" value="Speed"><span>Speed</span></label>
+            </details>
+            <details class="lib-group" open><summary>Format<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4"/></svg></summary>
+              <label><input type="checkbox" data-filter="format" value="Adaptive"><span>Adaptive</span></label>
+              <label><input type="checkbox" data-filter="format" value="Levels"><span>Levels</span></label>
+              <label><input type="checkbox" data-filter="format" value="Timed"><span>Timed</span></label>
             </details>
             <details class="lib-group" open><summary>Effectiveness<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4"/></svg></summary>
               <label><input type="checkbox" data-filter="tier" value="strongest"><span>Most effective</span></label>
@@ -949,7 +957,7 @@
           <div class="lib-main">
             <div class="lib-results"><span id="lib-count">12 exercises</span><button class="lib-new" id="open-routines" type="button">New playlist <span aria-hidden="true">+</span></button></div>
             <div class="lib-grid" id="lib-grid">
-          <article class="exercise-card exercise-card-active" data-open-exercise="nback" tabindex="0" data-domain="Memory" data-tier="strongest" data-minutes="6" data-name="N-Back" data-order="0">
+          <article class="exercise-card exercise-card-active" data-open-exercise="nback" tabindex="0" data-domain="Memory Focus" data-tier="strongest" data-minutes="6" data-name="N-Back" data-format="Audio Adaptive" data-order="0">
             <p class="exercise-type">Memory</p>
             <div class="lib-cover" aria-hidden="true"><i class="lib-glyph lib-glyph-memory"></i></div>
             <div>
@@ -957,11 +965,15 @@
               <p>Train position, color, shape, and audio matching with adaptive N-back sessions.</p>
             </div>
             <ul class="lib-tags" aria-label="Details">
+              <li><i class="lib-ic lib-ic-memory"></i>Memory</li>
+              <li><i class="lib-ic lib-ic-focus"></i>Focus</li>
+              <li><i class="lib-ic lib-ic-audio"></i>Audio</li>
+              <li><i class="lib-ic lib-ic-adaptive"></i>Adaptive</li>
               <li><i class="lib-ic lib-ic-strongest"></i>Most effective</li>
               <li><i class="lib-ic lib-ic-time"></i>6 min</li>
             </ul>
           </article>
-          <article class="exercise-card exercise-card-active" data-open-exercise="rrt" tabindex="0" data-domain="Focus" data-tier="strongest" data-minutes="6" data-name="Relational Reasoning (RRT)" data-order="1">
+          <article class="exercise-card exercise-card-active" data-open-exercise="rrt" tabindex="0" data-domain="Reasoning Spatial" data-tier="strongest" data-minutes="6" data-name="Relational Reasoning (RRT)" data-format="Adaptive" data-order="1">
             <p class="exercise-type">Focus</p>
             <div class="lib-cover" aria-hidden="true"><i class="lib-glyph lib-glyph-focus"></i></div>
             <div>
@@ -969,11 +981,14 @@
               <p>Spatial premise training for abstract logic and mental model building.</p>
             </div>
             <ul class="lib-tags" aria-label="Details">
+              <li><i class="lib-ic lib-ic-reasoning"></i>Reasoning</li>
+              <li><i class="lib-ic lib-ic-spatial"></i>Spatial</li>
+              <li><i class="lib-ic lib-ic-adaptive"></i>Adaptive</li>
               <li><i class="lib-ic lib-ic-strongest"></i>Most effective</li>
               <li><i class="lib-ic lib-ic-time"></i>6 min</li>
             </ul>
           </article>
-          <article class="exercise-card exercise-card-active" data-open-exercise="cct" tabindex="0" data-domain="Focus" data-tier="strongest" data-minutes="6" data-name="Cognitive Control Training (CCT)" data-order="2">
+          <article class="exercise-card exercise-card-active" data-open-exercise="cct" tabindex="0" data-domain="Focus Math" data-tier="strongest" data-minutes="6" data-name="Cognitive Control Training (CCT)" data-format="Adaptive" data-order="2">
             <p class="exercise-type">Focus</p>
             <div class="lib-cover" aria-hidden="true"><i class="lib-glyph lib-glyph-focus"></i></div>
             <div>
@@ -981,11 +996,14 @@
               <p>Adaptive serial addition for focus, inhibition, and mental endurance.</p>
             </div>
             <ul class="lib-tags" aria-label="Details">
+              <li><i class="lib-ic lib-ic-focus"></i>Focus</li>
+              <li><i class="lib-ic lib-ic-math"></i>Math</li>
+              <li><i class="lib-ic lib-ic-adaptive"></i>Adaptive</li>
               <li><i class="lib-ic lib-ic-strongest"></i>Most effective</li>
               <li><i class="lib-ic lib-ic-time"></i>6 min</li>
             </ul>
           </article>
-          <article class="exercise-card exercise-card-active" data-open-exercise="ict" tabindex="0" data-domain="Focus" data-tier="strongest" data-minutes="6" data-name="Inhibitory Control (ICT)" data-order="3">
+          <article class="exercise-card exercise-card-active" data-open-exercise="ict" tabindex="0" data-domain="Focus Speed" data-tier="strongest" data-minutes="6" data-name="Inhibitory Control (ICT)" data-format="Timed" data-order="3">
             <p class="exercise-type">Focus</p>
             <div class="lib-cover" aria-hidden="true"><i class="lib-glyph lib-glyph-focus"></i></div>
             <div>
@@ -993,11 +1011,14 @@
               <p>Respond quickly to go cues, then withhold your response when a stop signal appears.</p>
             </div>
             <ul class="lib-tags" aria-label="Details">
+              <li><i class="lib-ic lib-ic-focus"></i>Focus</li>
+              <li><i class="lib-ic lib-ic-speed"></i>Speed</li>
+              <li><i class="lib-ic lib-ic-timed"></i>Timed</li>
               <li><i class="lib-ic lib-ic-strongest"></i>Most effective</li>
               <li><i class="lib-ic lib-ic-time"></i>6 min</li>
             </ul>
           </article>
-          <article class="exercise-card exercise-card-active" data-open-mini="gridmemory" tabindex="0" data-domain="Memory" data-tier="solid" data-minutes="5" data-name="Grid Memory" data-order="6">
+          <article class="exercise-card exercise-card-active" data-open-mini="gridmemory" tabindex="0" data-domain="Memory Spatial" data-tier="solid" data-minutes="5" data-name="Grid Memory" data-format="Levels" data-order="6">
             <p class="exercise-type">Memory</p>
             <div class="lib-cover" aria-hidden="true"><i class="lib-glyph lib-glyph-memory"></i></div>
             <div>
@@ -1005,11 +1026,14 @@
               <p>A pattern of tiles flashes on the grid — reproduce it from memory. It grows each level.</p>
             </div>
             <ul class="lib-tags" aria-label="Details">
+              <li><i class="lib-ic lib-ic-memory"></i>Memory</li>
+              <li><i class="lib-ic lib-ic-spatial"></i>Spatial</li>
+              <li><i class="lib-ic lib-ic-levels"></i>Levels</li>
               <li><i class="lib-ic lib-ic-solid"></i>Good carry-over</li>
               <li><i class="lib-ic lib-ic-time"></i>5 min</li>
             </ul>
           </article>
-          <article class="exercise-card exercise-card-active" data-open-mini="seqrecall" tabindex="0" data-domain="Memory" data-tier="solid" data-minutes="5" data-name="Sequence Memory" data-order="5">
+          <article class="exercise-card exercise-card-active" data-open-mini="seqrecall" tabindex="0" data-domain="Memory Spatial" data-tier="solid" data-minutes="5" data-name="Sequence Memory" data-format="Levels" data-order="5">
             <p class="exercise-type">Memory</p>
             <div class="lib-cover" aria-hidden="true"><i class="lib-glyph lib-glyph-memory"></i></div>
             <div>
@@ -1017,11 +1041,14 @@
               <p>Numbers appear across the board, then vanish — tap the squares in order from memory.</p>
             </div>
             <ul class="lib-tags" aria-label="Details">
+              <li><i class="lib-ic lib-ic-memory"></i>Memory</li>
+              <li><i class="lib-ic lib-ic-spatial"></i>Spatial</li>
+              <li><i class="lib-ic lib-ic-levels"></i>Levels</li>
               <li><i class="lib-ic lib-ic-solid"></i>Good carry-over</li>
               <li><i class="lib-ic lib-ic-time"></i>5 min</li>
             </ul>
           </article>
-          <article class="exercise-card exercise-card-active" data-open-mini="numrecall" tabindex="0" data-domain="Memory" data-tier="solid" data-minutes="4" data-name="Number Recall" data-order="7">
+          <article class="exercise-card exercise-card-active" data-open-mini="numrecall" tabindex="0" data-domain="Memory" data-tier="solid" data-minutes="4" data-name="Number Recall" data-format="Numbers Levels" data-order="7">
             <p class="exercise-type">Memory</p>
             <div class="lib-cover" aria-hidden="true"><i class="lib-glyph lib-glyph-memory"></i></div>
             <div>
@@ -1029,11 +1056,14 @@
               <p>A number flashes, then you type it back. One more digit is added every round.</p>
             </div>
             <ul class="lib-tags" aria-label="Details">
+              <li><i class="lib-ic lib-ic-memory"></i>Memory</li>
+              <li><i class="lib-ic lib-ic-numbers"></i>Numbers</li>
+              <li><i class="lib-ic lib-ic-levels"></i>Levels</li>
               <li><i class="lib-ic lib-ic-solid"></i>Good carry-over</li>
               <li><i class="lib-ic lib-ic-time"></i>4 min</li>
             </ul>
           </article>
-          <article class="exercise-card exercise-card-active" data-open-mini="verbal" tabindex="0" data-domain="Verbal" data-tier="solid" data-minutes="5" data-name="Word Memory" data-order="8">
+          <article class="exercise-card exercise-card-active" data-open-mini="verbal" tabindex="0" data-domain="Memory Verbal" data-tier="solid" data-minutes="5" data-name="Word Memory" data-format="Levels" data-order="8">
             <p class="exercise-type">Verbal</p>
             <div class="lib-cover" aria-hidden="true"><i class="lib-glyph lib-glyph-verbal"></i></div>
             <div>
@@ -1041,11 +1071,14 @@
               <p>Words appear one by one — mark each as new or already seen. The list keeps growing.</p>
             </div>
             <ul class="lib-tags" aria-label="Details">
+              <li><i class="lib-ic lib-ic-memory"></i>Memory</li>
+              <li><i class="lib-ic lib-ic-verbal"></i>Verbal</li>
+              <li><i class="lib-ic lib-ic-levels"></i>Levels</li>
               <li><i class="lib-ic lib-ic-solid"></i>Good carry-over</li>
               <li><i class="lib-ic lib-ic-time"></i>5 min</li>
             </ul>
           </article>
-          <article class="exercise-card exercise-card-active" data-open-mini="reaction" tabindex="0" data-domain="Focus" data-tier="light" data-minutes="3" data-name="Reaction Time" data-order="10">
+          <article class="exercise-card exercise-card-active" data-open-mini="reaction" tabindex="0" data-domain="Speed" data-tier="light" data-minutes="3" data-name="Reaction Time" data-format="Timed" data-order="10">
             <p class="exercise-type">Focus</p>
             <div class="lib-cover" aria-hidden="true"><i class="lib-glyph lib-glyph-focus"></i></div>
             <div>
@@ -1053,11 +1086,13 @@
               <p>Wait for the screen to turn green, then tap as fast as you can. Five trials, averaged.</p>
             </div>
             <ul class="lib-tags" aria-label="Details">
+              <li><i class="lib-ic lib-ic-speed"></i>Speed</li>
+              <li><i class="lib-ic lib-ic-timed"></i>Timed</li>
               <li><i class="lib-ic lib-ic-light"></i>Light work</li>
               <li><i class="lib-ic lib-ic-time"></i>3 min</li>
             </ul>
           </article>
-          <article class="exercise-card exercise-card-active" data-open-mini="mentalmath" tabindex="0" data-domain="Math" data-tier="solid" data-minutes="5" data-name="Mental Math" data-order="4">
+          <article class="exercise-card exercise-card-active" data-open-mini="mentalmath" tabindex="0" data-domain="Math" data-tier="solid" data-minutes="5" data-name="Mental Math" data-format="Numbers Adaptive" data-order="4">
             <p class="exercise-type">Math</p>
             <div class="lib-cover" aria-hidden="true"><i class="lib-glyph lib-glyph-math"></i></div>
             <div>
@@ -1065,11 +1100,14 @@
               <p>Ten quick questions — arithmetic, estimation, and odd-one-out. No calculator; it ramps up as you go.</p>
             </div>
             <ul class="lib-tags" aria-label="Details">
+              <li><i class="lib-ic lib-ic-math"></i>Math</li>
+              <li><i class="lib-ic lib-ic-numbers"></i>Numbers</li>
+              <li><i class="lib-ic lib-ic-adaptive"></i>Adaptive</li>
               <li><i class="lib-ic lib-ic-solid"></i>Good carry-over</li>
               <li><i class="lib-ic lib-ic-time"></i>5 min</li>
             </ul>
           </article>
-          <article class="exercise-card exercise-card-active" data-open-mini="fallacy" tabindex="0" data-domain="Verbal" data-tier="light" data-minutes="6" data-name="Spot the Fallacy" data-order="9">
+          <article class="exercise-card exercise-card-active" data-open-mini="fallacy" tabindex="0" data-domain="Verbal Reasoning" data-tier="light" data-minutes="6" data-name="Spot the Fallacy" data-format="Adaptive" data-order="9">
             <p class="exercise-type">Verbal</p>
             <div class="lib-cover" aria-hidden="true"><i class="lib-glyph lib-glyph-verbal"></i></div>
             <div>
@@ -1077,11 +1115,14 @@
               <p>Read a short everyday argument and name what's wrong with it — or spot when it's actually valid. Adapts as you sharpen.</p>
             </div>
             <ul class="lib-tags" aria-label="Details">
+              <li><i class="lib-ic lib-ic-verbal"></i>Verbal</li>
+              <li><i class="lib-ic lib-ic-reasoning"></i>Reasoning</li>
+              <li><i class="lib-ic lib-ic-adaptive"></i>Adaptive</li>
               <li><i class="lib-ic lib-ic-light"></i>Light work</li>
               <li><i class="lib-ic lib-ic-time"></i>6 min</li>
             </ul>
           </article>
-          <article class="exercise-card exercise-card-active" data-open-mini="patience" tabindex="0" data-domain="Focus" data-tier="light" data-minutes="4" data-name="Patience" data-order="11">
+          <article class="exercise-card exercise-card-active" data-open-mini="patience" tabindex="0" data-domain="Focus Attention" data-tier="light" data-minutes="4" data-name="Patience" data-format="Calm" data-order="11">
             <p class="exercise-type">Focus</p>
             <div class="lib-cover" aria-hidden="true"><i class="lib-glyph lib-glyph-focus"></i></div>
             <div>
@@ -1089,6 +1130,9 @@
               <p>Hold one word in mind while others drift slowly past. Press only when yours returns. A long, calm session that rewards the quiet hold.</p>
             </div>
             <ul class="lib-tags" aria-label="Details">
+              <li><i class="lib-ic lib-ic-focus"></i>Focus</li>
+              <li><i class="lib-ic lib-ic-attention"></i>Attention</li>
+              <li><i class="lib-ic lib-ic-calm"></i>Calm</li>
               <li><i class="lib-ic lib-ic-light"></i>Light work</li>
               <li><i class="lib-ic lib-ic-time"></i>4 min</li>
             </ul>

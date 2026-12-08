@@ -6203,13 +6203,16 @@ function wireLibrary() {
   const bucket = (minutes) => (minutes < 5 ? "short" : "long");
   const apply = () => {
     const q = (search?.value ?? "").trim().toLowerCase();
-    const picked = { domain: new Set(), tier: new Set(), length: new Set() };
+    const picked = { domain: new Set(), format: new Set(), tier: new Set(), length: new Set() };
     boxes.filter((b) => b.checked).forEach((b) => picked[b.dataset.filter]?.add(b.value));
+    // A card can carry several domains and formats; any match keeps it.
+    const hasAny = (set, value) => !set.size || String(value ?? "").split(" ").some((v) => set.has(v));
     let shown = 0;
     cards.forEach((card) => {
       const d = card.dataset;
       const ok = (!q || card.textContent.toLowerCase().includes(q))
-        && (!picked.domain.size || picked.domain.has(d.domain))
+        && hasAny(picked.domain, d.domain)
+        && hasAny(picked.format, d.format)
         && (!picked.tier.size || picked.tier.has(d.tier))
         && (!picked.length.size || picked.length.has(bucket(Number(d.minutes))));
       card.classList.toggle("lib-hidden", !ok);
