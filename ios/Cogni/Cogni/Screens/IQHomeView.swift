@@ -7,8 +7,25 @@ struct IQHomeView: View {
     @AppStorage("iqBattery") private var batteryRaw = Battery.full.rawValue
     @State private var showBrief = false
     @State private var dueDismissed = false
+    @State private var runningBattery: Battery?
+    @State private var shownReport: SittingReport?
 
     private var battery: Battery { Battery(rawValue: batteryRaw) ?? .full }
+
+    private func start(after ms: Int) {
+        let b = battery
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(ms))
+            runningBattery = b
+        }
+    }
+
+    private func consumePendingTest() {
+        guard let pending = model.pendingTest else { return }
+        model.pendingTest = nil
+        batteryRaw = pending.rawValue
+        start(after: 350)
+    }
 
     var body: some View {
         NavigationStack {
@@ -18,9 +35,9 @@ struct IQHomeView: View {
                              due: model.testDueThisMonth && !dueDismissed,
                              onTake: { showBrief = true },
                              onLater: { withAnimation(.snappy) { dueDismissed = true } })
-                    ScoreCard(onTake: { showBrief = true })
+                    ScoreCard(onTake: { showBrief = true }, onBreakdown: { shownReport = model.latest?.report })
                     AbilitiesCard()
-                    HistoryCard()
+                    HistoryCard(onOpen: { shownReport = $0 })
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 4)
@@ -40,10 +57,34 @@ struct IQHomeView: View {
                 }
             }
             .sheet(isPresented: $showBrief) {
-                TestBriefSheet(battery: battery)
+                TestBriefSheet(battery: battery) { start(after: 450) }
                     .presentationDetents([.medium])
                     .presentationDragIndicator(.visible)
             }
+            .fullScreenCover(item: $runningBattery) { b in
+                TestRunnerView(battery: b, avoidIds: model.avoidIds) { report in
+                    runningBattery = nil
+                    guard let report else { return }
+                    model.record(report)
+                    dueDismissed = false
+                    Task { @MainActor in
+                        try? await Task.sleep(for: .milliseconds(500))
+                        shownReport = report
+                    }
+                }
+            }
+            .sheet(item: $shownReport) { report in
+                NavigationStack {
+                    TestResultView(report: report)
+                        .navigationTitle("Your report")
+                        .navigationBarTitleDisplayMode(.inline)
+                        .toolbar {
+                            ToolbarItem(placement: .confirmationAction) { Button("Done") { shownReport = nil } }
+                        }
+                }
+            }
+            .onAppear { consumePendingTest() }
+            .onChange(of: model.pendingTest) { _, _ in consumePendingTest() }
         }
     }
 }
@@ -181,10 +222,12 @@ private struct ScoreCard: View {
                     Spacer(minLength: 0)
                 }
                 HStack(spacing: 10) {
-                    Button(action: onBreakdown) {
-                        Label("View breakdown", systemImage: "arrow.right")
+                    if latest.report != nil {
+                        Button(action: onBreakdown) {
+                            Label("View breakdown", systemImage: "arrow.right")
+                        }
+                        .buttonStyle(.cogniPill(.compact))
                     }
-                    .buttonStyle(.cogniPill(.compact))
                     Button("Retake", action: onTake)
                         .buttonStyle(.cogniQuiet(.compact))
                     Spacer(minLength: 0)
@@ -238,6 +281,7 @@ private struct AbilitiesCard: View {
 
 private struct HistoryCard: View {
     @Environment(AppModel.self) private var model
+    var onOpen: (SittingReport) -> Void = { _ in }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -248,6 +292,7 @@ private struct HistoryCard: View {
                     .foregroundStyle(.muted)
             }
             ForEach(model.sittings.sorted { $0.date > $1.date }) { sitting in
+                Button { if let r = sitting.report { onOpen(r) } } label: {
                 HStack {
                     Image(systemName: "checkmark.seal.fill")
                         .foregroundStyle(Color.cogniAccent)
@@ -263,8 +308,12 @@ private struct HistoryCard: View {
                     Image(systemName: "chevron.right")
                         .font(.caption.weight(.medium))
                         .foregroundStyle(.faint)
+                        .opacity(sitting.report == nil ? 0 : 1)
                 }
                 .padding(.vertical, 4)
+                .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
         }
         .cogniCard()
@@ -275,6 +324,7 @@ private struct HistoryCard: View {
 struct TestBriefSheet: View {
     @Environment(\.dismiss) private var dismiss
     var battery: Battery = .full
+    var onStart: () -> Void = {}
 
     var body: some View {
         NavigationStack {
@@ -296,6 +346,7 @@ struct TestBriefSheet: View {
                 Spacer()
                 Button {
                     dismiss()
+                    onStart()
                 } label: {
                     Label("Start the \(battery.name)", systemImage: "arrow.right")
                         .frame(maxWidth: .infinity)

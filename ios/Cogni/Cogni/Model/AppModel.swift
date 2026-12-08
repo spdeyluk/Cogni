@@ -3,7 +3,7 @@ import Observation
 
 // MARK: - Domain
 
-enum Ability: String, CaseIterable, Identifiable, Hashable {
+enum Ability: String, CaseIterable, Identifiable, Hashable, Codable {
     case vci, fri, vsi, qri, wmi, psi
 
     var id: String { rawValue }
@@ -50,7 +50,7 @@ enum Battery: String, CaseIterable, Identifiable {
     }
 }
 
-struct Sitting: Identifiable, Hashable {
+struct Sitting: Identifiable, Hashable, Codable {
     let id: UUID
     var date: Date
     var battery: String
@@ -58,8 +58,9 @@ struct Sitting: Identifiable, Hashable {
     var percentile: Int
     var descriptor: String
     var indices: [Ability: Int]
+    var report: SittingReport?
 
-    init(date: Date, battery: String, score: Int, percentile: Int, descriptor: String, indices: [Ability: Int]) {
+    init(date: Date, battery: String, score: Int, percentile: Int, descriptor: String, indices: [Ability: Int], report: SittingReport? = nil) {
         self.id = UUID()
         self.date = date
         self.battery = battery
@@ -67,6 +68,32 @@ struct Sitting: Identifiable, Hashable {
         self.percentile = percentile
         self.descriptor = descriptor
         self.indices = indices
+        self.report = report
+    }
+
+    init(report: SittingReport) {
+        self.init(date: report.completedAt, battery: report.batteryKind.short, score: report.score,
+                  percentile: Int(report.percentile.rounded()), descriptor: report.descriptor,
+                  indices: report.indices.mapValues(\.score), report: report)
+    }
+}
+
+// Sittings live in a JSON file in Application Support until Supabase sync lands.
+enum SittingStore {
+    private static var url: URL {
+        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir.appendingPathComponent("sittings.json")
+    }
+
+    static func load() -> [Sitting] {
+        guard let data = try? Data(contentsOf: url) else { return [] }
+        return (try? JSONDecoder().decode([Sitting].self, from: data)) ?? []
+    }
+
+    static func save(_ sittings: [Sitting]) {
+        guard let data = try? JSONEncoder().encode(sittings) else { return }
+        try? data.write(to: url, options: .atomic)
     }
 }
 
@@ -196,6 +223,8 @@ final class AppModel {
     // The Pass offer. Presented app-wide from RootView; a sheet asks for it
     // after it dismisses, so the cover can take the screen.
     var paywallPresented = false
+    // Set by onboarding or a plan step; the Measure tab presents the sitting.
+    var pendingTest: Battery?
 
     static let planName = "Your plan to reverse brainrot"
     static let weekThemes: [(name: String, blurb: String)] = [
@@ -206,11 +235,15 @@ final class AppModel {
     ]
 
     init() {
-        // Launch arguments for screenshots and previews: `-noSitting 1`, `-paywall 1`.
+        // Launch arguments for screenshots and previews: `-sample 1` (one sample
+        // sitting), `-noSitting 1` (none, even if some are stored), `-paywall 1`.
         let defaults = UserDefaults.standard
-        sittings = defaults.bool(forKey: "noSitting") ? [] : [AppModel.sampleSitting()]
+        let stored = SittingStore.load()
+        sittings = defaults.bool(forKey: "noSitting") ? [] : !stored.isEmpty ? stored : defaults.bool(forKey: "sample") ? [AppModel.sampleSitting()] : []
         steps = AppModel.samplePlan()
         paywallPresented = defaults.bool(forKey: "paywall")
+        // `-test mini|full` opens straight into a sitting (screenshots).
+        pendingTest = Battery(rawValue: defaults.string(forKey: "test") ?? "")
     }
 
     func requestPass(afterDismiss: Bool = false) {
@@ -258,6 +291,28 @@ final class AppModel {
         guard !finished else { return }
         steps[currentStepIndex].done = true
         daysTrained += 1
+    }
+
+    /// The current step's primary action: a baseline or retest step starts a
+    /// sitting; a training step is marked done until the games are built.
+    func startCurrentStep(battery: Battery) {
+        guard !finished else { return }
+        switch currentStep.kind {
+        case .iq, .retest: pendingTest = battery
+        case .train: markCurrentDone()
+        }
+    }
+
+    /// Items served by the last sitting, avoided next time while the bank allows.
+    var avoidIds: Set<String> {
+        Set(latest?.report?.responses.map(\.itemId) ?? [])
+    }
+
+    /// A finished sitting: stored, and it completes a baseline or retest step.
+    func record(_ report: SittingReport) {
+        sittings.append(Sitting(report: report))
+        SittingStore.save(sittings)
+        if !finished, currentStep.kind == .iq || currentStep.kind == .retest { markCurrentDone() }
     }
 
     func resetPlan() {

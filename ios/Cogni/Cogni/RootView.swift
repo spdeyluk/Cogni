@@ -11,6 +11,7 @@ enum AppTab: Hashable {
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @AppStorage("onboarded") private var onboarded = false
+    @AppStorage("iqBattery") private var batteryRaw = Battery.full.rawValue
     // `-onboarding 1` forces the intro; `-onboarded 1` suppresses it for screenshots.
     @State private var showOnboarding = UserDefaults.standard.bool(forKey: "onboarding")
     // `-tab plan` as a launch argument opens on that tab (used by the screenshot script).
@@ -54,11 +55,15 @@ struct RootView: View {
                     OnboardingView { startTest in
                         onboarded = true
                         showOnboarding = false
-                        if startTest { tab = .iq }
+                        if startTest {
+                            tab = .iq
+                            model.pendingTest = Battery(rawValue: batteryRaw) ?? .full
+                        }
                     }
                 }
         }
         .onAppear { if !onboarded { showOnboarding = true } }
+        .onChange(of: model.pendingTest) { _, pending in if pending != nil { tab = .iq } }
         .onChange(of: onboarded) { _, done in if !done { showOnboarding = true } }
     }
 }

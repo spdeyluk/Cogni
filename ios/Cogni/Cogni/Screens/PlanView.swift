@@ -436,7 +436,7 @@ private struct StepSheet: View {
                     .buttonStyle(.cogniQuiet)
                 } else {
                     Button {
-                        if needsPass { model.requestPass(afterDismiss: true) } else { model.markCurrentDone() }
+                        if needsPass { model.requestPass(afterDismiss: true) } else { model.startCurrentStep(battery: Battery(rawValue: UserDefaults.standard.string(forKey: "iqBattery") ?? "") ?? .full) }
                         dismiss()
                     } label: {
                         Label(needsPass ? "Get Cogni Pass" : step.kind == .iq ? "Take the IQ test" : step.kind == .retest ? "Retake the IQ test" : "Start",
@@ -469,7 +469,7 @@ struct PlanStartBar: View {
             : step.kind == .retest ? "Retake the IQ test"
             : "Start · \(step.title)"
         Button {
-            if needsPass { model.requestPass() } else { model.markCurrentDone() }
+            if needsPass { model.requestPass() } else { model.startCurrentStep(battery: Battery(rawValue: UserDefaults.standard.string(forKey: "iqBattery") ?? "") ?? .full) }
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: needsPass ? "lock.fill" : "play.fill")
