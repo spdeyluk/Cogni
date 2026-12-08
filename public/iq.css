@@ -764,6 +764,12 @@ html.mode-pro .site-login { padding: 8px 12px !important; border: 0 !important; 
 html.mode-pro .site-login:hover { color: var(--text) !important; }
 html.mode-pro .site-google { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--btn-fill); color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 html.mode-pro .site-google:hover { background: var(--btn-fill-hover); }
+/* A signed-in visitor looking at the landing (?landing=1 or the account menu)
+   gets one way back in instead of the sign-in buttons. */
+html.mode-pro #site-open-app { display: none; }
+html.mode-pro.landing-signed-in #site-open-app { display: inline-flex; }
+html.mode-pro.landing-signed-in #site-login,
+html.mode-pro.landing-signed-in #site-google { display: none !important; }
 html.mode-pro .site-google svg { width: 15px; height: 15px; }
 
 html.mode-pro .landing-hero { min-height: 0 !important; padding: clamp(56px, 11vh, 120px) 24px 40px !important; text-align: center; }

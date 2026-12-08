@@ -343,6 +343,8 @@ function routeTabHandler(tab) {
 }
 // The path the page was opened with, captured before the router mutates it.
 const routeBootPath = cogniUiMode === "pro" ? window.location.pathname : "/";
+// ?landing=1: show the marketing landing even to a signed-in visitor.
+const landingRequested = new URLSearchParams(window.location.search).get("landing") === "1";
 // Stripe Checkout returns to /home?checkout=success|cancelled; capture it now,
 // before the router replaceStates the query away.
 const bootCheckoutParam = new URLSearchParams(window.location.search).get("checkout");
@@ -6131,6 +6133,9 @@ function showLanding() {
   // Visibility is driven by the landing-active class (see styles.css), set
   // pre-paint by the inline head script so the app shell never flashes first.
   document.documentElement.classList.add("landing-active");
+  // A signed-in visitor sees "Open the app" in the header instead of sign-in.
+  const signedIn = !!authUser && !guestMode && authUser.provider !== "guest";
+  document.documentElement.classList.toggle("landing-signed-in", signedIn);
   syncRouteLanding();
 }
 
@@ -6246,6 +6251,11 @@ function wireLanding() {
   document.querySelector("#landing-signin")?.addEventListener("click", () => {
     wireAuthGate();
     showAuthGate("login");
+  });
+  // Back into the app from a signed-in look at the landing.
+  document.querySelector("#site-open-app")?.addEventListener("click", () => {
+    enterApp();
+    showAssessments();
   });
   wireAccountMenu();
   wireSidebarToggle();
@@ -6380,6 +6390,14 @@ function wireAccountMenu() {
   document.querySelector("#account-settings")?.addEventListener("click", () => {
     close();
     openSettingsDrawer();
+  });
+  // The marketing landing, viewable while signed in; browser back returns to the app.
+  document.querySelector("#account-landing")?.addEventListener("click", () => {
+    close();
+    document.documentElement.classList.remove("sidebar-open");
+    document.querySelector("#app-shell")?.classList.remove("sidebar-open");
+    showLanding();
+    window.scrollTo({ top: 0 });
   });
   document.querySelector("#account-logout")?.addEventListener("click", async () => {
     close();
@@ -6672,6 +6690,13 @@ function onAuthenticated() {
   }
   renderAccountMenu();
   const isBoot = !routerReady;
+  // ?landing=1 on a signed-in boot: the landing, with the app one click away.
+  if (isBoot && cogniUiMode === "pro" && landingRequested) {
+    routerReady = true;
+    showLanding();
+    history.replaceState({ landing: true }, "", "/");
+    return;
+  }
   const bootTab = (isBoot && cogniUiMode === "pro") ? routePathToTab[routeBootPath] : null;
   // Set the moment a sign-in is initiated (see the auth handlers). It survives an
   // OAuth redirect / sync reload, so a fresh login always lands IN the app even
