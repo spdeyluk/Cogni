@@ -313,14 +313,15 @@ function detectCogniUiMode() {
 // Cogni Measurement is the front door on web — there is no separate home page.
 const routeTabToPath = {
   battle: "/battle",
-  plan: "/plan",
   assessments: "/measurement",
   exercises: "/exercises",
   community: "/community",
   statistics: "/profile"
 };
 // Paths that used to exist, kept so old links and bookmarks still land somewhere.
+// The plan is parked (2026-12-09): its tab is gone and its path lands on the test.
 const legacyRoutePaths = {
+  "/plan": "assessments",
   "/assessments": "assessments",
   "/screen-time": "exercises"
 };
@@ -9244,7 +9245,7 @@ function renderMeasurementSales() {
   const note = !available
     ? "The IQ test is being calibrated and opens to everyone soon."
     : cogniUiMode === "pro"
-      ? "Free to take. Your score goes on your profile and shapes your four-week plan."
+      ? "Free to take. Your score goes on your profile."
       : "Free to start. The detailed report is a paid upgrade — you'll see the price when your results are ready.";
 
   host.innerHTML = `
@@ -10636,7 +10637,7 @@ function finishMeasurement(attempt, { destination = "result" } = {}) {
     };
     // Web: the first thing after the test is what to improve on. The plan is
     // rebuilt from the answers, then the report opens.
-    if (cogniUiMode === "pro" && !planSurveyDone()) {
+    if (false && cogniUiMode === "pro" && !planSurveyDone()) { // the plan is parked; no survey after the test
       measureSubtestsOpen = false;
       renderMeasurePicker();
       showCatSection("intro");
@@ -11324,7 +11325,7 @@ function maybeShowIqDueOverlay() {
   dialog.querySelector("#iq-due-title").textContent = sittings ? `Your ${month} IQ test is due` : "You haven't taken your IQ test yet";
   dialog.querySelector(".iq-due-sub").textContent = sittings
     ? `One sitting a month keeps your score and your plan honest. The Mini takes about ${minutes} minutes.`
-    : `Six abilities, one score, and the plan tunes itself to the result. The Mini takes about ${minutes} minutes.`;
+    : `Six abilities, one score, and a report that shows what to train. The Mini takes about ${minutes} minutes.`;
   if (!iqDuePreview()) {
     try { localStorage.setItem(IQ_DUE_NUDGE_KEY, new Date().toISOString().slice(0, 10)); } catch { /* private mode */ }
   }
