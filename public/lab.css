@@ -106,7 +106,8 @@ html.mode-pro .landing-hero { padding: clamp(96px, 15vh, 160px) 24px 48px !impor
 html.mode-pro .landing-hero-main { max-width: 800px; }
 html.mode-pro .landing-display {
   margin: 0 0 22px !important;
-  font-size: clamp(36px, 4.4vw, 56px) !important; line-height: 1.18 !important; letter-spacing: 0 !important;
+  max-width: 800px; margin-left: auto !important; margin-right: auto !important;
+  font-size: clamp(30px, 3.6vw, 48px) !important; line-height: 1.2 !important; letter-spacing: 0 !important;
   color: var(--k-ink) !important;
 }
 html.mode-pro .landing-hero-lede {

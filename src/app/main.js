@@ -6687,13 +6687,6 @@ function onAuthenticated() {
   }
   renderAccountMenu();
   const isBoot = !routerReady;
-  // ?landing=1 on a signed-in boot: the landing, with the app one click away.
-  if (isBoot && cogniUiMode === "pro" && landingRequested) {
-    routerReady = true;
-    showLanding();
-    history.replaceState({ landing: true }, "", "/");
-    return;
-  }
   const bootTab = (isBoot && cogniUiMode === "pro") ? routePathToTab[routeBootPath] : null;
   // Set the moment a sign-in is initiated (see the auth handlers). It survives an
   // OAuth redirect / sync reload, so a fresh login always lands IN the app even
@@ -6703,6 +6696,15 @@ function onAuthenticated() {
     justSignedIn = sessionStorage.getItem("cogni.enterAfterAuth") === "1";
     if (justSignedIn) sessionStorage.removeItem("cogni.enterAfterAuth");
   } catch { /* sessionStorage unavailable */ }
+  // The root URL is the landing for everyone (kled-style: the app lives at its
+  // own paths), and ?landing=1 asks for it anywhere. A sign-in bouncing back
+  // through the root still lands in the app.
+  if (isBoot && cogniUiMode === "pro" && (landingRequested || (routeBootPath === "/" && !justSignedIn))) {
+    routerReady = true;
+    showLanding();
+    history.replaceState({ landing: true }, "", "/");
+    return;
+  }
 
   // No marketing landing any more: a returning, signed-in visitor on the root
   // opens straight on the dashboard, same as a deep link or a fresh sign-in.

@@ -54,7 +54,13 @@
           // frame; a stored session paints the app shell straight away — unless
           // ?landing=1 asks for the landing anyway (a signed-in look at the front door).
           var wantsLanding = params.get("landing") === "1";
-          if (mode === "pro" && (!hasSession || wantsLanding)) document.documentElement.classList.add("landing-active");
+          // The root URL is the landing for everyone, signed in or not (the app
+          // lives at /measurement, /plan, …). The one exception is the bounce
+          // back from a sign-in, which must land in the app without a flash.
+          var atRoot = window.location.pathname === "/";
+          var enterAfterAuth = false;
+          try { enterAfterAuth = sessionStorage.getItem("cogni.enterAfterAuth") === "1"; } catch (e) {}
+          if (mode === "pro" && (!hasSession || wantsLanding || (atRoot && !enterAfterAuth))) document.documentElement.classList.add("landing-active");
 
           // Paint in the right skin from the very first frame. Both of these are
           // also set by main.js, but that runs after the first paint, so the page
@@ -619,8 +625,8 @@
     <div class="landing" id="landing">
       <section class="landing-hero landing-hero-centered">
         <div class="landing-hero-main">
-          <h1 class="landing-display">Your mind.<br>Improved.</h1>
-          <p class="landing-hero-lede">Test your IQ, train what's weak, and watch the number move.</p>
+          <h1 class="landing-display">The cognitive lab that measures your mind and trains what's weak.</h1>
+          <p class="landing-hero-lede">Sit the IQ test, get a report you can act on, and follow a four-week plan built from it.</p>
           <div class="landing-cta-row">
             <button class="landing-cta" id="landing-start" type="button">Start improving</button>
             <button class="iq-link" id="landing-how" type="button">Explore exercises</button>
