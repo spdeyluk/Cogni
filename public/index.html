@@ -99,6 +99,7 @@
             </svg>
             Continue with Google
           </button>
+            <p class="auth-fine">By continuing, you agree to our <a href="terms.html" target="_blank" rel="noopener">Terms of Service</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>
         </div>
         <p class="signin-first-error" id="signin-first-error" hidden></p>
         <button class="signin-first-email" id="signin-email" type="button">Use email instead</button>
@@ -514,6 +515,7 @@
       </div>
     </div>
 
+    <div class="site-banner" id="site-banner"><span>• Everything in Cogni is free while the lab is in beta</span><a href="#landing-train">Learn more</a></div>
     <header class="site-header" id="site-header">
       <div class="site-header-inner">
         <button class="site-brand" id="site-brand" type="button">
@@ -523,12 +525,13 @@
         <!-- No theme switch out here: the landing carries its own colours
              regardless of theme, so the control had nothing to do. -->
         <nav class="site-header-nav" aria-label="Landing sections">
-          <a href="#landing-how-section">How it works</a>
+          <a class="is-active" href="#landing-how-section">How it works</a>
           <a href="#landing-train">Training</a>
           <a href="#landing-faq">FAQ</a>
         </nav>
         <div class="site-header-actions">
           <button class="site-login" id="site-login" type="button">Log in</button>
+          <a class="site-login site-contact" id="site-contact" href="https://discord.gg/gfaG74mgU8" target="_blank" rel="noopener">Discord</a>
           <button class="site-google" id="site-open-app" type="button">Open the app</button>
           <button class="site-google" id="site-google" type="button">Start improving</button>
         </div>
@@ -635,6 +638,7 @@
         </div>
       </section>
 
+      <p class="landing-preview-caption">The report every sitting ends with</p>
       <section class="landing-preview" id="landing-preview" aria-label="Example report"></section>
 
       <section class="landing-section" id="landing-how-section">
