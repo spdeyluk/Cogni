@@ -50,13 +50,13 @@ struct PaywallView: View {
             ScrollView {
                 VStack(spacing: 14) {
                     VStack(spacing: 10) {
-                        TealOrb(symbol: "brain.head.profile", size: 72)
+                        Orb(symbol: "brain.head.profile", size: 72)
                         Text("Lock in your custom 4\u{2011}week plan")
-                            .font(.title.weight(.bold))
+                            .font(.labHero)
                             .multilineTextAlignment(.center)
                         Text("Unlock every exercise, your full history, and the tools that keep the habit going.")
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.muted)
                             .multilineTextAlignment(.center)
                     }
                     .padding(.top, embedded ? 24 : 4)
@@ -68,10 +68,10 @@ struct PaywallView: View {
                             HStack(alignment: .top, spacing: 14) {
                                 VStack(spacing: 0) {
                                     Image(systemName: step.symbol)
-                                        .font(.subheadline.weight(.semibold))
-                                        .foregroundStyle(Color.cogniTeal)
+                                        .font(.subheadline.weight(.medium))
+                                        .foregroundStyle(Color.cogniAccent)
                                         .frame(width: 34, height: 34)
-                                        .background(Color.cogniTeal.opacity(0.12), in: Circle())
+                                        .background(Color.cogniAccent.opacity(0.12), in: Circle())
                                     if !last {
                                         Rectangle()
                                             .fill(.primary.opacity(0.08))
@@ -80,8 +80,8 @@ struct PaywallView: View {
                                     }
                                 }
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(step.title).font(.subheadline.weight(.semibold))
-                                    Text(step.body).font(.footnote).foregroundStyle(.secondary)
+                                    Text(step.title).font(.subheadline.weight(.medium))
+                                    Text(step.body).font(.footnote).foregroundStyle(.muted)
                                 }
                                 .padding(.bottom, last ? 0 : 16)
                                 Spacer(minLength: 0)
@@ -92,14 +92,14 @@ struct PaywallView: View {
                     .cogniCard()
 
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("Everything in Cogni Pass").font(.headline)
+                        Text("Everything in Cogni Pass").font(.labHeading)
                         ForEach(Self.includes, id: \.self) { feature in
                             HStack(spacing: 10) {
                                 Image(systemName: "checkmark")
-                                    .font(.caption.weight(.bold))
+                                    .font(.caption.weight(.medium))
                                     .foregroundStyle(.white)
                                     .frame(width: 20, height: 20)
-                                    .background(LinearGradient.cogniTeal, in: Circle())
+                                    .background(Color.cogniAccent, in: Circle())
                                 Text(feature).font(.subheadline)
                             }
                         }
@@ -135,7 +135,7 @@ struct PaywallView: View {
                         .padding(.top, 4)
                         Text("Renews automatically. Cancel anytime.")
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.muted)
                         HStack(spacing: 6) {
                             Button("Restore purchases") {}
                             Text("·")
@@ -145,11 +145,11 @@ struct PaywallView: View {
                         }
                         .buttonStyle(.plain)
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.muted)
                         if embedded {
                             Button("Not now") { onClose() }
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(.secondary)
+                                .font(.subheadline.weight(.medium))
+                                .foregroundStyle(.muted)
                                 .padding(.top, 8)
                         }
                 }
@@ -185,19 +185,19 @@ private struct PlanCard: View {
     var body: some View {
         Button(action: onPick) {
             VStack(alignment: .leading, spacing: 8) {
-                Pill(plan.flag, tint: plan.flagged ? .cogniTeal : .secondary, filled: plan.flagged)
+                Pill(plan.flag, tint: plan.flagged ? .cogniAccent : .secondary, filled: plan.flagged)
                 HStack(alignment: .firstTextBaseline, spacing: 2) {
-                    Text(plan.price).font(.title3.weight(.bold))
-                    Text("/\(plan.period)").font(.footnote).foregroundStyle(.secondary)
+                    Text(plan.price).font(.labTitle)
+                    Text("/\(plan.period)").font(.footnote).foregroundStyle(.muted)
                 }
-                Text(plan.sub).font(.caption).foregroundStyle(.secondary)
+                Text(plan.sub).font(.caption).foregroundStyle(.muted)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(14)
             .background(.card, in: .rect(cornerRadius: 18, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .strokeBorder(selected ? Color.cogniTeal : .primary.opacity(0.07), lineWidth: selected ? 2 : 1)
+                    .strokeBorder(selected ? Color.cogniAccent : .primary.opacity(0.07), lineWidth: selected ? 2 : 1)
             }
         }
         .buttonStyle(.plain)
@@ -208,5 +208,5 @@ private struct PlanCard: View {
 #Preview {
     PaywallView(onClose: {})
         .environment(AppModel())
-        .tint(.cogniTeal)
+        .tint(.cogniAccent)
 }

@@ -186,7 +186,8 @@ struct Routine: Identifiable, Hashable {
 
 @Observable
 final class AppModel {
-    var hasPass = false
+    // Everything is free for now (2026-12-09). The Pass plumbing stays for later.
+    var hasPass = true
     var displayName = "Guest"
     var handle = "guest"
     var sittings: [Sitting]
@@ -205,9 +206,8 @@ final class AppModel {
     ]
 
     init() {
-        // Launch arguments for screenshots and previews: `-hasPass 1`, `-noSitting 1`.
+        // Launch arguments for screenshots and previews: `-noSitting 1`, `-paywall 1`.
         let defaults = UserDefaults.standard
-        hasPass = defaults.bool(forKey: "hasPass")
         sittings = defaults.bool(forKey: "noSitting") ? [] : [AppModel.sampleSitting()]
         steps = AppModel.samplePlan()
         paywallPresented = defaults.bool(forKey: "paywall")
@@ -341,7 +341,7 @@ final class AppModel {
             exerciseId: exercise.id, score: score, level: level, best: best,
             average: score - 3 - next() % 9, accuracy: 70 + next() % 28, trials: 24 + next() % 30,
             minutes: exercise.minutes,
-            friends: friends.map { FriendScore(friend: $0, score: 55 + next() % 42) }
+            friends: []   // the ladder returns with accounts; no invented friends until then
         )
     }
 

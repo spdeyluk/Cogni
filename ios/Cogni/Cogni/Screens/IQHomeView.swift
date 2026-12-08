@@ -26,8 +26,14 @@ struct IQHomeView: View {
                 .padding(.top, 4)
                 .padding(.bottom, 24)
             }
-            .background(.screen)
-            .navigationTitle("IQ Test")
+            .background {
+                ZStack(alignment: .top) {
+                    Color.screen
+                    DotMatrix().frame(height: 340)
+                }
+                .ignoresSafeArea()
+            }
+            .navigationTitle("Measure")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("About the test", systemImage: "info.circle") {}
@@ -57,17 +63,17 @@ private struct TestCard: View {
         let first = model.sittings.isEmpty
         VStack(spacing: 10) {
             if due {
-                TealOrb(symbol: "brain.head.profile")
+                Orb(symbol: "brain.head.profile")
                     .padding(.bottom, 2)
-                Eyebrow(first ? "Your first sitting" : "\(Date.now.monthName) sitting", tint: .cogniTeal)
-                Text(first ? "You haven't taken your IQ test yet" : "Your \(Date.now.monthName) IQ test is due")
-                    .font(.title3.weight(.semibold))
+                Eyebrow(first ? "Your first sitting" : "\(Date.now.monthName) sitting", tint: .cogniAccent)
+                Text(first ? "Your baseline isn't measured yet" : "Your \(Date.now.monthName) sitting is due")
+                    .font(.labTitle)
                     .multilineTextAlignment(.center)
                 Text(first
                      ? "Six abilities, one score, and the plan tunes itself to the result."
                      : "One sitting a month keeps your score and your plan honest.")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.muted)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 300)
             } else {
@@ -75,14 +81,14 @@ private struct TestCard: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text("Six abilities, one score. The Full test, or the Mini in about \(Battery.mini.minutes) minutes.")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.muted)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             BatteryPicker(selection: $batteryRaw)
                 .padding(.top, due ? 8 : 4)
             Text(battery.blurb)
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.muted)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
                 .contentTransition(.opacity)
@@ -96,7 +102,7 @@ private struct TestCard: View {
             if due {
                 Button("Not now", action: onLater)
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.muted)
                     .padding(.top, 2)
             }
         }
@@ -112,7 +118,7 @@ struct BatteryPicker: View {
     @Environment(\.colorScheme) private var scheme
 
     // White on the light card; one step lighter than the card in the dark.
-    private var thumbFill: Color { scheme == .dark ? .cogniRaised : .cogniCard }
+    private var thumbFill: Color { scheme == .dark ? .cogniRaised : .cogniScreen }
 
     var body: some View {
         HStack(spacing: 0) {
@@ -123,7 +129,7 @@ struct BatteryPicker: View {
                 } label: {
                     VStack(spacing: 2) {
                         Text(b.name)
-                            .font(.subheadline.weight(.semibold))
+                            .font(.subheadline.weight(.medium))
                         Text("\(b.subtests) subtests · ~\(b.minutes) min")
                             .font(.caption2)
                             .foregroundStyle(active ? .secondary : .tertiary)
@@ -132,21 +138,20 @@ struct BatteryPicker: View {
                     .padding(.vertical, 9)
                     .background {
                         if active {
-                            Capsule()
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
                                 .fill(thumbFill)
-                                .shadow(color: .black.opacity(scheme == .dark ? 0.3 : 0.08), radius: 6, y: 2)
                                 .matchedGeometryEffect(id: "thumb", in: thumb)
                         }
                     }
                     .foregroundStyle(active ? .primary : .secondary)
-                    .contentShape(Capsule())
+                    .contentShape(.rect(cornerRadius: 8, style: .continuous))
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(active ? .isSelected : [])
             }
         }
         .padding(4)
-        .background(.primary.opacity(0.06), in: Capsule())
+        .background(.raised, in: .rect(cornerRadius: 10, style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Which test")
     }
@@ -155,39 +160,28 @@ struct BatteryPicker: View {
 private struct ScoreCard: View {
     @Environment(AppModel.self) private var model
     var onTake: () -> Void
+    var onBreakdown: () -> Void = {}
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if let latest = model.latest {
-                HStack {
-                    Eyebrow("Latest · \(latest.battery) · \(latest.date.shortDay)")
-                    Spacer()
-                    Pill(model.hasPass ? "Cogni Pass" : "Free", tint: model.hasPass ? .cogniTeal : .primary)
-                }
+                Eyebrow("Latest · \(latest.battery) · \(latest.date.shortDay)")
                 HStack(alignment: .center, spacing: 14) {
-                    if model.hasPass {
-                        Text(verbatim: "\(latest.score)")
-                            .font(.system(size: 64, weight: .bold, design: .rounded))
-                            .monospacedDigit()
-                            .accessibilityLabel("IQ \(latest.score)")
-                    } else {
-                        DecoyScore(fontSize: 64, blur: 9)
-                            .accessibilityElement()
-                            .accessibilityLabel("IQ score hidden until Cogni Pass")
-                    }
+                    Text(verbatim: "\(latest.score)")
+                        .font(.labNumber)
+                        .monospacedDigit()
+                        .accessibilityLabel("IQ \(latest.score)")
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(model.hasPass ? latest.descriptor : "Score with Cogni Pass")
-                            .font(.headline)
-                        Text(model.hasPass ? "\(latest.percentile)th percentile" : "Taken · six abilities measured")
+                        Text(latest.descriptor)
+                            .font(.labHeading)
+                        Text("\(latest.percentile)th percentile")
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.muted)
                     }
                     Spacer(minLength: 0)
                 }
                 HStack(spacing: 10) {
-                    Button {
-                        if !model.hasPass { model.requestPass() }
-                    } label: {
+                    Button(action: onBreakdown) {
                         Label("View breakdown", systemImage: "arrow.right")
                     }
                     .buttonStyle(.cogniPill(.compact))
@@ -199,10 +193,10 @@ private struct ScoreCard: View {
             } else {
                 Eyebrow("No sitting yet")
                 Text("Your score lands here")
-                    .font(.title3.weight(.semibold))
+                    .font(.labTitle)
                 Text("One number, six ability indices and a percentile, after your first test.")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.muted)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -216,29 +210,25 @@ private struct AbilitiesCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text("Six abilities").font(.headline)
+                Text("Six abilities").font(.labHeading)
                 Spacer()
-                Text("Index scores").font(.caption).foregroundStyle(.secondary)
+                Text("Index scores").font(.caption).foregroundStyle(.muted)
             }
             ForEach(Ability.allCases) { ability in
                 let value = model.latest?.indices[ability] ?? 100
                 HStack(spacing: 12) {
                     Image(systemName: ability.symbol)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Color.cogniTeal)
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(Color.cogniAccent)
                         .frame(width: 26)
                     Gauge(value: Double(value), in: 55...145) {
                         Text(ability.title)
                     } currentValueLabel: {
-                        if model.hasPass || model.latest == nil {
-                            Text(model.latest == nil ? "—" : "\(value)")
-                                .monospacedDigit()
-                        } else {
-                            DecoyScore(fontSize: 13, blur: 3, weight: .semibold)
-                        }
+                        Text(model.latest == nil ? "—" : "\(value)")
+                            .monospacedDigit()
                     }
                     .gaugeStyle(.accessoryLinearCapacity)
-                    .tint(Color.cogniTeal)
+                    .tint(Color.cogniAccent)
                 }
             }
         }
@@ -251,32 +241,28 @@ private struct HistoryCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("History").font(.headline)
+            Text("History").font(.labHeading)
             if model.sittings.isEmpty {
                 Text("Your sittings will show up here, one a month.")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.muted)
             }
             ForEach(model.sittings.sorted { $0.date > $1.date }) { sitting in
                 HStack {
                     Image(systemName: "checkmark.seal.fill")
-                        .foregroundStyle(Color.cogniTeal)
+                        .foregroundStyle(Color.cogniAccent)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text("IQ \(sitting.battery)").font(.subheadline.weight(.semibold))
+                        Text("IQ \(sitting.battery)").font(.subheadline.weight(.medium))
                         Text("6 of 6 abilities · \(sitting.date.shortDay)")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.caption).foregroundStyle(.muted)
                     }
                     Spacer()
-                    if model.hasPass {
-                        Text(verbatim: "\(sitting.score)")
-                            .font(.subheadline.weight(.semibold))
-                            .monospacedDigit()
-                    } else {
-                        DecoyScore(fontSize: 15, blur: 3.5, weight: .semibold)
-                    }
+                    Text(verbatim: "\(sitting.score)")
+                        .font(.subheadline.weight(.medium))
+                        .monospacedDigit()
                     Image(systemName: "chevron.right")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.tertiary)
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.faint)
                 }
                 .padding(.vertical, 4)
             }
@@ -294,18 +280,18 @@ struct TestBriefSheet: View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(spacing: 14) {
-                    TealOrb(symbol: "brain.head.profile", size: 52)
+                    Orb(symbol: "brain.head.profile", size: 52)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Cogni \(battery.name)").font(.title3.weight(.semibold))
+                        Text("Cogni \(battery.name)").font(.labTitle)
                         Text("\(battery.subtests) subtests · about \(battery.minutes) minutes · six abilities")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.muted)
                             .font(.subheadline)
                     }
                 }
                 VStack(alignment: .leading, spacing: 10) {
                     briefRow("timer", "Adaptive. Items get harder as you get them right.")
                     briefRow("iphone.slash", "Quiet room, phone on Do Not Disturb, no breaks.")
-                    briefRow("lock.fill", "Your score and breakdown are part of Cogni Pass.")
+                    briefRow("chart.bar.xaxis", "Your score, six indices and the breakdown, right after.")
                 }
                 Spacer()
                 Button {
@@ -330,7 +316,7 @@ struct TestBriefSheet: View {
     private func briefRow(_ symbol: String, _ text: String) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: symbol)
-                .foregroundStyle(Color.cogniTeal)
+                .foregroundStyle(Color.cogniAccent)
                 .frame(width: 22)
             Text(text).font(.subheadline)
         }
@@ -340,5 +326,5 @@ struct TestBriefSheet: View {
 #Preview {
     IQHomeView()
         .environment(AppModel())
-        .tint(.cogniTeal)
+        .tint(.cogniAccent)
 }

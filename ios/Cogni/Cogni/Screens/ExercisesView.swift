@@ -35,7 +35,7 @@ struct ExercisesView: View {
                 .padding(.bottom, 24)
             }
             .background(.screen)
-            .navigationTitle("Exercises")
+            .navigationTitle("Train")
             .sheet(item: $resultPreview) { exercise in
                 NavigationStack {
                     SessionResultView(exercise: exercise, result: AppModel.sampleResult(for: exercise)) { resultPreview = nil }
@@ -60,8 +60,8 @@ private struct ExerciseLibrary: View {
             ForEach(ExerciseTier.allCases) { tier in
                 VStack(alignment: .leading, spacing: 10) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(tier.title).font(.headline)
-                        Text(tier.blurb).font(.caption).foregroundStyle(.secondary)
+                        Text(tier.title).font(.labHeading)
+                        Text(tier.blurb).font(.caption).foregroundStyle(.muted)
                     }
                     .padding(.horizontal, 4)
                     LazyVGrid(columns: columns, spacing: 12) {
@@ -93,18 +93,18 @@ private struct ExerciseCard: View {
                     Spacer()
                     if locked {
                         Image(systemName: "lock.fill")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.secondary)
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(.muted)
                     }
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(exercise.name)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.subheadline.weight(.medium))
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
                     Text("\(exercise.minutes) min")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.muted)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -127,17 +127,17 @@ private struct ExerciseSheet: View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(spacing: 14) {
-                    TealOrb(symbol: exercise.symbol, size: 52)
+                    Orb(symbol: exercise.symbol, size: 52)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(exercise.name).font(.title3.weight(.semibold))
+                        Text(exercise.name).font(.labTitle)
                         Text("\(exercise.domain) · \(exercise.minutes) min · \(exercise.tier.title)")
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.muted)
                     }
                 }
                 Text(exercise.tier.blurb)
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.muted)
                 VStack(spacing: 0) {
                     row("Your best", locked ? "—" : "\(AppModel.sampleResult(for: exercise).best)")
                     Divider()
@@ -150,7 +150,7 @@ private struct ExerciseSheet: View {
                 if locked {
                     Label("Part of Cogni Pass. Four exercises stay free.", systemImage: "lock.fill")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.muted)
                 }
                 Button {
                     if locked { model.requestPass(afterDismiss: true); dismiss() } else { showResult = true }
@@ -182,7 +182,7 @@ private struct ExerciseSheet: View {
         HStack {
             Text(label).font(.subheadline)
             Spacer()
-            Text(value).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(.secondary)
+            Text(value).font(.subheadline.weight(.medium)).monospacedDigit().foregroundStyle(.muted)
         }
         .padding(.vertical, 9)
     }
@@ -197,9 +197,9 @@ private struct ExerciseTile: View {
     var body: some View {
         Image(systemName: symbol)
             .font(.system(size: size * 0.45, weight: .semibold))
-            .foregroundStyle(locked ? AnyShapeStyle(.secondary) : AnyShapeStyle(Color.cogniTeal))
+            .foregroundStyle(locked ? AnyShapeStyle(.secondary) : AnyShapeStyle(Color.cogniAccent))
             .frame(width: size, height: size)
-            .background(locked ? AnyShapeStyle(.primary.opacity(0.05)) : AnyShapeStyle(Color.cogniTeal.opacity(0.12)),
+            .background(locked ? AnyShapeStyle(.primary.opacity(0.05)) : AnyShapeStyle(Color.cogniAccent.opacity(0.12)),
                         in: .rect(cornerRadius: size * 0.3, style: .continuous))
     }
 }
@@ -214,7 +214,7 @@ private struct RoutinesList: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Stacks of exercises that run back to back. Pick one, press start, put the phone face down between blocks.")
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.muted)
                 .padding(.horizontal, 4)
             ForEach(AppModel.routines) { routine in
                 RoutineCard(routine: routine, locked: !routine.free && !model.hasPass) { selected = routine }
@@ -241,22 +241,21 @@ private struct RoutineCard: View {
                     ExerciseTile(symbol: routine.symbol, locked: locked, size: 44)
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(spacing: 8) {
-                            Text(routine.name).font(.headline)
-                            if routine.free { Pill("Free", tint: .cogniTeal) }
+                            Text(routine.name).font(.labHeading)
                         }
                         Text(routine.blurb)
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.muted)
                             .multilineTextAlignment(.leading)
                         Label("\(routine.blocks.count) blocks · \(routine.minutes) min", systemImage: "clock")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.secondary)
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(.muted)
                             .padding(.top, 2)
                     }
                     Spacer(minLength: 0)
                     Image(systemName: locked ? "lock.fill" : "chevron.right")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.tertiary)
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.faint)
                         .padding(.top, 4)
                 }
                 HStack(spacing: 6) {
@@ -286,20 +285,20 @@ private struct CreateRoutineRow: View {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: "plus")
-                    .font(.subheadline.weight(.bold))
-                    .foregroundStyle(.secondary)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.muted)
                     .frame(width: 44, height: 44)
                     .background(.primary.opacity(0.05), in: .rect(cornerRadius: 13, style: .continuous))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Create a routine").font(.headline)
+                    Text("Create a routine").font(.labHeading)
                     Text(locked ? "Your own training stacks, with Cogni Pass." : "Your own training stack, block by block.")
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.muted)
                 }
                 Spacer()
                 Image(systemName: locked ? "lock.fill" : "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.tertiary)
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(.faint)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .cogniCard(padding: 16)
@@ -319,36 +318,36 @@ private struct RoutineSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     HStack(spacing: 14) {
-                        TealOrb(symbol: routine.symbol, size: 52)
+                        Orb(symbol: routine.symbol, size: 52)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(routine.name).font(.title3.weight(.semibold))
+                            Text(routine.name).font(.labTitle)
                             Text("\(routine.blocks.count) blocks · about \(routine.minutes) minutes")
                                 .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.muted)
                         }
                     }
                     Text(routine.blurb)
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.muted)
                     VStack(spacing: 0) {
                         ForEach(Array(routine.blocks.enumerated()), id: \.element.id) { i, block in
                             if let exercise = AppModel.exercise(block.exerciseId) {
                                 HStack(spacing: 12) {
                                     Text("\(i + 1)")
-                                        .font(.caption.weight(.bold))
+                                        .font(.caption.weight(.medium))
                                         .monospacedDigit()
-                                        .foregroundStyle(.secondary)
+                                        .foregroundStyle(.muted)
                                         .frame(width: 16)
                                     ExerciseTile(symbol: exercise.symbol, locked: locked, size: 32)
                                     VStack(alignment: .leading, spacing: 1) {
-                                        Text(exercise.name).font(.subheadline.weight(.semibold))
-                                        Text(exercise.domain).font(.caption).foregroundStyle(.secondary)
+                                        Text(exercise.name).font(.subheadline.weight(.medium))
+                                        Text(exercise.domain).font(.caption).foregroundStyle(.muted)
                                     }
                                     Spacer()
                                     Text("\(block.minutes) min")
                                         .font(.subheadline)
                                         .monospacedDigit()
-                                        .foregroundStyle(.secondary)
+                                        .foregroundStyle(.muted)
                                 }
                                 .padding(.vertical, 9)
                                 if i < routine.blocks.count - 1 {
@@ -361,7 +360,7 @@ private struct RoutineSheet: View {
                     if locked {
                         Label("This routine is part of Cogni Pass. The Daily detox is free.", systemImage: "lock.fill")
                             .font(.footnote)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.muted)
                     }
                     Button {
                         if locked { model.requestPass(afterDismiss: true) }
@@ -390,5 +389,5 @@ private struct RoutineSheet: View {
 #Preview {
     ExercisesView()
         .environment(AppModel())
-        .tint(.cogniTeal)
+        .tint(.cogniAccent)
 }

@@ -2,8 +2,8 @@ import SwiftUI
 
 // The post-sign-in intro, from the web (WEB_ONBOARDING_BEATS): four short
 // thoughts in the serif, one per screen, the words landing one after another;
-// then the test picker; then the Pass offer. A tap moves on, Skip jumps to
-// the picker. Launch args for screenshots: `-onboarding 1`, `-obpage N`.
+// then the test picker, then straight into the app. A tap moves on, Skip
+// jumps to the picker. Launch args for screenshots: `-onboarding 1`, `-obpage N`.
 struct OnboardingView: View {
     var onFinish: (_ startTest: Bool) -> Void
 
@@ -22,17 +22,17 @@ struct OnboardingView: View {
 
     @AppStorage("iqBattery") private var batteryRaw = Battery.full.rawValue
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var page = max(0, min(OnboardingView.beats.count + 1, UserDefaults.standard.integer(forKey: "obpage")))
+    @State private var page = max(0, min(OnboardingView.beats.count, UserDefaults.standard.integer(forKey: "obpage")))
     @State private var picked = ""          // deliberate: nothing is chosen until the person chooses
     @State private var startTest = false
     @State private var shownAt = Date.distantPast
 
     private var pickerPage: Int { Self.beats.count }
-    private var paywallPage: Int { Self.beats.count + 1 }
 
     var body: some View {
-        ZStack {
+        ZStack(alignment: .top) {
             Color.screen.ignoresSafeArea()
+            DotMatrix(seed: 3).frame(height: 420).ignoresSafeArea()
             if page < pickerPage {
                 let beat = Self.beats[page]
                 BeatView(line: beat.line, brand: beat.brand, reduceMotion: reduceMotion)
@@ -47,29 +47,25 @@ struct OnboardingView: View {
                         try? await Task.sleep(for: .seconds(enter + beat.hold))
                         if !Task.isCancelled { advance() }
                     }
-            } else if page == pickerPage {
+            } else {
                 pickerSlide
                     .transition(.opacity)
-            } else {
-                PaywallView(embedded: true, onClose: { onFinish(startTest) }, onContinue: { onFinish(startTest) })
-                    .transition(.move(edge: .trailing).combined(with: .opacity))
             }
         }
         .overlay(alignment: .top) {
             HStack {
-                Label("Cogni", systemImage: "brain.head.profile")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                Label("Cogni Lab", systemImage: "brain.head.profile")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.muted)
                 Spacer()
                 if page < pickerPage {
                     Button("Skip") { page = pickerPage }
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(.muted)
                 }
             }
             .padding(.horizontal, 24)
             .padding(.top, 12)
-            .opacity(page == paywallPage ? 0 : 1)
         }
         .animation(.easeInOut(duration: 0.5), value: page)
     }
@@ -78,7 +74,7 @@ struct OnboardingView: View {
     // cannot skip two at once.
     private func advance() {
         guard Date.now.timeIntervalSince(shownAt) > 0.35 else { return }
-        page = min(page + 1, paywallPage)
+        page = min(page + 1, pickerPage)
     }
 
     private var startLabel: String {
@@ -88,17 +84,17 @@ struct OnboardingView: View {
     private var pickerSlide: some View {
         VStack(alignment: .leading, spacing: 14) {
             Spacer()
-            Eyebrow("Your baseline", tint: .cogniTeal)
+            Eyebrow("Your baseline", tint: .cogniAccent)
             Text("Measure your mind.")
-                .font(.largeTitle.weight(.bold))
+                .font(.labHero)
             Text("Pick a test. One sitting gives you an IQ score, and a report that shows what to train.")
                 .font(.body)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.muted)
             BatteryPicker(selection: $picked)
                 .padding(.top, 8)
             Spacer()
             HStack(spacing: 10) {
-                Button("Look around first") { leavePicker(start: false) }
+                Button("Look around") { leavePicker(start: false) }
                     .buttonStyle(.cogniQuiet)
                 Button { leavePicker(start: true) } label: {
                     Label(startLabel, systemImage: "arrow.right")
@@ -114,7 +110,7 @@ struct OnboardingView: View {
     private func leavePicker(start: Bool) {
         if !picked.isEmpty { batteryRaw = picked }
         startTest = start
-        page = paywallPage
+        onFinish(start)
     }
 }
 
@@ -127,13 +123,12 @@ private struct BeatView: View {
 
     var body: some View {
         let words = line.split(separator: " ").map(String.init)
-        FlowLayout(spacing: 11, lineSpacing: 6) {
+        FlowLayout(spacing: 10, lineSpacing: 4) {
             ForEach(Array(words.enumerated()), id: \.offset) { i, raw in
                 let em = raw.hasPrefix("*")
                 Text(raw.replacingOccurrences(of: "*", with: ""))
-                    .font(.system(size: 38, weight: .regular, design: .serif))
-                    .italic(em)
-                    .foregroundStyle(em && brand ? Color.cogniTeal : .primary)
+                    .font(.system(size: 36, weight: .regular))
+                    .foregroundStyle(em ? Color.cogniAccent : Color.cogniInk)
                     .opacity(shown ? 1 : 0)
                     .offset(y: shown ? 0 : 14)
                     .animation(reduceMotion ? nil : .easeOut(duration: 0.55).delay(0.14 + Double(i) * 0.055), value: shown)
@@ -179,5 +174,5 @@ private struct FlowLayout: Layout {
 #Preview {
     OnboardingView { _ in }
         .environment(AppModel())
-        .tint(.cogniTeal)
+        .tint(.cogniAccent)
 }

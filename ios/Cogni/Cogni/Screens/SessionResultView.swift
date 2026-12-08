@@ -26,18 +26,18 @@ struct SessionResultView: View {
         ScrollView {
             VStack(spacing: 14) {
                 VStack(spacing: 10) {
-                    TealOrb(symbol: exercise.symbol, size: 52)
-                    Eyebrow("Session complete · \(exercise.name)", tint: .cogniTeal)
+                    Orb(symbol: exercise.symbol, size: 52)
+                    Eyebrow("Session complete · \(exercise.name)", tint: .cogniAccent)
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(verbatim: "\(result.score)")
-                            .font(.system(size: 64, weight: .bold, design: .rounded))
+                            .font(.labNumber)
                             .monospacedDigit()
                         Text("/ 100")
-                            .font(.title3.weight(.semibold))
-                            .foregroundStyle(.secondary)
+                            .font(.labTitle)
+                            .foregroundStyle(.muted)
                     }
                     Pill(result.score >= result.best ? "New personal best" : "Best \(result.best) · \(result.score - result.average >= 0 ? "+" : "")\(result.score - result.average) vs your average",
-                         tint: .cogniTeal, filled: result.score >= result.best)
+                         tint: .cogniAccent, filled: result.score >= result.best)
                     HStack(spacing: 0) {
                         stat("Level", result.level)
                         stat("Accuracy", "\(result.accuracy)%")
@@ -49,43 +49,45 @@ struct SessionResultView: View {
                 .frame(maxWidth: .infinity)
                 .cogniCard(padding: 20)
 
+                if !result.friends.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
-                        Text("Friends on \(exercise.name)").font(.headline)
+                        Text("Friends on \(exercise.name)").font(.labHeading)
                         Spacer()
-                        Text("This week").font(.caption).foregroundStyle(.secondary)
+                        Text("This week").font(.caption).foregroundStyle(.muted)
                     }
                     ForEach(Array(ladder.enumerated()), id: \.element.id) { i, row in
                         HStack(spacing: 12) {
                             Text("\(i + 1)")
-                                .font(.caption.weight(.bold))
+                                .font(.caption.weight(.medium))
                                 .monospacedDigit()
-                                .foregroundStyle(row.isYou ? Color.cogniTeal : .secondary)
+                                .foregroundStyle(row.isYou ? Color.cogniAccent : .secondary)
                                 .frame(width: 18)
                             Circle()
-                                .fill(row.isYou ? AnyShapeStyle(LinearGradient.cogniTeal) : AnyShapeStyle(.primary.opacity(0.08)))
+                                .fill(row.isYou ? AnyShapeStyle(Color.cogniAccent) : AnyShapeStyle(.primary.opacity(0.08)))
                                 .frame(width: 30, height: 30)
-                                .overlay(Text(String(row.name.prefix(1)).uppercased()).font(.caption.weight(.bold)).foregroundStyle(row.isYou ? .white : .primary))
+                                .overlay(Text(String(row.name.prefix(1)).uppercased()).font(.caption.weight(.medium)).foregroundStyle(row.isYou ? .white : .primary))
                             VStack(alignment: .leading, spacing: 0) {
-                                Text(row.isYou ? "You" : row.name).font(.subheadline.weight(.semibold))
-                                Text("@\(row.handle)").font(.caption).foregroundStyle(.secondary)
+                                Text(row.isYou ? "You" : row.name).font(.subheadline.weight(.medium))
+                                Text("@\(row.handle)").font(.caption).foregroundStyle(.muted)
                             }
                             Spacer()
                             Text(verbatim: "\(row.score)")
-                                .font(.subheadline.weight(.semibold))
+                                .font(.subheadline.weight(.medium))
                                 .monospacedDigit()
-                                .foregroundStyle(row.isYou ? Color.cogniTeal : .primary)
+                                .foregroundStyle(row.isYou ? Color.cogniAccent : .primary)
                         }
                         .padding(.vertical, 6)
                         .padding(.horizontal, 8)
-                        .background(row.isYou ? Color.cogniTeal.opacity(0.10) : .clear, in: .rect(cornerRadius: 12, style: .continuous))
+                        .background(row.isYou ? Color.cogniAccent.opacity(0.10) : .clear, in: .rect(cornerRadius: 12, style: .continuous))
                     }
                     Text("One ladder per exercise. Resets every Monday.")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.muted)
                         .padding(.top, 2)
                 }
                 .cogniCard()
+                }
 
                 HStack(spacing: 10) {
                     ShareLink(item: "I scored \(result.score) on \(exercise.name) in Cogni.") {
@@ -107,8 +109,8 @@ struct SessionResultView: View {
 
     private func stat(_ label: String, _ value: String) -> some View {
         VStack(spacing: 2) {
-            Text(value).font(.subheadline.weight(.semibold)).monospacedDigit()
-            Text(label).font(.caption2).foregroundStyle(.secondary)
+            Text(value).font(.subheadline.weight(.medium)).monospacedDigit()
+            Text(label).font(.caption2).foregroundStyle(.muted)
         }
         .frame(maxWidth: .infinity)
     }
@@ -120,5 +122,5 @@ struct SessionResultView: View {
         SessionResultView(exercise: e, result: AppModel.sampleResult(for: e)) {}
     }
     .environment(AppModel())
-    .tint(.cogniTeal)
+    .tint(.cogniAccent)
 }

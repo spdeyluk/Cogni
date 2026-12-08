@@ -42,9 +42,9 @@ private struct PlanHeaderCard: View {
         let step = model.currentStep
         HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
-                Eyebrow("Week \(step.week) of 4 · Step \(model.currentStepIndex + 1) of \(model.steps.count)", tint: .cogniTeal)
+                Eyebrow("Week \(step.week) of 4 · Step \(model.currentStepIndex + 1) of \(model.steps.count)", tint: .cogniAccent)
                 Text(AppModel.planName)
-                    .font(.title3.weight(.semibold))
+                    .font(.labTitle)
                     .lineLimit(2)
             }
             Spacer(minLength: 8)
@@ -52,18 +52,18 @@ private struct PlanHeaderCard: View {
                 EmptyView()
             } currentValueLabel: {
                 Text("\(model.doneCount)")
-                    .font(.caption2.weight(.bold))
+                    .font(.caption2.weight(.medium))
                     .monospacedDigit()
             }
             .gaugeStyle(.accessoryCircularCapacity)
-            .tint(Color.cogniTeal)
+            .tint(Color.cogniAccent)
             .scaleEffect(0.8)
             .frame(width: 44, height: 44)
         }
         .cogniCard()
         .overlay {
             RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .strokeBorder(Color.cogniTeal.opacity(0.35), lineWidth: 1)
+                .strokeBorder(Color.clear, lineWidth: 0)
         }
     }
 }
@@ -199,7 +199,7 @@ private struct RoadPath: View {
             let dots = StrokeStyle(lineWidth: 3.5, lineCap: .round, dash: [0.1, 11])
             context.stroke(path(through: 0..<stops.count), with: .color(.primary.opacity(0.16)), style: dots)
             if currentIndex > 0 {
-                context.stroke(path(through: 0..<(currentIndex + 1)), with: .color(.cogniTeal), style: dots)
+                context.stroke(path(through: 0..<(currentIndex + 1)), with: .color(.cogniAccent), style: dots)
             }
         }
         .allowsHitTesting(false)
@@ -212,10 +212,10 @@ private struct WeekDivider: View {
     var body: some View {
         let theme = AppModel.weekThemes[week - 1]
         HStack(spacing: 12) {
-            Rectangle().fill(Color.cogniTeal.opacity(0.35)).frame(height: 1)
-            Eyebrow("Week \(week) · \(theme.name)", tint: .cogniTeal)
+            Rectangle().fill(Color.cogniAccent.opacity(0.35)).frame(height: 1)
+            Eyebrow("Week \(week) · \(theme.name)", tint: .cogniAccent)
                 .fixedSize()
-            Rectangle().fill(Color.cogniTeal.opacity(0.35)).frame(height: 1)
+            Rectangle().fill(Color.cogniAccent.opacity(0.35)).frame(height: 1)
         }
         .padding(.horizontal, 8)
     }
@@ -226,7 +226,7 @@ private struct GatePill: View {
         HStack(spacing: 12) {
             Rectangle().fill(.primary.opacity(0.12)).frame(height: 1)
             Label("Cogni Pass from here", systemImage: "lock.fill")
-                .font(.caption.weight(.semibold))
+                .font(.caption.weight(.medium))
                 .kerning(0.6)
                 .textCase(.uppercase)
                 .padding(.horizontal, 14)
@@ -265,10 +265,10 @@ private struct StopRow: View {
 
                     if isCurrent {
                         Text("You're here")
-                            .font(.caption2.weight(.bold))
+                            .font(.caption2.weight(.medium))
                             .foregroundStyle(.white)
                             .padding(.horizontal, 10).padding(.vertical, 5)
-                            .background(Color.cogniTeal, in: Capsule())
+                            .background(Color.cogniAccent, in: Capsule())
                             .position(x: x, y: cy - stop.size / 2 - 16)
                     }
 
@@ -286,7 +286,7 @@ private struct StopRow: View {
                         .position(x: x, y: cy)
                     Text("Week \(week) recap")
                         .font(.footnote.weight(.medium))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.muted)
                         .frame(width: 128, alignment: onLeft ? .trailing : .leading)
                         .position(x: onLeft ? x - stop.size / 2 - 76 : x + stop.size / 2 + 76, y: cy)
                 }
@@ -322,7 +322,7 @@ struct HexNode: View {
                 .foregroundStyle(iconColor)
         }
         .frame(width: size, height: size)
-        .shadow(color: glow, radius: 18, y: 8)
+
     }
 
     private var symbol: String {
@@ -337,30 +337,30 @@ struct HexNode: View {
 
     private var faceStyle: AnyShapeStyle {
         switch state {
-        case .locked, .recap: AnyShapeStyle(Color(.systemGray5))
-        case .done, .recapDone: AnyShapeStyle(Color.cogniTeal.opacity(0.16))
-        case .current: AnyShapeStyle(LinearGradient.cogniTeal)
+        case .locked, .recap: AnyShapeStyle(Color.cogniRaised)
+        case .done, .recapDone: AnyShapeStyle(Color.cogniAccent.opacity(0.16))
+        case .current: AnyShapeStyle(Color.cogniAccent)
         }
     }
 
     private var lipColor: Color {
         switch state {
-        case .locked, .recap: Color(.systemGray3)
-        case .done, .recapDone: Color.cogniTeal.opacity(0.4)
-        case .current: .cogniTealLip
+        case .locked, .recap: Color.cogniLine
+        case .done, .recapDone: Color.cogniAccent.opacity(0.4)
+        case .current: .cogniAccentDeep
         }
     }
 
     private var iconColor: Color {
         switch state {
-        case .locked, .recap: .primary.opacity(0.75)
-        case .done, .recapDone: .cogniTeal
-        case .current: .white
+        case .locked, .recap: .cogniMuted
+        case .done, .recapDone: .cogniAccent
+        case .current: .cogniOnAccent
         }
     }
 
     private var glow: Color {
-        if case .current = state { return Color.cogniTeal.opacity(0.45) }
+        if case .current = state { return Color.cogniAccent.opacity(0.45) }
         return .clear
     }
 }
@@ -406,12 +406,12 @@ private struct StepSheet: View {
         let index = model.steps.firstIndex(of: step) ?? 0
         NavigationStack {
             VStack(alignment: .leading, spacing: 16) {
-                Eyebrow("Step \(index + 1) of \(model.steps.count)\(step.done ? " · Done" : needsPass ? " · Pass" : "")", tint: .cogniTeal)
-                Text(step.title).font(.title2.weight(.semibold))
+                Eyebrow("Step \(index + 1) of \(model.steps.count)\(step.done ? " · Done" : needsPass ? " · Pass" : "")", tint: .cogniAccent)
+                Text(step.title).font(.labTitle)
                 Text(step.kind == .train
                      ? "\(step.exercises.count) exercises · ~\(step.minutes) min"
                      : "About \(step.minutes) minutes")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.muted)
                 if !step.exercises.isEmpty {
                     HStack(spacing: 8) {
                         ForEach(step.exercises, id: \.self) { Pill($0) }
@@ -420,14 +420,14 @@ private struct StepSheet: View {
                 if needsPass {
                     Text("\(AppModel.planName) is part of Cogni Pass: every training step and the retest.")
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.muted)
                 }
                 Spacer()
                 if step.done {
                     // A finished step has nothing to start: say so, and offer the way out.
                     Label("Completed", systemImage: "checkmark.circle.fill")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Color.cogniTeal)
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(Color.cogniAccent)
                     Button {
                         dismiss()
                     } label: {
@@ -473,25 +473,25 @@ struct PlanStartBar: View {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: needsPass ? "lock.fill" : "play.fill")
-                    .font(.footnote.weight(.bold))
+                    .font(.footnote.weight(.medium))
                     .foregroundStyle(.white)
                     .frame(width: 30, height: 30)
-                    .background(LinearGradient.cogniTeal, in: Circle())
+                    .background(Color.cogniAccent, in: Circle())
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.subheadline.weight(.medium))
                         .lineLimit(1)
                     if placement != .inline {
                         Text("Step \(model.currentStepIndex + 1) of \(model.steps.count) · \(step.minutes) min")
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.muted)
                     }
                 }
                 Spacer(minLength: 0)
                 if placement != .inline {
                     Image(systemName: "arrow.right")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Color.cogniTeal)
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(Color.cogniAccent)
                 }
             }
             .padding(.horizontal, 14)
@@ -504,5 +504,5 @@ struct PlanStartBar: View {
 #Preview {
     PlanView()
         .environment(AppModel())
-        .tint(.cogniTeal)
+        .tint(.cogniAccent)
 }

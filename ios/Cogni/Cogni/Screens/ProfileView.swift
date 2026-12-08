@@ -1,10 +1,10 @@
 import SwiftUI
 
 // Profile is a plain inset-grouped List: the most "default iOS" screen in the
-// app on purpose. Identity on top, this month's numbers, Pass, settings.
+// app on purpose. Identity on top, this month's numbers, settings.
 struct ProfileView: View {
     @Environment(AppModel.self) private var model
-    @AppStorage("appearance") private var appearance = "dark"
+    @AppStorage("appearance") private var appearance = "light"
     @AppStorage("onboarded") private var onboarded = false
     @AppStorage("reminders") private var reminders = true
 
@@ -15,54 +15,31 @@ struct ProfileView: View {
                 Section {
                     HStack(spacing: 14) {
                         Circle()
-                            .fill(.primary)
+                            .fill(Color.cogniAccent)
                             .frame(width: 56, height: 56)
                             .overlay(
                                 Text(String(model.displayName.prefix(1)).uppercased())
-                                    .font(.title2.weight(.bold))
-                                    .foregroundStyle(.background)
+                                    .font(.labTitle)
+                                    .foregroundStyle(Color.cogniOnAccent)
                             )
                         VStack(alignment: .leading, spacing: 4) {
                             Text(model.displayName)
-                                .font(.title3.weight(.bold))
-                            HStack(spacing: 8) {
-                                Pill(model.hasPass ? "Cogni Pass" : "Free", tint: model.hasPass ? .cogniTeal : .primary, filled: model.hasPass)
-                                Text("@\(model.handle)").font(.caption).foregroundStyle(.secondary)
-                            }
+                                .font(.labTitle)
+                            Text("@\(model.handle)").font(.caption).foregroundStyle(.muted)
                         }
                         Spacer()
                     }
                     .padding(.vertical, 6)
                 }
-
+                .listRowBackground(Color.card)
+    
                 Section("This month") {
-                    LabeledContent("IQ", value: model.hasPass ? (model.latest.map { "\($0.score)" } ?? "—") : "Pass")
+                    LabeledContent("IQ", value: model.latest.map { "\($0.score)" } ?? "—")
                     LabeledContent("Sittings", value: "\(model.sittings.count)")
                     LabeledContent("Days trained", value: "\(model.daysTrained)")
                 }
-
-                if !model.hasPass {
-                    Section {
-                        Button {
-                            model.requestPass()
-                        } label: {
-                            HStack(spacing: 12) {
-                                TealOrb(symbol: "sparkles", size: 36)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text("Get Cogni Pass").font(.headline)
-                                    Text("The plan, every exercise, your full report.")
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                                Spacer()
-                                Image(systemName: "chevron.right")
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(.tertiary)
-                            }
-                        }
-                        .tint(.primary)
-                    }
-                }
+                .listRowBackground(Color.card)
+    
 
                 Section("Settings") {
                     Toggle("Daily reminder", isOn: $reminders)
@@ -74,20 +51,22 @@ struct ProfileView: View {
                     NavigationLink("Screen Time") { ScreenTimePlaceholder() }
                     NavigationLink("Account") { Text("Account").navigationTitle("Account") }
                 }
-
+                .listRowBackground(Color.card)
+    
                 Section {
                     Link("Discord", destination: URL(string: "https://discord.gg/cogni")!)
                     Link("Privacy policy", destination: URL(string: "https://getcogni.app/privacy")!)
                     Link("Terms", destination: URL(string: "https://getcogni.app/terms")!)
                 }
-
+                .listRowBackground(Color.card)
+    
                 Section {
                     Button("Sign out", role: .destructive) {}
                 }
-
+                .listRowBackground(Color.card)
+    
                 #if DEBUG
                 Section("Developer") {
-                    Toggle("Cogni Pass", isOn: $model.hasPass)
                     Toggle("Has a sitting", isOn: Binding(
                         get: { !model.sittings.isEmpty },
                         set: { model.sittings = $0 ? [AppModel.sampleSitting()] : [] }
@@ -96,18 +75,18 @@ struct ProfileView: View {
                     Button("Reset plan") { model.resetPlan() }
                     Button("Replay onboarding") { onboarded = false }
                 }
-                #endif
+                .listRowBackground(Color.card)
+                    #endif
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
             .background(.screen)
-            .listRowBackground(Color.card)
             .navigationTitle("Profile")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Edit", systemImage: "pencil") {}
                 }
-            }
+                }
         }
     }
 }
@@ -118,7 +97,7 @@ private struct ScreenTimePlaceholder: View {
             Section {
                 Text("Pick the apps that eat your evenings. Cogni shields them and trades minutes back for finished sessions.")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.muted)
             }
             Section {
                 Button("Choose apps to shield") {}
@@ -131,5 +110,5 @@ private struct ScreenTimePlaceholder: View {
 #Preview {
     ProfileView()
         .environment(AppModel())
-        .tint(.cogniTeal)
+        .tint(.cogniAccent)
 }

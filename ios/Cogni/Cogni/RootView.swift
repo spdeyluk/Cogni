@@ -26,13 +26,13 @@ struct RootView: View {
     var body: some View {
         @Bindable var model = model
         TabView(selection: $tab) {
-            Tab("IQ Test", systemImage: "brain.head.profile", value: .iq) {
+            Tab("Measure", systemImage: "brain.head.profile", value: .iq) {
                 IQHomeView()
             }
             Tab("Plan", systemImage: "map.fill", value: .plan) {
                 PlanView()
             }
-            Tab("Exercises", systemImage: "square.grid.2x2.fill", value: .exercises) {
+            Tab("Train", systemImage: "dumbbell.fill", value: .exercises) {
                 ExercisesView()
             }
             Tab("Profile", systemImage: "person.crop.circle.fill", value: .profile) {
@@ -66,5 +66,5 @@ struct RootView: View {
 #Preview {
     RootView()
         .environment(AppModel())
-        .tint(.cogniTeal)
+        .tint(.cogniAccent)
 }
