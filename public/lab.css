@@ -349,3 +349,9 @@ html.mode-pro #landing-how::after { width: 16px; margin-left: 10px; opacity: 1; 
 html.mode-pro #landing-how:hover { padding: 0 24px 0 20px !important; }
 html.mode-pro #landing-how:hover::before { width: 16px; margin-right: 10px; opacity: 1; transform: none; }
 html.mode-pro #landing-how:hover::after { width: 0; margin-left: 0; opacity: 0; transform: translateX(10px); }
+
+/* The nav sits on the page's centre line, not between two unequal sides. */
+html.mode-pro .site-header-inner { display: grid !important; grid-template-columns: 1fr auto 1fr; align-items: center; }
+html.mode-pro .site-brand { justify-self: start; }
+html.mode-pro .site-header-nav { margin: 0 !important; justify-self: center; }
+html.mode-pro .site-header-actions { justify-self: end; }
