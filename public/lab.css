@@ -1,0 +1,241 @@
+/* ===================================================================
+   lab.css — Cogni Lab. kled.ai's grammar on the web, loaded last.
+   Every value here was measured on kled.ai (design/kled-reference.md):
+   off-white paper, grey surfaces, one slate action colour that turns
+   navy on press, bluish-grey secondary text, regular-weight grotesque
+   type with a little positive tracking below 16px, 10px buttons,
+   flat 16px cards. No gradients, glows, hairlines or shadows.
+   =================================================================== */
+
+/* Neue Montreal when the licensed files are dropped into public/fonts/;
+   Inter (Google Fonts) carries the look until then. */
+@font-face { font-family: "PP Neue Montreal"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/PPNeueMontreal-Book.woff2") format("woff2"); }
+@font-face { font-family: "PP Neue Montreal"; font-weight: 500; font-style: normal; font-display: swap; src: url("fonts/PPNeueMontreal-Medium.woff2") format("woff2"); }
+
+/* ---------- tokens ---------- */
+html.mode-pro {
+  --font-sans: "PP Neue Montreal", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: var(--font-sans);
+  --font-serif: var(--font-sans);
+  --font-iq-serif: var(--font-sans);
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --radius: 16px; --radius-s: 10px;
+  --k-paper: #fdfdfb; --k-surface: #eff0f3; --k-raised: #e4e6eb; --k-line: #dcdee4;
+  --k-ink: #0e1014; --k-navy: #15254e; --k-slate: #505c7a; --k-muted: #737c95; --k-faint: #969daf; --k-ghost: #b9beca;
+  --iq-teal: var(--k-slate); --iq-teal-2: #6f7b9b;
+  --iq-glow-a: transparent; --iq-glow-b: transparent; --iq-glow-a-dark: transparent;
+  --shadow: none; --iq-lift: none; --card-shadow: none;
+}
+html.mode-pro,
+html.mode-pro[data-theme="light"],
+html.mode-pro .site-header,
+html.mode-pro .landing {
+  --frame: var(--k-paper); --bg: var(--k-paper); --surface: var(--k-surface); --surface-2: var(--k-raised); --fill-subtle: #f4f5f7;
+  --text: var(--k-ink); --text-2: var(--k-muted); --muted: var(--k-faint);
+  --line: var(--k-line); --line-strong: #cdd0d8;
+  --btn-fill: var(--k-slate); --btn-fill-hover: var(--k-navy); --btn-text: #eff0f3; --btn-line: transparent;
+  --accent: var(--k-slate); --accent-2: var(--k-slate); --on-accent: #eff0f3;
+  --iq-dark: var(--k-navy);
+  --shadow: none; --iq-lift: none; --card-shadow: none; --iq-glow-a: transparent; --iq-glow-b: transparent;
+}
+/* Kled has no dark theme; this is the same scale turned over for the app's toggle. */
+html.mode-pro[data-theme="dark"] {
+  --frame: #0e1014; --bg: #111318; --surface: #1a1d24; --surface-2: #232732; --fill-subtle: #161920;
+  --text: #eff0f3; --text-2: #969daf; --muted: #737c95; --line: #2c313b; --line-strong: #3a404c;
+  --btn-fill: #6f7b9b; --btn-fill-hover: #8a96b6; --btn-text: #0e1014; --btn-line: transparent;
+  --accent: #8a96b6; --accent-2: #8a96b6; --on-accent: #0e1014; --iq-dark: #1a1d24;
+  --shadow: none; --iq-lift: none; --card-shadow: none; --iq-glow-a: transparent; --iq-glow-b: transparent;
+}
+html.mode-pro[data-theme="dark"] .mdash-pillar-view { color: var(--btn-text) !important; }
+
+/* ---------- type ---------- */
+html.mode-pro body, html.mode-pro .app-shell, html.mode-pro .landing, html.mode-pro button, html.mode-pro input, html.mode-pro select, html.mode-pro textarea {
+  font-family: var(--font-sans) !important;
+}
+html.mode-pro body { letter-spacing: 0.01em; }
+html.mode-pro :is(h1, h2, h3, h4, .landing-h2, .iq-title, .measure-hub-title, .measure-subtests-head h2, #cat-result-title, .landing-display, .teaser-cycle-word) {
+  font-family: var(--font-sans) !important; font-weight: 400 !important; letter-spacing: 0 !important;
+  font-variation-settings: normal !important; text-shadow: none !important;
+}
+html.mode-pro :is(h1, h2, h3, h4) strong, html.mode-pro :is(h1, h2, h3, h4) b { font-weight: 500 !important; }
+html.mode-pro .site-brand { font-weight: 500 !important; font-size: 16px !important; letter-spacing: 0 !important; }
+
+/* ---------- the landing ---------- */
+html.mode-pro.landing-active, html.mode-pro.landing-active body { background: var(--k-paper) !important; }
+html.mode-pro .landing { position: relative; background: var(--k-paper) !important; }
+html.mode-pro .landing > * { position: relative; z-index: 1; }
+/* Kled's hero texture: tiny squares on a 6px grid, clear where the words sit,
+   denser toward the edges, gone before the content. */
+html.mode-pro .landing::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 820px; z-index: 0; pointer-events: none;
+  background-image: radial-gradient(circle at center, var(--k-ghost) 0 0.8px, transparent 1.2px);
+  background-size: 6px 6px;
+  -webkit-mask-image:
+    radial-gradient(62% 56% at 50% 40%, transparent 0 34%, rgba(0, 0, 0, 0.55) 58%, #000 78%),
+    linear-gradient(#000 52%, transparent 100%);
+  mask-image:
+    radial-gradient(62% 56% at 50% 40%, transparent 0 34%, rgba(0, 0, 0, 0.55) 58%, #000 78%),
+    linear-gradient(#000 52%, transparent 100%);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+  opacity: 0.5;
+}
+html.mode-pro.landing-active .site-header { background: rgba(253, 253, 251, 0.9) !important; }
+html.mode-pro.landing-active .site-header.is-scrolled { border-bottom-color: var(--k-line) !important; }
+html.mode-pro .site-header-inner { max-width: 1240px; padding: 14px 32px !important; gap: 32px; }
+html.mode-pro .site-header-nav { gap: 36px; margin-left: auto; margin-right: auto; }
+html.mode-pro .site-header-nav a { font-size: 14px; letter-spacing: 0.01em; color: var(--k-ink); }
+html.mode-pro .site-header-nav a:hover { color: var(--k-muted); }
+html.mode-pro .site-login,
+html.mode-pro .site-header .site-login,
+html.mode-pro.landing-active .site-header .site-header-actions .site-login { color: var(--k-muted) !important; font-size: 14px !important; font-weight: 400 !important; letter-spacing: 0.01em; }
+html.mode-pro .site-login:hover,
+html.mode-pro.landing-active .site-header .site-header-actions .site-login:hover { color: var(--k-ink) !important; background: transparent !important; }
+/* The header pill is kled's "Download App": quiet grey, 36px, 10px corners. */
+html.mode-pro .site-google, html.mode-pro #site-open-app,
+html.mode-pro .site-header .site-google,
+html.mode-pro.landing-active .site-header .site-header-actions .site-google,
+html.mode-pro.landing-active .site-header.is-scrolled .site-header-actions .site-google {
+  height: 36px !important; padding: 0 24px !important; border: 0 !important; border-radius: 10px !important;
+  background: var(--k-surface) !important; color: var(--k-ink) !important;
+  font-size: 14px !important; font-weight: 400 !important; letter-spacing: 0.01em !important; box-shadow: none !important;
+}
+html.mode-pro .site-google:hover, html.mode-pro #site-open-app:hover,
+html.mode-pro.landing-active .site-header .site-header-actions .site-google:hover { background: var(--k-raised) !important; color: var(--k-ink) !important; }
+
+html.mode-pro .landing-hero { padding: clamp(96px, 15vh, 160px) 24px 48px !important; }
+html.mode-pro .landing-hero-main { max-width: 800px; }
+html.mode-pro .landing-display {
+  margin: 0 0 22px !important;
+  font-size: clamp(36px, 4.4vw, 56px) !important; line-height: 1.18 !important; letter-spacing: 0 !important;
+  color: var(--k-ink) !important;
+}
+html.mode-pro .landing-hero-lede {
+  max-width: 640px; margin: 0 auto 32px !important;
+  font-size: 18px !important; line-height: 1.3 !important; letter-spacing: 0.01em; color: var(--k-muted) !important;
+}
+html.mode-pro .landing-cta-row { gap: 12px; }
+/* Primary: slate, 44px, 10px corners, medium weight. Navy on hover. */
+html.mode-pro .landing-cta {
+  min-height: 44px !important; height: 44px; padding: 0 24px !important; gap: 10px;
+  border: 0 !important; border-radius: 10px !important;
+  background: var(--k-slate) !important; color: #eff0f3 !important;
+  font-size: 16px !important; font-weight: 500 !important; letter-spacing: 0.01em !important;
+  box-shadow: none !important; transition: background 140ms ease, color 140ms ease !important;
+}
+html.mode-pro .landing-cta:hover { transform: none !important; background: var(--k-navy) !important; color: #dcdee4 !important; }
+html.mode-pro .landing-cta .landing-arrow { display: none !important; }
+html.mode-pro .landing-cta .landing-g { width: 16px; height: 16px; }
+/* Secondary: kled's "Explore Datasets" — surface grey, navy text, a thin circled arrow. */
+html.mode-pro #landing-how {
+  display: inline-flex !important; align-items: center; gap: 10px;
+  height: 44px; padding: 0 20px 0 24px !important; border: 0 !important; border-radius: 10px !important;
+  background: var(--k-surface) !important; color: var(--k-navy) !important;
+  font-size: 16px !important; font-weight: 500 !important; letter-spacing: 0.01em !important; text-decoration: none !important;
+}
+html.mode-pro #landing-how:hover { background: var(--k-raised) !important; color: var(--k-navy) !important; text-decoration: none !important; }
+html.mode-pro #landing-how::after {
+  content: ""; width: 16px; height: 16px; flex: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2315254e' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='7'/%3E%3Cpath d='M5 8h6M8.6 5.4 11 8l-2.4 2.6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+html.mode-pro .landing-hero-fine { color: var(--k-faint) !important; font-size: 13px !important; letter-spacing: 0.01em; }
+html.mode-pro .landing-hero-fine a { color: var(--k-muted); }
+
+html.mode-pro .landing-preview { margin-top: 24px; }
+html.mode-pro .landing-preview .iq-preview-window { box-shadow: none !important; border: 1px solid var(--k-line) !important; border-radius: 16px !important; }
+
+html.mode-pro .landing-section-eyebrow {
+  margin: 0 0 8px; font-size: 14px; font-weight: 400; letter-spacing: 0.01em; text-transform: none; color: var(--k-faint); text-align: left;
+}
+html.mode-pro .landing-section-eyebrow::before { content: ""; display: block; width: 28px; height: 1px; margin-bottom: 12px; background: var(--k-line); }
+html.mode-pro .landing-h2 {
+  margin: 0 0 28px !important;
+  font-size: 28px !important; line-height: 1.2 !important; color: var(--k-ink) !important;
+}
+html.mode-pro .landing-offer, html.mode-pro .landing-approach-card, html.mode-pro .landing-faq-item {
+  padding: 24px !important; border: 0 !important; border-radius: 16px !important; background: var(--k-surface) !important; box-shadow: none !important;
+}
+html.mode-pro .landing-offer h3, html.mode-pro .landing-approach-card h3 {
+  font-size: 18px !important; font-weight: 400 !important; letter-spacing: 0.01em !important; line-height: 1.2; color: var(--k-ink) !important;
+}
+html.mode-pro .landing-offer p, html.mode-pro .landing-approach-card p { font-size: 15px !important; line-height: 1.35 !important; letter-spacing: 0.01em; color: var(--k-muted) !important; }
+html.mode-pro .landing-offer-icon { border-radius: 10px; background: var(--k-raised) !important; color: var(--k-slate) !important; }
+html.mode-pro .landing-faq-item summary, html.mode-pro .landing-faq-item h3 { font-weight: 400 !important; }
+
+/* ---------- the app ---------- */
+html.mode-pro:not(.landing-active) .app-content { background: var(--bg) !important; }
+/* Every filled action is the one slate button. */
+html.mode-pro .mdash-pillar-view, html.mode-pro .home-cta.is-special, html.mode-pro .iq-accent-pill,
+html.mode-pro .measure-hub-cta, html.mode-pro .onboarding-cta, html.mode-pro .sales-cta,
+html.mode-pro .signin-btn, html.mode-pro .page-notification-button,
+html.mode-pro .preset-button.active, html.mode-pro .difficulty-button.active, html.mode-pro .dashboard-switch-btn.active {
+  background: var(--btn-fill) !important; background-image: none !important; color: var(--btn-text) !important;
+  border: 0 !important; border-radius: 10px !important; box-shadow: none !important; text-shadow: none !important;
+  font-weight: 500 !important; letter-spacing: 0.01em !important; transform: none !important; filter: none !important;
+}
+html.mode-pro .mdash-pillar-view:hover, html.mode-pro .home-cta.is-special:hover, html.mode-pro .iq-accent-pill:hover,
+html.mode-pro .measure-hub-cta:hover, html.mode-pro .onboarding-cta:hover, html.mode-pro .sales-cta:hover,
+html.mode-pro .signin-btn:hover, html.mode-pro .page-notification-button:hover {
+  background: var(--btn-fill-hover) !important; color: #dcdee4 !important;
+  transform: none !important; filter: none !important; box-shadow: none !important;
+}
+html.mode-pro .mdash-pillar-view i, html.mode-pro .home-cta.is-special i { color: inherit !important; }
+html.mode-pro .mdash-pillar:hover .mdash-pillar-view { color: var(--btn-text) !important; }
+/* Quiet buttons: surface grey, ink text, same corners. */
+html.mode-pro .secondary-button, html.mode-pro .back-button, html.mode-pro .quit-button,
+html.mode-pro .preset-button, html.mode-pro .difficulty-button, html.mode-pro .dashboard-switch-btn,
+html.mode-pro .settings-outline-button, html.mode-pro .iq-discord-button {
+  background: var(--surface) !important; background-image: none !important; color: var(--text) !important;
+  border: 0 !important; border-radius: 10px !important; box-shadow: none !important; font-weight: 500 !important; letter-spacing: 0.01em !important;
+}
+html.mode-pro .secondary-button:hover, html.mode-pro .back-button:hover, html.mode-pro .quit-button:hover,
+html.mode-pro .preset-button:hover, html.mode-pro .difficulty-button:hover, html.mode-pro .settings-outline-button:hover { background: var(--surface-2) !important; color: var(--text) !important; }
+/* Cards: flat, 16px, no hairline. */
+html.mode-pro .mdash-pillar, html.mode-pro .measure-hub, html.mode-pro .iq-card, html.mode-pro .mdash-card,
+html.mode-pro .plan-card, html.mode-pro .exercise-card, html.mode-pro .profile-card, html.mode-pro .hub-card, html.mode-pro .cat-card {
+  border-color: transparent !important; box-shadow: none !important; border-radius: 16px !important;
+}
+html.mode-pro .mdash-pillar { transition: background 150ms var(--ease-out) !important; }
+html.mode-pro .mdash-pillar:hover { border-color: transparent !important; box-shadow: none !important; background: var(--surface-2) !important; }
+/* The top bar: 14px, ink when active, no bold. */
+html.mode-pro .site-topnav .site-rail-nav .site-tab { font-size: 14px !important; font-weight: 400 !important; letter-spacing: 0.01em; color: var(--text-2) !important; }
+html.mode-pro .site-topnav .site-rail-nav .site-tab.active { font-weight: 500 !important; color: var(--text) !important; border-bottom-color: var(--text) !important; }
+html.mode-pro[data-theme="light"] .site-tab.active { background: var(--surface) !important; }
+
+/* ---------- free for now: no Pass, no pricing, no locks ---------- */
+html.mode-pro #account-upgrade, html.mode-pro .sidebar-account-plan, html.mode-pro .sidebar-account-divider,
+html.mode-pro #sidebar-see-pricing, html.mode-pro #settings-upgrade, html.mode-pro #site-rail-upgrade, html.mode-pro .site-rail-pass,
+html.mode-pro #summary-pass-cta, html.mode-pro [data-cat-upgrade], html.mode-pro .cat-paywall, html.mode-pro [data-open-pricing],
+html.mode-pro #landing-pricing { display: none !important; }
+
+/* ---------- the web onboarding walk ---------- */
+html.mode-pro .web-onboarding-actions button, html.mode-pro .web-onboarding .ob-cta button {
+  border-radius: 10px !important; height: 44px; min-height: 44px !important; padding: 0 24px !important; font-size: 16px !important; font-weight: 500 !important; letter-spacing: 0.01em !important; box-shadow: none !important; border: 0 !important;
+}
+html.mode-pro .web-onboarding-title { font-weight: 400 !important; letter-spacing: 0 !important; }
+
+/* Tags the kled way: mono caps on the raised grey, slate text. The Pro tag and
+   the Pass badge have nothing to say while everything is free. */
+html.mode-pro .cogni-tag { background: var(--surface-2) !important; color: var(--k-slate) !important; border: 0 !important; border-radius: 6px !important; font-family: var(--font-mono) !important; font-size: 10.5px !important; font-weight: 500 !important; letter-spacing: 0.06em !important; text-transform: uppercase; }
+html.mode-pro .cogni-tag.is-pro, html.mode-pro .site-rail-plan { display: none !important; }
+
+/* The IQ hub's big CTA shares the one button recipe. */
+html.mode-pro .iq-hero .sales-cta, html.mode-pro .iq-hero .sales-cta:hover {
+  min-height: 44px !important; height: 44px !important; padding: 0 24px !important; border-radius: 10px !important;
+  box-shadow: none !important; transform: none !important; font-size: 16px !important; font-weight: 500 !important; letter-spacing: 0.01em !important;
+}
+html.mode-pro .iq-hero .sales-cta:hover { background: var(--btn-fill-hover) !important; color: #dcdee4 !important; }
+
+/* The plan road's signature colour follows the slate; no lips, no glows. */
+html.mode-pro .plan.is-road { --sig: var(--k-slate); --sig-lip: var(--k-navy); --sig-grad: var(--k-slate); }
+html.mode-pro .plan-cta-btn, html.mode-pro .plan-cta-btn:hover {
+  border-radius: 10px !important; background: var(--btn-fill) !important; color: var(--btn-text) !important;
+  font-weight: 500 !important; letter-spacing: 0.01em !important; box-shadow: none !important; filter: none !important; transform: none !important;
+}
+html.mode-pro .plan-cta-btn:hover { background: var(--btn-fill-hover) !important; color: #dcdee4 !important; }
+html.mode-pro .iq-due-go, html.mode-pro .iq-due-go:hover {
+  border-radius: 10px !important; background: var(--btn-fill) !important; color: var(--btn-text) !important;
+  font-size: 16px !important; font-weight: 500 !important; letter-spacing: 0.01em !important; box-shadow: none !important; transform: none !important; filter: none !important;
+}
+html.mode-pro .iq-due-go:hover { background: var(--btn-fill-hover) !important; color: #dcdee4 !important; }
+/* No blurred stand-in numbers anywhere. */
+html.mode-pro .profile-social-stats .is-empty strong { filter: none !important; opacity: 1 !important; color: var(--muted) !important; }

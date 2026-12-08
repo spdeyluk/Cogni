@@ -5245,12 +5245,8 @@ function renderProfileIdentityStats(stats) {
   // No score yet: a blurred placeholder number where the score will be.
   const statusCells = cogniUiMode === "pro" ? `
       <div class="is-iq is-big${iq ? "" : " is-empty"}">
-        <strong aria-hidden="${iq ? "false" : "true"}">${iq ? lockedValue(Math.round(iq), measurementReportUnlocked()) : "118"}</strong>
+        <strong aria-hidden="${iq ? "false" : "true"}">${iq ? lockedValue(Math.round(iq), measurementReportUnlocked()) : "—"}</strong>
         <span>${iq && pct && measurementReportUnlocked() ? `IQ · top ${Math.max(1, Math.round(100 - pct))}%` : iq ? "IQ" : `IQ <button class="battle-link" data-profile-take-test type="button">· Take the test</button>`}</span>
-      </div>
-      <div class="is-big">
-        <strong>${rating ?? 1000}</strong>
-        <span>Battle rating</span>
       </div>` : "";
   return `
     <div class="profile-social-stats" aria-label="Profile stats">${statusCells}
@@ -9245,7 +9241,7 @@ function renderMeasurementSales() {
   const note = !available
     ? "The IQ test is being calibrated and opens to everyone soon."
     : cogniUiMode === "pro"
-      ? "Free to take. Your score goes on your profile, and it is what you bring into a battle."
+      ? "Free to take. Your score goes on your profile and shapes your four-week plan."
       : "Free to start. The detailed report is a paid upgrade — you'll see the price when your results are ready.";
 
   host.innerHTML = `
@@ -10963,6 +10959,8 @@ function renderCatIndices(sessionRecord, unlocked) {
 // ---------------------------------------------------------------------------
 function webPlanUnlocked() {
   if (cogniUiMode !== "pro") return hasPaidPlan();
+  // Everything is free for now (2026-12-09): the plan and every report are open.
+  return true;
   // A tester session is a brand-new free member. The tier cached for the real
   // account in this browser (and any access code typed into it) must not leak
   // into the walk, or the plan and the report look unlocked to "a new user".
