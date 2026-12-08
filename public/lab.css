@@ -370,3 +370,7 @@ html.mode-pro .site-header-inner { display: grid !important; grid-template-colum
 html.mode-pro .site-brand { justify-self: start; }
 html.mode-pro .site-header-nav { margin: 0 !important; justify-self: center; }
 html.mode-pro .site-header-actions { justify-self: end; }
+
+/* The report's ability hexagon follows the accent (slate in light, the light grey in dark), not the old teal. */
+html.mode-pro .mdash-hex-area { stroke: var(--accent) !important; fill: color-mix(in srgb, var(--accent) 12%, transparent) !important; }
+html.mode-pro .mdash-hex-dot { stroke: var(--accent) !important; }
