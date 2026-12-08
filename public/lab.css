@@ -102,7 +102,7 @@ html.mode-pro.landing-active .site-header { padding: 0 !important; }
 html.mode-pro .site-header-inner { max-width: none; padding: 14px 28px !important; gap: 32px; }
 html.mode-pro .site-header-actions { gap: 16px !important; }
 html.mode-pro .site-brand img { width: 20px; height: 20px; border-radius: 0; filter: grayscale(1) brightness(0.3) contrast(1.4); }
-html.mode-pro .site-brand span { font-size: 15px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--k-ink); }
+html.mode-pro .site-brand span { font-size: 15px !important; font-weight: 500 !important; letter-spacing: 0.16em !important; text-transform: uppercase; color: var(--k-ink); }
 html.mode-pro .site-header-nav { gap: 44px; margin-left: auto; margin-right: auto; }
 html.mode-pro .site-header-nav a { font-size: 14px; letter-spacing: 0.01em; color: var(--k-faint); }
 html.mode-pro .site-header-nav a.is-active, html.mode-pro .site-header-nav a:hover { color: var(--k-ink); }
