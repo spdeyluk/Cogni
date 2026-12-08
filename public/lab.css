@@ -39,14 +39,29 @@ html.mode-pro .landing {
   --shadow: none; --iq-lift: none; --card-shadow: none; --iq-glow-a: transparent; --iq-glow-b: transparent;
 }
 /* Kled has no dark theme; this is the same scale turned over for the app's toggle. */
+/* The app's dark theme is kled's dark page: #161616, 5–8% white hairlines,
+   #1C1C1C / #222222 surfaces, #EFF0F3 text, #969DAF secondary, the light pill
+   as the action. Scores read in greys, the band label carries the meaning. */
 html.mode-pro[data-theme="dark"] {
-  --frame: #0e1014; --bg: #111318; --surface: #1a1d24; --surface-2: #232732; --fill-subtle: #161920;
-  --text: #eff0f3; --text-2: #969daf; --muted: #737c95; --line: #2c313b; --line-strong: #3a404c;
-  --btn-fill: #6f7b9b; --btn-fill-hover: #8a96b6; --btn-text: #0e1014; --btn-line: transparent;
-  --accent: #8a96b6; --accent-2: #8a96b6; --on-accent: #0e1014; --iq-dark: #1a1d24;
-  --shadow: none; --iq-lift: none; --card-shadow: none; --iq-glow-a: transparent; --iq-glow-b: transparent;
+  --frame: #141414; --bg: #161616; --surface: #1c1c1c; --surface-2: #262626; --fill-subtle: #1a1a1a;
+  --text: #eff0f3; --text-2: #969daf; --muted: #8a909c; --line: rgba(255, 255, 255, 0.08); --line-strong: rgba(255, 255, 255, 0.14);
+  --btn-fill: #eff0f3; --btn-fill-hover: #dcdee4; --btn-text: #161616; --btn-line: transparent;
+  --accent: #eff0f3; --accent-2: #eff0f3; --on-accent: #161616; --iq-dark: #1c1c1c;
+  --iq-teal: #c9ccd5; --iq-teal-2: #eff0f3; --iq-good: #eff0f3; --iq-low: #969daf;
+  --iq-track: linear-gradient(90deg, #2c2c2c 0%, #262626 50%, #2c2c2c 100%);
+  --rail-btn: #222222; --rail-btn-hover: #2c2c2c; --rail-btn-active: #2c2c2c;
+  --shadow: none; --iq-lift: none; --card-shadow: none; --iq-glow-a: transparent; --iq-glow-b: transparent; --iq-glow-a-dark: transparent;
 }
 html.mode-pro[data-theme="dark"] .mdash-pillar-view { color: var(--btn-text) !important; }
+html.mode-pro[data-theme="dark"] .mdash-pillar-view:hover, html.mode-pro[data-theme="dark"] .home-cta.is-special:hover,
+html.mode-pro[data-theme="dark"] .measure-hub-cta:hover, html.mode-pro[data-theme="dark"] .iq-hero .sales-cta:hover,
+html.mode-pro[data-theme="dark"] .landing-cta:hover, html.mode-pro[data-theme="dark"] .plan-cta-btn:hover, html.mode-pro[data-theme="dark"] .iq-due-go:hover { color: #161616 !important; }
+html.mode-pro[data-theme="dark"] .mdash-pillar, html.mode-pro[data-theme="dark"] .measure-hub, html.mode-pro[data-theme="dark"] .iq-card, html.mode-pro[data-theme="dark"] .mdash-card,
+html.mode-pro[data-theme="dark"] .plan-card, html.mode-pro[data-theme="dark"] .exercise-card, html.mode-pro[data-theme="dark"] .profile-card, html.mode-pro[data-theme="dark"] .hub-card, html.mode-pro[data-theme="dark"] .cat-card {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06) !important;
+}
+html.mode-pro[data-theme="dark"] .site-tab.active { background: #222222 !important; }
+html.mode-pro[data-theme="dark"] .plan.is-road { --sig: #eff0f3; --sig-lip: #c9ccd5; --sig-grad: #eff0f3; }
 
 /* ---------- type ---------- */
 html.mode-pro body, html.mode-pro .app-shell, html.mode-pro .landing, html.mode-pro button, html.mode-pro input, html.mode-pro select, html.mode-pro textarea {
