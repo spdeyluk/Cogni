@@ -68,12 +68,12 @@ html.mode-pro .landing > * { position: relative; z-index: 1; }
    denser toward the edges, gone before the content. */
 html.mode-pro .landing::before {
   content: ""; position: absolute; left: 0; right: 0; top: 0; height: 760px; z-index: 0; pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Crect width='2' height='2' fill='%23b9beca'/%3E%3C/svg%3E");
-  background-size: 6px 6px;
+  background-image: url("assets/landing-dots.svg");
+  background-size: 480px 480px;
   -webkit-mask-image:
     radial-gradient(ellipse 36% 32% at 50% 44%, transparent 0 58%, #000 100%),
     linear-gradient(#000 46%, rgba(0, 0, 0, 0.55) 72%, transparent 100%),
-    linear-gradient(rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.22)),
+    linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
     radial-gradient(ellipse 150px 230px at 7% 34%, #000 0 42%, transparent 100%),
     radial-gradient(ellipse 110px 280px at 19% 64%, #000 0 38%, transparent 100%),
     radial-gradient(ellipse 190px 150px at 31% 20%, rgba(0, 0, 0, 0.85) 0 40%, transparent 100%),
@@ -84,7 +84,7 @@ html.mode-pro .landing::before {
   mask-image:
     radial-gradient(ellipse 36% 32% at 50% 44%, transparent 0 58%, #000 100%),
     linear-gradient(#000 46%, rgba(0, 0, 0, 0.55) 72%, transparent 100%),
-    linear-gradient(rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.22)),
+    linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
     radial-gradient(ellipse 150px 230px at 7% 34%, #000 0 42%, transparent 100%),
     radial-gradient(ellipse 110px 280px at 19% 64%, #000 0 38%, transparent 100%),
     radial-gradient(ellipse 190px 150px at 31% 20%, rgba(0, 0, 0, 0.85) 0 40%, transparent 100%),
@@ -94,11 +94,13 @@ html.mode-pro .landing::before {
     radial-gradient(ellipse 240px 120px at 50% 74%, rgba(0, 0, 0, 0.7) 0 40%, transparent 100%);
   -webkit-mask-composite: source-in, source-in, source-over, source-over, source-over, source-over, source-over, source-over, source-over, source-over;
   mask-composite: intersect, intersect, add, add, add, add, add, add, add, add;
-  opacity: 0.85;
+  opacity: 1;
 }
 html.mode-pro.landing-active .site-header { background: rgba(253, 253, 251, 0.9) !important; }
 html.mode-pro.landing-active .site-header, html.mode-pro.landing-active .site-header.is-scrolled { border-bottom: 1px solid var(--k-line) !important; }
-html.mode-pro .site-header-inner { max-width: none; padding: 14px 24px !important; gap: 32px; }
+html.mode-pro.landing-active .site-header { padding: 0 !important; }
+html.mode-pro .site-header-inner { max-width: none; padding: 14px 28px !important; gap: 32px; }
+html.mode-pro .site-header-actions { gap: 16px !important; }
 html.mode-pro .site-brand img { width: 20px; height: 20px; border-radius: 0; filter: grayscale(1) brightness(0.3) contrast(1.4); }
 html.mode-pro .site-brand span { font-size: 15px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--k-ink); }
 html.mode-pro .site-header-nav { gap: 44px; margin-left: auto; margin-right: auto; }
@@ -130,7 +132,7 @@ html.mode-pro.landing-active .site-header .site-header-actions .site-google:hove
 html.mode-pro .landing-hero { padding: 168px 24px 180px !important; }
 html.mode-pro .landing-hero-main { max-width: 800px; }
 html.mode-pro .landing-display {
-  margin: 0 0 22px !important;
+  margin: 0 0 24px !important;
   max-width: 800px; margin-left: auto !important; margin-right: auto !important;
   font-size: clamp(30px, 3.6vw, 48px) !important; line-height: 1.2 !important; letter-spacing: 0 !important;
   color: var(--k-ink) !important;
