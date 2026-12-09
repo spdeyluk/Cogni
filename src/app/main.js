@@ -313,13 +313,15 @@ function detectCogniUiMode() {
 // Cogni Measurement is the front door on web — there is no separate home page.
 // "My brain" (2026-12-09) is one page: the profile overview, the IQ test as a
 // small tab inside it, and the training record. Three paths, one nav tab.
+// The paths stay one segment deep: index.html loads its assets by relative
+// URL, so a direct load of /brain/measure would look for /brain/lab.css.
 const routeTabToPath = {
   battle: "/battle",
-  assessments: "/brain/measure",
+  assessments: "/measure",
   exercises: "/exercises",
   community: "/community",
   statistics: "/brain",
-  progress: "/brain/progress"
+  progress: "/progress"
 };
 // Paths that used to exist, kept so old links and bookmarks still land somewhere.
 // The plan is parked (2026-12-09): its tab is gone and its path lands on the test.
@@ -328,6 +330,8 @@ const legacyRoutePaths = {
   "/assessments": "assessments",
   "/measurement": "assessments",
   "/profile": "statistics",
+  "/brain/measure": "assessments",
+  "/brain/progress": "progress",
   "/screen-time": "exercises"
 };
 const routePathToTab = {
