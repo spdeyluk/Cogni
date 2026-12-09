@@ -7872,7 +7872,7 @@ function showAssessments() {
   elements.appShell.classList.remove(...sectionResetClasses);
   elements.appShell.classList.add("assessments-open");
   setActiveTab("assessments");
-  elements.pageTitle.textContent = "IQ Test";
+  elements.pageTitle.textContent = "Measure";
   elements.pageLede.textContent = `Six abilities, one score. The full test, or the Mini in about ${batteryMinutes("mini")} minutes.`;
   showAssessmentList();
 }

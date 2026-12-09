@@ -501,3 +501,8 @@ html.mode-pro .lib-ic-adaptive { --ic: #7e8390; --glyph: url("data:image/svg+xml
 html.mode-pro .lib-ic-levels { --ic: #7e8390; --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1.5 10h3v4.5h-3zm5-4h3v8.5h-3zm5-4.5h3v13h-3z'/%3E%3C/svg%3E"); }
 html.mode-pro .lib-ic-timed { --ic: #7e8390; --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 1.5h10V3h-1v1.5c0 1.6-1.1 2.7-2.3 3.5C10.9 8.8 12 9.9 12 11.5V13h1v1.5H3V13h1v-1.5c0-1.6 1.1-2.7 2.3-3.5C5.1 7.2 4 6.1 4 4.5V3H3zm2.5 1.5v1.5c0 1.1.9 1.8 2.5 2.7 1.6-.9 2.5-1.6 2.5-2.7V3z'/%3E%3C/svg%3E"); }
 html.mode-pro .lib-ic-calm { --ic: #7e8390; --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1.5 8c1.8 0 1.8-2 3.5-2s1.7 2 3.5 2 1.7-2 3.5-2 1.7 2 3.5 2v1.6c-1.8 0-1.8-2-3.5-2s-1.7 2-3.5 2-1.7-2-3.5-2-1.7 2-3.5 2z'/%3E%3C/svg%3E"); }
+
+/* The Measure tab sits still: no due-sitting glow or pulse on it. */
+html.mode-pro.iq-due .site-tab[data-site-tab="assessments"]:not(.active)::after { display: none !important; content: none !important; animation: none !important; }
+html.mode-pro.iq-due .site-tab[data-site-tab="assessments"]:not(.active) svg, html.mode-pro.iq-due .site-tab[data-site-tab="assessments"]:not(.active) { animation: none !important; color: var(--text-2) !important; }
+html.mode-pro .site-topnav .site-rail-nav .site-tab, html.mode-pro .site-topnav .site-rail-nav .site-tab svg { transition: none !important; animation: none !important; }
