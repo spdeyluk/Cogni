@@ -726,3 +726,46 @@ html.mode-pro .app-shell.profile-open .profile-page .ygrid-legend i:last-of-type
   html.mode-pro .app-shell.profile-open .profile-page .brain-promo { flex-direction: column; align-items: flex-start; }
   html.mode-pro .app-shell.profile-open .profile-page .brain-stats { gap: 24px; }
 }
+
+/* ---------------------------------------------------------------------------
+   Exercises, the way kled.ai/opportunities lays its cards out (measured):
+   centred 24px title, a row of 33px chips, two columns of 16px-radius cards
+   (#1c1c1c) with 14px tags up top, an 18px title, one line of dim copy and
+   a 52px #222 footer carrying four 6px bars and a label.
+   --------------------------------------------------------------------------- */
+html.mode-pro .exercises-open .exercise-page { max-width: 1152px; }
+html.mode-pro .exercise-page .opp-head { display: grid; justify-items: center; padding: 8px 0 40px; }
+html.mode-pro .exercise-page .opp-title { margin: 0 0 36px !important; font-size: 24px !important; font-weight: 500 !important; letter-spacing: 0.02em !important; line-height: 1.2 !important; color: #dcdee4 !important; text-align: center; }
+html.mode-pro .exercise-page .opp-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+html.mode-pro .exercise-page .opp-chip { height: 33px !important; padding: 0 14px !important; border: 0 !important; border-radius: 12px !important; background: #1c1c1c !important; box-shadow: none !important; color: #8a8a8a !important; font-size: 14px !important; font-weight: 500 !important; letter-spacing: 0.03em !important; line-height: 1 !important; cursor: pointer; transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out); }
+html.mode-pro .exercise-page .opp-chip:hover { color: #dcdee4 !important; }
+html.mode-pro .exercise-page .opp-chip.is-active { background: #eff0f3 !important; color: #161616 !important; }
+html.mode-pro .exercise-page .opp-chip-playlists { margin-left: 16px; }
+html.mode-pro .exercise-page .opp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+html.mode-pro .exercise-page .opp-grid .exercise-card { display: flex !important; flex-direction: column; gap: 0 !important; min-height: 210px; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 16px !important; background: #1c1c1c !important; box-shadow: none !important; overflow: clip; cursor: pointer; transition: background-color 150ms var(--ease-out); }
+html.mode-pro .exercise-page .opp-grid .exercise-card:hover { background: #202020 !important; transform: none !important; box-shadow: none !important; }
+html.mode-pro .exercise-page .opp-grid .exercise-card.lib-hidden { display: none !important; }
+html.mode-pro .exercise-page .opp-body { flex: 1; display: block !important; min-width: 0; max-width: 100%; padding: 24px 26px 24px 24px; text-align: left !important; }
+html.mode-pro .exercise-page .opp-tags { display: flex !important; justify-content: flex-start !important; align-items: center; gap: 12px; height: 16px; margin: 0 !important; }
+html.mode-pro .exercise-page .opp-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; letter-spacing: 0.02em; color: #969daf; white-space: nowrap; }
+html.mode-pro .exercise-page .opp-sep { width: 1px; height: 12px; background: rgba(255, 255, 255, 0.14); }
+html.mode-pro .exercise-page .opp-grid .exercise-card h2 { margin: 36px 0 0 !important; font-size: 18px !important; font-weight: 500 !important; letter-spacing: 0.01em !important; line-height: 1.2 !important; color: #eff0f3 !important; }
+html.mode-pro .exercise-page .opp-grid .exercise-card p { display: block !important; width: 100% !important; max-width: 100% !important; min-width: 0 !important; margin: 8px 0 0 !important; font-size: 16px !important; line-height: 1.2 !important; letter-spacing: 0 !important; color: #5c5c5c !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.mode-pro .exercise-page .opp-foot { display: flex !important; flex-direction: row !important; justify-content: flex-start !important; align-items: center !important; gap: 10px !important; height: 52px !important; margin: 0 !important; padding: 0 24px !important; background: #222222 !important; text-align: left !important; }
+html.mode-pro .exercise-page .opp-bars { display: inline-flex !important; align-items: center; gap: 6px; height: 12px; margin: 0 !important; }
+html.mode-pro .exercise-page .opp-bars i { display: block; width: 6px; height: 8px; border-radius: 12px; background: #454545; }
+html.mode-pro .exercise-page .opp-bars i.is-on { height: 12px; background: #dcdee4; }
+html.mode-pro .exercise-page .opp-foot-label { display: inline !important; margin: 0 !important; font-size: 14px; font-weight: 500; letter-spacing: 0.02em; color: #dcdee4; }
+html.mode-pro .exercise-page .opp-foot-min { display: inline !important; margin: 0 0 0 auto !important; font-size: 14px; font-weight: 500; letter-spacing: 0.02em; color: #8a8a8a; }
+@media (max-width: 720px) {
+  html.mode-pro .exercise-page .opp-grid { grid-template-columns: minmax(0, 1fr); }
+  html.mode-pro .exercise-page .opp-head { padding-bottom: 28px; }
+}
+/* Sidebar explore links: luxe.css gave the <button> different padding and
+   type from the <a>, so Leaderboard and Discord never lined up. */
+html.mode-pro .site-rail-foot .site-rail-link, html.mode-pro .site-rail-foot a.site-rail-link, html.mode-pro .site-rail-foot button.site-rail-link { display: flex !important; align-items: center !important; gap: 10px !important; height: 34px !important; padding: 0 10px !important; border: 0 !important; border-radius: 8px !important; font-size: 13px !important; line-height: 1 !important; }
+html.mode-pro .site-rail-foot .site-rail-link svg { width: 16px !important; height: 16px !important; flex: none; }
+/* Collapsed sidebar: the open-panel icon top-left, no logo, no circle. */
+html.mode-pro .site-rail-expand img { display: none !important; }
+html.mode-pro .site-rail-expand svg { opacity: 1 !important; transform: none !important; width: 20px !important; height: 20px !important; color: var(--text-2) !important; }
+html.mode-pro .site-rail-expand:hover svg { color: var(--text) !important; }

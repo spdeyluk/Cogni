@@ -6345,61 +6345,22 @@ function wireLibrary() {
   const grid = page?.querySelector("#lib-grid");
   if (!grid) return;
   const cards = [...grid.querySelectorAll(".exercise-card")];
-  const search = page.querySelector("#lib-search");
-  const count = page.querySelector("#lib-count");
-  const clear = page.querySelector("#lib-filters-clear");
-  const boxes = [...page.querySelectorAll(".lib-filters input[type=checkbox]")];
-  const sortBtn = page.querySelector("#lib-sort");
-  const sortValue = page.querySelector("#lib-sort-value");
-  const sorts = [["effective", "Most effective"], ["short", "Shortest first"], ["az", "A to Z"]];
+  const chips = [...page.querySelectorAll("[data-opp]")];
   const tierRank = { strongest: 0, solid: 1, light: 2 };
-  let sortIndex = 0;
-  const bucket = (minutes) => (minutes < 5 ? "short" : "long");
-  const apply = () => {
-    const q = (search?.value ?? "").trim().toLowerCase();
-    const picked = { domain: new Set(), format: new Set(), tier: new Set(), length: new Set() };
-    boxes.filter((b) => b.checked).forEach((b) => picked[b.dataset.filter]?.add(b.value));
-    // A card can carry several domains and formats; any match keeps it.
-    const hasAny = (set, value) => !set.size || String(value ?? "").split(" ").some((v) => set.has(v));
-    let shown = 0;
+  // Fixed order: strongest evidence first, then the hand-set order.
+  cards
+    .sort((a, b) => (tierRank[a.dataset.tier] - tierRank[b.dataset.tier]) || (Number(a.dataset.order) - Number(b.dataset.order)))
+    .forEach((card) => grid.append(card));
+  // One row of chips filters by domain; a card can carry two domains.
+  const apply = (domain) => {
+    chips.forEach((chip) => chip.classList.toggle("is-active", chip.dataset.opp === domain));
     cards.forEach((card) => {
-      const d = card.dataset;
-      const ok = (!q || card.textContent.toLowerCase().includes(q))
-        && hasAny(picked.domain, d.domain)
-        && hasAny(picked.format, d.format)
-        && (!picked.tier.size || picked.tier.has(d.tier))
-        && (!picked.length.size || picked.length.has(bucket(Number(d.minutes))));
-      card.classList.toggle("lib-hidden", !ok);
-      if (ok) shown += 1;
+      const match = domain === "all" || String(card.dataset.domain ?? "").split(" ").includes(domain);
+      card.classList.toggle("lib-hidden", !match);
     });
-    if (count) count.textContent = `${shown} ${shown === 1 ? "exercise" : "exercises"}`;
-    const n = boxes.filter((b) => b.checked).length;
-    if (clear) { clear.textContent = n ? `Clear ${n}` : "None applied"; clear.classList.toggle("is-active", n > 0); }
-    const key = sorts[sortIndex][0];
-    const byName = (a, b) => a.dataset.name.localeCompare(b.dataset.name);
-    [...cards].sort((a, b) => key === "az" ? byName(a, b)
-      : key === "short" ? (Number(a.dataset.minutes) - Number(b.dataset.minutes)) || byName(a, b)
-      : (tierRank[a.dataset.tier] - tierRank[b.dataset.tier]) || (Number(a.dataset.order) - Number(b.dataset.order)))
-      .forEach((card) => grid.append(card));
   };
-  search?.addEventListener("input", apply);
-  boxes.forEach((b) => b.addEventListener("change", apply));
-  clear?.addEventListener("click", () => { boxes.forEach((b) => { b.checked = false; }); apply(); });
-  sortBtn?.addEventListener("click", () => { sortIndex = (sortIndex + 1) % sorts.length; if (sortValue) sortValue.textContent = sorts[sortIndex][1]; apply(); });
-  page.querySelectorAll("[data-lib-view]").forEach((btn) => btn.addEventListener("click", () => {
-    page.querySelectorAll("[data-lib-view]").forEach((b) => b.classList.toggle("is-active", b === btn));
-    grid.classList.toggle("is-list", btn.dataset.libView === "list");
-  }));
-  const scope = page.querySelector("#lib-scope");
-  scope?.addEventListener("change", () => { if (scope.value === "playlists") { scope.value = "all"; openRoutinesOrUpsell(); } });
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "/" || !search) return;
-    if (/input|textarea|select/i.test(document.activeElement?.tagName ?? "")) return;
-    if (page.getBoundingClientRect().width === 0) return;
-    event.preventDefault();
-    search.focus();
-  });
-  apply();
+  chips.forEach((chip) => chip.addEventListener("click", () => apply(chip.dataset.opp)));
+  apply("all");
 }
 
 let landingWired = false;
@@ -8280,9 +8241,9 @@ document.querySelectorAll("#site-login, #site-login-rail").forEach((button) => {
   });
 });
 
-// Sidebar collapse. Persisted, because a rail you have to re-collapse on every
-// visit is worse than one that never collapsed.
-const RAIL_KEY = "cogni.railCollapsed.v1";
+// Sidebar collapse. Closed by default; an explicit open is remembered (the
+// boot script in index.html reads the same key before first paint).
+const RAIL_KEY = "cogni.rail.v2";
 function applyRailCollapsed(collapsed) {
   document.documentElement.classList.toggle("rail-collapsed", collapsed);
   const button = document.querySelector("#site-rail-collapse");
@@ -8290,14 +8251,13 @@ function applyRailCollapsed(collapsed) {
     button.setAttribute("aria-expanded", String(!collapsed));
     button.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
   }
-  try { localStorage.setItem(RAIL_KEY, collapsed ? "1" : "0"); } catch { /* private mode */ }
+  try { localStorage.setItem(RAIL_KEY, collapsed ? "closed" : "open"); } catch { /* private mode */ }
 }
-try { applyRailCollapsed(localStorage.getItem(RAIL_KEY) === "1"); } catch { applyRailCollapsed(false); }
+try { applyRailCollapsed(localStorage.getItem(RAIL_KEY) !== "open"); } catch { applyRailCollapsed(true); }
 document.querySelector("#site-rail-collapse")?.addEventListener("click", () => {
   applyRailCollapsed(!document.documentElement.classList.contains("rail-collapsed"));
 });
-// Collapsed, the rail is gone entirely (FaceIQ-style); the brand mark that
-// stays top-left is the way back.
+// Collapsed, the rail is gone entirely; the panel icon top-left is the way back.
 document.querySelector("#site-rail-expand")?.addEventListener("click", () => applyRailCollapsed(false));
 // The rail's account card opens Settings (display name, plan, sign out) — the
 // web has no Profile page.

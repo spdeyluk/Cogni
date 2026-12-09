@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="luxe.css?v=20261122-iq62">
     <link rel="stylesheet" href="battle.css?v=20261122-iq62">
     <link rel="stylesheet" href="iq.css?v=20261122-iq62">
-    <link rel="stylesheet" href="lab.css?v=20261209-lab11">
+    <link rel="stylesheet" href="lab.css?v=20261209-lab12">
     <script>
       // Decide what to paint FIRST — before the body renders — so the app shell
       // never flashes before the router settles. On the browsable web (pro mode)
@@ -67,6 +67,10 @@
           // dark only; the landing carries its own paper colours regardless.
           document.documentElement.classList.add(mode === "pro" ? "mode-pro" : "mode-play");
           document.documentElement.dataset.theme = "dark";
+          // The sidebar starts closed; only an explicit open is remembered.
+          var railOpen = false;
+          try { railOpen = localStorage.getItem("cogni.rail.v2") === "open"; } catch (e) {}
+          if (mode === "pro" && !railOpen) document.documentElement.classList.add("rail-collapsed");
         } catch (e) {}
       })();
     </script>
@@ -596,7 +600,6 @@
     </aside>
     <header class="site-topbar" id="site-topbar" aria-label="Sections">
       <button class="site-rail-expand" id="site-rail-expand" type="button" aria-label="Show sidebar" title="Show sidebar">
-        <img src="assets/brand/logo-brain.png" alt="">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path d="m14 10 2 2-2 2"/></svg>
       </button>
       <div class="site-topbar-inner">
@@ -898,234 +901,165 @@
       <section class="friends-page" aria-label="Friends"></section>
 
       <section class="exercise-page" aria-label="Exercise selection">
-        <div class="lib-head">
-          <h1 class="lib-title">Explore the exercise library</h1>
-          <label class="lib-scope"><select id="lib-scope" aria-label="Library"><option value="all">All exercises</option><option value="playlists">Playlists</option></select><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></label>
-        </div>
-        <div class="lib-tools">
-          <label class="lib-search">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
-            <input id="lib-search" type="search" placeholder="Search exercises, e.g. working memory" autocomplete="off" spellcheck="false">
-            <kbd>/</kbd>
-          </label>
-          <button class="lib-sort" id="lib-sort" type="button"><span>Sort:</span> <strong id="lib-sort-value">Most effective</strong><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
-          <div class="lib-view" role="group" aria-label="View">
-            <button class="is-active" type="button" data-lib-view="grid" aria-label="Grid"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg></button>
-            <button type="button" data-lib-view="list" aria-label="List"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h2M6 4h8M2 8h2M6 8h8M2 12h2M6 12h8"/></svg></button>
+        <div class="opp-head">
+          <h1 class="opp-title">Explore exercises</h1>
+          <div class="opp-chips" role="group" aria-label="Filter by domain">
+            <button class="opp-chip is-active" data-opp="all" type="button">All</button>
+            <button class="opp-chip" data-opp="Memory" type="button">Memory</button>
+            <button class="opp-chip" data-opp="Focus" type="button">Focus</button>
+            <button class="opp-chip" data-opp="Reasoning" type="button">Reasoning</button>
+            <button class="opp-chip" data-opp="Spatial" type="button">Spatial</button>
+            <button class="opp-chip" data-opp="Verbal" type="button">Verbal</button>
+            <button class="opp-chip" data-opp="Math" type="button">Math</button>
+            <button class="opp-chip" data-opp="Speed" type="button">Speed</button>
+            <button class="opp-chip opp-chip-playlists" id="open-routines" type="button">Playlists</button>
           </div>
         </div>
-        <div class="lib-body">
-          <aside class="lib-filters" aria-label="Filters">
-            <div class="lib-filters-head"><span>Filters</span><button id="lib-filters-clear" type="button">None applied</button></div>
-            <details class="lib-group" open><summary>Domain<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4"/></svg></summary>
-              <label><input type="checkbox" data-filter="domain" value="Memory"><span>Memory</span></label>
-              <label><input type="checkbox" data-filter="domain" value="Focus"><span>Focus</span></label>
-              <label><input type="checkbox" data-filter="domain" value="Reasoning"><span>Reasoning</span></label>
-              <label><input type="checkbox" data-filter="domain" value="Spatial"><span>Spatial</span></label>
-              <label><input type="checkbox" data-filter="domain" value="Verbal"><span>Verbal</span></label>
-              <label><input type="checkbox" data-filter="domain" value="Math"><span>Math</span></label>
-              <label><input type="checkbox" data-filter="domain" value="Speed"><span>Speed</span></label>
-            </details>
-            <details class="lib-group" open><summary>Format<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4"/></svg></summary>
-              <label><input type="checkbox" data-filter="format" value="Adaptive"><span>Adaptive</span></label>
-              <label><input type="checkbox" data-filter="format" value="Levels"><span>Levels</span></label>
-              <label><input type="checkbox" data-filter="format" value="Timed"><span>Timed</span></label>
-            </details>
-            <details class="lib-group" open><summary>Effectiveness<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4"/></svg></summary>
-              <label><input type="checkbox" data-filter="tier" value="strongest"><span>Most effective</span></label>
-              <label><input type="checkbox" data-filter="tier" value="solid"><span>Good carry-over</span></label>
-              <label><input type="checkbox" data-filter="tier" value="light"><span>Light work</span></label>
-            </details>
-            <details class="lib-group" open><summary>Length<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4"/></svg></summary>
-              <label><input type="checkbox" data-filter="length" value="short"><span>Under 5 min</span></label>
-              <label><input type="checkbox" data-filter="length" value="long"><span>5 min and up</span></label>
-            </details>
-          </aside>
-          <div class="lib-main">
-            <div class="lib-results"><span id="lib-count">12 exercises</span><button class="lib-new" id="open-routines" type="button">New playlist <span aria-hidden="true">+</span></button></div>
-            <div class="lib-grid" id="lib-grid">
-          <article class="exercise-card exercise-card-active" data-open-exercise="nback" tabindex="0" data-domain="Memory Focus" data-tier="strongest" data-minutes="6" data-name="N-Back" data-format="Audio Adaptive" data-order="0">
-            <p class="exercise-type">Memory</p>
-            <div class="lib-cover" aria-hidden="true"><i class="lib-glyph lib-glyph-memory"></i></div>
-            <div>
+        <div class="opp-grid" id="lib-grid">
+                    <article class="exercise-card exercise-card-active" data-open-exercise="nback" tabindex="0" data-domain="Memory Focus" data-tier="strongest" data-minutes="6" data-name="N-Back" data-format="Audio Adaptive" data-order="0">
+            <div class="opp-body">
+              <div class="opp-tags" aria-label="Domains"><span class="opp-tag"><i class="lib-ic lib-ic-memory"></i>Memory</span><span class="opp-sep" aria-hidden="true"></span><span class="opp-tag"><i class="lib-ic lib-ic-focus"></i>Focus</span></div>
               <h2>N-Back</h2>
               <p>Train position, color, shape, and audio matching with adaptive N-back sessions.</p>
             </div>
-            <ul class="lib-tags" aria-label="Details">
-              <li><i class="lib-ic lib-ic-memory"></i>Memory</li>
-              <li><i class="lib-ic lib-ic-focus"></i>Focus</li>
-              <li>Audio</li>
-              <li>Adaptive</li>
-              <li>Most effective</li>
-              <li>6 min</li>
-            </ul>
+            <div class="opp-foot">
+              <span class="opp-bars" aria-hidden="true"><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i></span>
+              <span class="opp-foot-label">Most effective</span>
+              <span class="opp-foot-min">6 min</span>
+            </div>
           </article>
-          <article class="exercise-card exercise-card-active" data-open-exercise="rrt" tabindex="0" data-domain="Reasoning Spatial" data-tier="strongest" data-minutes="6" data-name="Relational Reasoning (RRT)" data-format="Adaptive" data-order="1">
-            <p class="exercise-type">Focus</p>
-            <div class="lib-cover" aria-hidden="true"><i class="lib-glyph lib-glyph-focus"></i></div>
-            <div>
+                    <article class="exercise-card exercise-card-active" data-open-exercise="rrt" tabindex="0" data-domain="Reasoning Spatial" data-tier="strongest" data-minutes="6" data-name="Relational Reasoning (RRT)" data-format="Adaptive" data-order="1">
+            <div class="opp-body">
+              <div class="opp-tags" aria-label="Domains"><span class="opp-tag"><i class="lib-ic lib-ic-reasoning"></i>Reasoning</span><span class="opp-sep" aria-hidden="true"></span><span class="opp-tag"><i class="lib-ic lib-ic-spatial"></i>Spatial</span></div>
               <h2>Relational Reasoning (RRT)</h2>
               <p>Spatial premise training for abstract logic and mental model building.</p>
             </div>
-            <ul class="lib-tags" aria-label="Details">
-              <li><i class="lib-ic lib-ic-reasoning"></i>Reasoning</li>
-              <li><i class="lib-ic lib-ic-spatial"></i>Spatial</li>
-              <li>Adaptive</li>
-              <li>Most effective</li>
-              <li>6 min</li>
-            </ul>
+            <div class="opp-foot">
+              <span class="opp-bars" aria-hidden="true"><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i></span>
+              <span class="opp-foot-label">Most effective</span>
+              <span class="opp-foot-min">6 min</span>
+            </div>
           </article>
-          <article class="exercise-card exercise-card-active" data-open-exercise="cct" tabindex="0" data-domain="Focus Math" data-tier="strongest" data-minutes="6" data-name="Cognitive Control Training (CCT)" data-format="Adaptive" data-order="2">
-            <p class="exercise-type">Focus</p>
-            <div class="lib-cover" aria-hidden="true"><i class="lib-glyph lib-glyph-focus"></i></div>
-            <div>
+                    <article class="exercise-card exercise-card-active" data-open-exercise="cct" tabindex="0" data-domain="Focus Math" data-tier="strongest" data-minutes="6" data-name="Cognitive Control Training (CCT)" data-format="Adaptive" data-order="2">
+            <div class="opp-body">
+              <div class="opp-tags" aria-label="Domains"><span class="opp-tag"><i class="lib-ic lib-ic-focus"></i>Focus</span><span class="opp-sep" aria-hidden="true"></span><span class="opp-tag"><i class="lib-ic lib-ic-math"></i>Math</span></div>
               <h2>Cognitive Control Training (CCT)</h2>
               <p>Adaptive serial addition for focus, inhibition, and mental endurance.</p>
             </div>
-            <ul class="lib-tags" aria-label="Details">
-              <li><i class="lib-ic lib-ic-focus"></i>Focus</li>
-              <li><i class="lib-ic lib-ic-math"></i>Math</li>
-              <li>Adaptive</li>
-              <li>Most effective</li>
-              <li>6 min</li>
-            </ul>
+            <div class="opp-foot">
+              <span class="opp-bars" aria-hidden="true"><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i></span>
+              <span class="opp-foot-label">Most effective</span>
+              <span class="opp-foot-min">6 min</span>
+            </div>
           </article>
-          <article class="exercise-card exercise-card-active" data-open-exercise="ict" tabindex="0" data-domain="Focus Speed" data-tier="strongest" data-minutes="6" data-name="Inhibitory Control (ICT)" data-format="Timed" data-order="3">
-            <p class="exercise-type">Focus</p>
-            <div class="lib-cover" aria-hidden="true"><i class="lib-glyph lib-glyph-focus"></i></div>
-            <div>
+                    <article class="exercise-card exercise-card-active" data-open-exercise="ict" tabindex="0" data-domain="Focus Speed" data-tier="strongest" data-minutes="6" data-name="Inhibitory Control (ICT)" data-format="Timed" data-order="3">
+            <div class="opp-body">
+              <div class="opp-tags" aria-label="Domains"><span class="opp-tag"><i class="lib-ic lib-ic-focus"></i>Focus</span><span class="opp-sep" aria-hidden="true"></span><span class="opp-tag"><i class="lib-ic lib-ic-speed"></i>Speed</span></div>
               <h2>Inhibitory Control (ICT)</h2>
               <p>Respond quickly to go cues, then withhold your response when a stop signal appears.</p>
             </div>
-            <ul class="lib-tags" aria-label="Details">
-              <li><i class="lib-ic lib-ic-focus"></i>Focus</li>
-              <li><i class="lib-ic lib-ic-speed"></i>Speed</li>
-              <li>Timed</li>
-              <li>Most effective</li>
-              <li>6 min</li>
-            </ul>
+            <div class="opp-foot">
+              <span class="opp-bars" aria-hidden="true"><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i></span>
+              <span class="opp-foot-label">Most effective</span>
+              <span class="opp-foot-min">6 min</span>
+            </div>
           </article>
-          <article class="exercise-card exercise-card-active" data-open-mini="gridmemory" tabindex="0" data-domain="Memory Spatial" data-tier="solid" data-minutes="5" data-name="Grid Memory" data-format="Levels" data-order="6">
-            <p class="exercise-type">Memory</p>
-            <div class="lib-cover" aria-hidden="true"><i class="lib-glyph lib-glyph-memory"></i></div>
-            <div>
+                    <article class="exercise-card exercise-card-active" data-open-mini="gridmemory" tabindex="0" data-domain="Memory Spatial" data-tier="solid" data-minutes="5" data-name="Grid Memory" data-format="Levels" data-order="6">
+            <div class="opp-body">
+              <div class="opp-tags" aria-label="Domains"><span class="opp-tag"><i class="lib-ic lib-ic-memory"></i>Memory</span><span class="opp-sep" aria-hidden="true"></span><span class="opp-tag"><i class="lib-ic lib-ic-spatial"></i>Spatial</span></div>
               <h2>Grid Memory</h2>
               <p>A pattern of tiles flashes on the grid — reproduce it from memory. It grows each level.</p>
             </div>
-            <ul class="lib-tags" aria-label="Details">
-              <li><i class="lib-ic lib-ic-memory"></i>Memory</li>
-              <li><i class="lib-ic lib-ic-spatial"></i>Spatial</li>
-              <li>Levels</li>
-              <li>Good carry-over</li>
-              <li>5 min</li>
-            </ul>
+            <div class="opp-foot">
+              <span class="opp-bars" aria-hidden="true"><i class="is-on"></i><i class="is-on"></i><i></i><i></i></span>
+              <span class="opp-foot-label">Good carry-over</span>
+              <span class="opp-foot-min">5 min</span>
+            </div>
           </article>
-          <article class="exercise-card exercise-card-active" data-open-mini="seqrecall" tabindex="0" data-domain="Memory Spatial" data-tier="solid" data-minutes="5" data-name="Sequence Memory" data-format="Levels" data-order="5">
-            <p class="exercise-type">Memory</p>
-            <div class="lib-cover" aria-hidden="true"><i class="lib-glyph lib-glyph-memory"></i></div>
-            <div>
+                    <article class="exercise-card exercise-card-active" data-open-mini="seqrecall" tabindex="0" data-domain="Memory Spatial" data-tier="solid" data-minutes="5" data-name="Sequence Memory" data-format="Levels" data-order="5">
+            <div class="opp-body">
+              <div class="opp-tags" aria-label="Domains"><span class="opp-tag"><i class="lib-ic lib-ic-memory"></i>Memory</span><span class="opp-sep" aria-hidden="true"></span><span class="opp-tag"><i class="lib-ic lib-ic-spatial"></i>Spatial</span></div>
               <h2>Sequence Memory</h2>
               <p>Numbers appear across the board, then vanish — tap the squares in order from memory.</p>
             </div>
-            <ul class="lib-tags" aria-label="Details">
-              <li><i class="lib-ic lib-ic-memory"></i>Memory</li>
-              <li><i class="lib-ic lib-ic-spatial"></i>Spatial</li>
-              <li>Levels</li>
-              <li>Good carry-over</li>
-              <li>5 min</li>
-            </ul>
+            <div class="opp-foot">
+              <span class="opp-bars" aria-hidden="true"><i class="is-on"></i><i class="is-on"></i><i></i><i></i></span>
+              <span class="opp-foot-label">Good carry-over</span>
+              <span class="opp-foot-min">5 min</span>
+            </div>
           </article>
-          <article class="exercise-card exercise-card-active" data-open-mini="numrecall" tabindex="0" data-domain="Memory" data-tier="solid" data-minutes="4" data-name="Number Recall" data-format="Numbers Levels" data-order="7">
-            <p class="exercise-type">Memory</p>
-            <div class="lib-cover" aria-hidden="true"><i class="lib-glyph lib-glyph-memory"></i></div>
-            <div>
+                    <article class="exercise-card exercise-card-active" data-open-mini="numrecall" tabindex="0" data-domain="Memory" data-tier="solid" data-minutes="4" data-name="Number Recall" data-format="Numbers Levels" data-order="7">
+            <div class="opp-body">
+              <div class="opp-tags" aria-label="Domains"><span class="opp-tag"><i class="lib-ic lib-ic-memory"></i>Memory</span><span class="opp-sep" aria-hidden="true"></span><span class="opp-tag"><i class="lib-ic lib-ic-numbers"></i>Numbers</span></div>
               <h2>Number Recall</h2>
               <p>A number flashes, then you type it back. One more digit is added every round.</p>
             </div>
-            <ul class="lib-tags" aria-label="Details">
-              <li><i class="lib-ic lib-ic-memory"></i>Memory</li>
-              <li><i class="lib-ic lib-ic-numbers"></i>Numbers</li>
-              <li>Levels</li>
-              <li>Good carry-over</li>
-              <li>4 min</li>
-            </ul>
+            <div class="opp-foot">
+              <span class="opp-bars" aria-hidden="true"><i class="is-on"></i><i class="is-on"></i><i></i><i></i></span>
+              <span class="opp-foot-label">Good carry-over</span>
+              <span class="opp-foot-min">4 min</span>
+            </div>
           </article>
-          <article class="exercise-card exercise-card-active" data-open-mini="verbal" tabindex="0" data-domain="Memory Verbal" data-tier="solid" data-minutes="5" data-name="Word Memory" data-format="Levels" data-order="8">
-            <p class="exercise-type">Verbal</p>
-            <div class="lib-cover" aria-hidden="true"><i class="lib-glyph lib-glyph-verbal"></i></div>
-            <div>
+                    <article class="exercise-card exercise-card-active" data-open-mini="verbal" tabindex="0" data-domain="Memory Verbal" data-tier="solid" data-minutes="5" data-name="Word Memory" data-format="Levels" data-order="8">
+            <div class="opp-body">
+              <div class="opp-tags" aria-label="Domains"><span class="opp-tag"><i class="lib-ic lib-ic-memory"></i>Memory</span><span class="opp-sep" aria-hidden="true"></span><span class="opp-tag"><i class="lib-ic lib-ic-verbal"></i>Verbal</span></div>
               <h2>Word Memory</h2>
               <p>Words appear one by one — mark each as new or already seen. The list keeps growing.</p>
             </div>
-            <ul class="lib-tags" aria-label="Details">
-              <li><i class="lib-ic lib-ic-memory"></i>Memory</li>
-              <li><i class="lib-ic lib-ic-verbal"></i>Verbal</li>
-              <li>Levels</li>
-              <li>Good carry-over</li>
-              <li>5 min</li>
-            </ul>
+            <div class="opp-foot">
+              <span class="opp-bars" aria-hidden="true"><i class="is-on"></i><i class="is-on"></i><i></i><i></i></span>
+              <span class="opp-foot-label">Good carry-over</span>
+              <span class="opp-foot-min">5 min</span>
+            </div>
           </article>
-          <article class="exercise-card exercise-card-active" data-open-mini="reaction" tabindex="0" data-domain="Speed" data-tier="light" data-minutes="3" data-name="Reaction Time" data-format="Timed" data-order="10">
-            <p class="exercise-type">Focus</p>
-            <div class="lib-cover" aria-hidden="true"><i class="lib-glyph lib-glyph-focus"></i></div>
-            <div>
+                    <article class="exercise-card exercise-card-active" data-open-mini="reaction" tabindex="0" data-domain="Speed" data-tier="light" data-minutes="3" data-name="Reaction Time" data-format="Timed" data-order="10">
+            <div class="opp-body">
+              <div class="opp-tags" aria-label="Domains"><span class="opp-tag"><i class="lib-ic lib-ic-speed"></i>Speed</span></div>
               <h2>Reaction Time</h2>
               <p>Wait for the screen to turn green, then tap as fast as you can. Five trials, averaged.</p>
             </div>
-            <ul class="lib-tags" aria-label="Details">
-              <li><i class="lib-ic lib-ic-speed"></i>Speed</li>
-              <li>Timed</li>
-              <li>Light work</li>
-              <li>3 min</li>
-            </ul>
+            <div class="opp-foot">
+              <span class="opp-bars" aria-hidden="true"><i class="is-on"></i><i></i><i></i><i></i></span>
+              <span class="opp-foot-label">Light work</span>
+              <span class="opp-foot-min">3 min</span>
+            </div>
           </article>
-          <article class="exercise-card exercise-card-active" data-open-mini="mentalmath" tabindex="0" data-domain="Math" data-tier="solid" data-minutes="5" data-name="Mental Math" data-format="Numbers Adaptive" data-order="4">
-            <p class="exercise-type">Math</p>
-            <div class="lib-cover" aria-hidden="true"><i class="lib-glyph lib-glyph-math"></i></div>
-            <div>
+                    <article class="exercise-card exercise-card-active" data-open-mini="mentalmath" tabindex="0" data-domain="Math" data-tier="solid" data-minutes="5" data-name="Mental Math" data-format="Numbers Adaptive" data-order="4">
+            <div class="opp-body">
+              <div class="opp-tags" aria-label="Domains"><span class="opp-tag"><i class="lib-ic lib-ic-math"></i>Math</span><span class="opp-sep" aria-hidden="true"></span><span class="opp-tag"><i class="lib-ic lib-ic-numbers"></i>Numbers</span></div>
               <h2>Mental Math</h2>
               <p>Ten quick questions — arithmetic, estimation, and odd-one-out. No calculator; it ramps up as you go.</p>
             </div>
-            <ul class="lib-tags" aria-label="Details">
-              <li><i class="lib-ic lib-ic-math"></i>Math</li>
-              <li><i class="lib-ic lib-ic-numbers"></i>Numbers</li>
-              <li>Adaptive</li>
-              <li>Good carry-over</li>
-              <li>5 min</li>
-            </ul>
+            <div class="opp-foot">
+              <span class="opp-bars" aria-hidden="true"><i class="is-on"></i><i class="is-on"></i><i></i><i></i></span>
+              <span class="opp-foot-label">Good carry-over</span>
+              <span class="opp-foot-min">5 min</span>
+            </div>
           </article>
-          <article class="exercise-card exercise-card-active" data-open-mini="fallacy" tabindex="0" data-domain="Verbal Reasoning" data-tier="light" data-minutes="6" data-name="Spot the Fallacy" data-format="Adaptive" data-order="9">
-            <p class="exercise-type">Verbal</p>
-            <div class="lib-cover" aria-hidden="true"><i class="lib-glyph lib-glyph-verbal"></i></div>
-            <div>
+                    <article class="exercise-card exercise-card-active" data-open-mini="fallacy" tabindex="0" data-domain="Verbal Reasoning" data-tier="light" data-minutes="6" data-name="Spot the Fallacy" data-format="Adaptive" data-order="9">
+            <div class="opp-body">
+              <div class="opp-tags" aria-label="Domains"><span class="opp-tag"><i class="lib-ic lib-ic-verbal"></i>Verbal</span><span class="opp-sep" aria-hidden="true"></span><span class="opp-tag"><i class="lib-ic lib-ic-reasoning"></i>Reasoning</span></div>
               <h2>Spot the Fallacy</h2>
               <p>Read a short everyday argument and name what's wrong with it — or spot when it's actually valid. Adapts as you sharpen.</p>
             </div>
-            <ul class="lib-tags" aria-label="Details">
-              <li><i class="lib-ic lib-ic-verbal"></i>Verbal</li>
-              <li><i class="lib-ic lib-ic-reasoning"></i>Reasoning</li>
-              <li>Adaptive</li>
-              <li>Light work</li>
-              <li>6 min</li>
-            </ul>
+            <div class="opp-foot">
+              <span class="opp-bars" aria-hidden="true"><i class="is-on"></i><i></i><i></i><i></i></span>
+              <span class="opp-foot-label">Light work</span>
+              <span class="opp-foot-min">6 min</span>
+            </div>
           </article>
-          <article class="exercise-card exercise-card-active" data-open-mini="patience" tabindex="0" data-domain="Focus Attention" data-tier="light" data-minutes="4" data-name="Patience" data-format="Calm" data-order="11">
-            <p class="exercise-type">Focus</p>
-            <div class="lib-cover" aria-hidden="true"><i class="lib-glyph lib-glyph-focus"></i></div>
-            <div>
+                    <article class="exercise-card exercise-card-active" data-open-mini="patience" tabindex="0" data-domain="Focus Attention" data-tier="light" data-minutes="4" data-name="Patience" data-format="Calm" data-order="11">
+            <div class="opp-body">
+              <div class="opp-tags" aria-label="Domains"><span class="opp-tag"><i class="lib-ic lib-ic-focus"></i>Focus</span><span class="opp-sep" aria-hidden="true"></span><span class="opp-tag"><i class="lib-ic lib-ic-attention"></i>Attention</span></div>
               <h2>Patience</h2>
               <p>Hold one word in mind while others drift slowly past. Press only when yours returns. A long, calm session that rewards the quiet hold.</p>
             </div>
-            <ul class="lib-tags" aria-label="Details">
-              <li><i class="lib-ic lib-ic-focus"></i>Focus</li>
-              <li><i class="lib-ic lib-ic-attention"></i>Attention</li>
-              <li>Calm</li>
-              <li>Light work</li>
-              <li>4 min</li>
-            </ul>
-          </article>
+            <div class="opp-foot">
+              <span class="opp-bars" aria-hidden="true"><i class="is-on"></i><i></i><i></i><i></i></span>
+              <span class="opp-foot-label">Light work</span>
+              <span class="opp-foot-min">4 min</span>
             </div>
-          </div>
+          </article>
         </div>
 
         <div class="train-focus">
