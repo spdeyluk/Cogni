@@ -3352,6 +3352,7 @@ function renderFallacyDifficultyPicker(ctx, onChosen) {
   ctx.setStatus("Choose difficulty");
   ctx.stage.innerHTML = `
     <div class="mini-intro fallacy-difficulty">
+      <p class="exercise-type">Difficulty</p>
       <h2>Spot the Fallacy</h2>
       <div class="fallacy-difficulty-options">
         <button class="fallacy-difficulty-option${current === "easy" ? " is-selected" : ""}" type="button" data-fallacy-difficulty="easy">
@@ -3715,6 +3716,7 @@ function renderPatienceDurationPicker(ctx, onChosen) {
   ctx.setStatus("Choose a length");
   ctx.stage.innerHTML = `
     <div class="mini-intro patience-picker">
+      <p class="exercise-type">Session length</p>
       <h2>Patience</h2>
       <p class="patience-picker-lede">A slow, calm session. Hold your word, wait for it to return, and only then press.</p>
       <div class="patience-picker-options">

@@ -669,8 +669,8 @@ html.mode-pro .app-shell.profile-open .profile-page .profile-board > *, html.mod
 html.mode-pro .app-shell.profile-open .profile-page * { min-width: 0; grid-auto-columns: minmax(0, 1fr); }
 html.mode-pro .app-shell.profile-open .profile-page .profile-weight-breakdown, html.mode-pro .app-shell.profile-open .profile-page .profile-factor-list { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; }
 html.mode-pro .app-shell.profile-open .profile-page .profile-factor-list > div { grid-template-columns: minmax(0, 1fr) 180px 32px !important; }
-/* The hero texture is a canvas (landing-topo.js: drifting contour lines); the
-   old dot tile stays as the no-script fallback. */
+/* The hero texture is a canvas (landing-dots.js: a halftone skyline); the
+   dot tile stays as the no-script fallback. */
 html.mode-pro .landing > .landing-field { position: absolute !important; left: 0; top: 0; width: 100%; height: 760px; z-index: 0 !important; pointer-events: none; display: block; }
 html.mode-pro .landing.has-field::before { display: none !important; }
 /* Top bar: words only, no icons. */
@@ -988,3 +988,57 @@ html.mode-pro[data-theme] .session-summary-grid dd { margin: 0 !important; font-
   html.mode-pro[data-theme] .session-summary-dialog form { padding: 22px 16px 16px !important; }
   html.mode-pro[data-theme] .session-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 }
+
+/* Mini games: the How-to-play page, the pickers and the result share the
+   sheet grammar — a 560px column, label over title, one card of rows, the
+   light pill. The games themselves are untouched. */
+html.mode-pro[data-theme] .mini-ex { padding: 16px 24px 24px !important; background: #161616 !important; }
+html.mode-pro[data-theme] .mini-ex-top { max-width: 560px !important; min-height: 32px; }
+html.mode-pro[data-theme] .mini-ex-status { font-size: 14px !important; font-weight: 500 !important; letter-spacing: 0.02em !important; color: #969daf !important; }
+html.mode-pro[data-theme] .mini-ex-stage { max-width: 560px !important; gap: 20px !important; }
+html.mode-pro[data-theme] .mini-ex-stage > .mini-intro { width: 100% !important; max-width: none !important; text-align: left !important; }
+html.mode-pro[data-theme] .mini-intro .exercise-type { display: block !important; margin: 0 !important; padding: 0 !important; background: transparent !important; font-family: var(--font-sans) !important; font-size: 14px !important; font-weight: 500 !important; letter-spacing: 0.02em !important; text-transform: none !important; line-height: 1.2 !important; color: #969daf !important; text-align: left !important; }
+html.mode-pro[data-theme] .mini-intro h2 { margin: 6px 0 24px !important; font-family: var(--font-sans) !important; font-size: 24px !important; font-weight: 500 !important; letter-spacing: 0.02em !important; line-height: 1.2 !important; color: #dcdee4 !important; text-align: left !important; }
+html.mode-pro[data-theme] .mini-intro .mini-intro-steps { display: block !important; margin: 0 0 20px !important; padding: 0 !important; border: 0 !important; border-radius: 16px !important; background: #1c1c1c !important; box-shadow: none !important; list-style: none !important; counter-reset: step; overflow: clip; }
+html.mode-pro[data-theme] .mini-intro .mini-intro-steps li { position: relative; display: grid !important; grid-template-columns: 32px minmax(0, 1fr) !important; align-items: start !important; gap: 12px !important; margin: 0 !important; padding: 18px 24px !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; font-size: 16px !important; font-weight: 400 !important; line-height: 1.4 !important; letter-spacing: 0 !important; color: #dcdee4 !important; text-align: left !important; counter-increment: step; }
+html.mode-pro[data-theme] .mini-intro .mini-intro-steps li + li { border-top: 1px solid rgba(255, 255, 255, 0.06) !important; }
+html.mode-pro[data-theme] .mini-intro .mini-intro-steps li::before { content: counter(step, decimal-leading-zero) !important; position: static !important; display: block !important; width: auto !important; height: auto !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; transform: none !important; color: #969daf !important; font-family: var(--font-mono) !important; font-size: 12px !important; font-weight: 500 !important; letter-spacing: 0.08em !important; line-height: 22px !important; }
+html.mode-pro[data-theme] .mini-intro .difficulty-reward, html.mode-pro[data-theme] .mini-ex .difficulty-reward { display: none !important; }
+html.mode-pro[data-theme] .mini-intro .mini-primary, html.mode-pro[data-theme] .mini-result .mini-primary {
+  display: block !important; width: 100% !important; height: 44px !important; min-height: 0 !important; margin: 0 !important; padding: 0 24px !important;
+  border: 0 !important; border-radius: 10px !important; background: #eff0f3 !important; background-image: none !important; color: #161616 !important;
+  font-size: 16px !important; font-weight: 500 !important; letter-spacing: 0.01em !important; line-height: 1 !important; box-shadow: none !important; text-shadow: none !important; transform: none !important; filter: none !important;
+}
+html.mode-pro[data-theme] .mini-intro .mini-primary:hover, html.mode-pro[data-theme] .mini-result .mini-primary:hover { background: #dcdee4 !important; color: #161616 !important; }
+/* Pickers before a game: option rows in one card, the chosen one lit. */
+html.mode-pro[data-theme] .mini-intro .patience-picker-lede { max-width: none !important; margin: -8px 0 20px !important; font-size: 16px !important; line-height: 1.4 !important; color: #969daf !important; text-align: left !important; }
+html.mode-pro[data-theme] .fallacy-difficulty-options { display: grid !important; gap: 8px !important; width: 100% !important; margin: 0 !important; }
+html.mode-pro[data-theme] .patience-picker-options { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; max-width: none !important; margin: 0 !important; }
+html.mode-pro[data-theme] :is(.fallacy-difficulty-option, .patience-picker-option) { display: grid !important; gap: 6px !important; margin: 0 !important; padding: 18px 24px !important; border: 0 !important; border-radius: 16px !important; background: #1c1c1c !important; color: #eff0f3 !important; box-shadow: none !important; text-align: left !important; cursor: pointer; transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out) !important; }
+html.mode-pro[data-theme] .patience-picker-option { justify-items: start !important; }
+html.mode-pro[data-theme] :is(.fallacy-difficulty-option, .patience-picker-option):hover { background: #222222 !important; }
+html.mode-pro[data-theme] :is(.fallacy-difficulty-option, .patience-picker-option).is-selected { background: #eff0f3 !important; color: #161616 !important; }
+html.mode-pro[data-theme] :is(.fallacy-difficulty-option, .patience-picker-option) strong { font-size: 18px !important; font-weight: 500 !important; letter-spacing: 0.01em !important; line-height: 1.2 !important; color: inherit !important; }
+html.mode-pro[data-theme] :is(.fallacy-difficulty-option, .patience-picker-option) span { font-size: 14px !important; line-height: 1.4 !important; letter-spacing: 0 !important; color: #969daf !important; }
+html.mode-pro[data-theme] :is(.fallacy-difficulty-option, .patience-picker-option).is-selected span { color: #5c5c5c !important; }
+html.mode-pro[data-theme] .patience-picker-option strong { font-size: 24px !important; }
+/* Result: label, headline, the number, stat cards, two buttons. */
+html.mode-pro[data-theme] .mini-ex-stage > .mini-result { width: 100% !important; max-width: none !important; text-align: left !important; }
+html.mode-pro[data-theme] .mini-result .exercise-type { display: block !important; margin: 0 !important; padding: 0 !important; background: transparent !important; font-family: var(--font-sans) !important; font-size: 14px !important; font-weight: 500 !important; letter-spacing: 0.02em !important; text-transform: none !important; line-height: 1.2 !important; color: #969daf !important; }
+html.mode-pro[data-theme] .mini-result h2 { margin: 6px 0 24px !important; font-family: var(--font-sans) !important; font-size: 24px !important; font-weight: 500 !important; letter-spacing: 0.02em !important; line-height: 1.2 !important; color: #dcdee4 !important; }
+html.mode-pro[data-theme] .mini-result-metric { display: block !important; margin: 0 0 8px !important; padding: 24px !important; border-radius: 16px !important; background: #1c1c1c !important; }
+html.mode-pro[data-theme] .mini-result-metric strong { display: block; font-size: 48px !important; font-weight: 500 !important; letter-spacing: -0.01em !important; line-height: 1 !important; color: #eff0f3 !important; font-variant-numeric: tabular-nums; }
+html.mode-pro[data-theme] .mini-result-metric span { display: block; margin-top: 8px; font-size: 14px !important; font-weight: 500 !important; letter-spacing: 0.02em !important; color: #969daf !important; }
+html.mode-pro[data-theme] .mini-result-stats { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; margin: 0 0 8px !important; padding: 0 !important; border: 0 !important; background: transparent !important; }
+html.mode-pro[data-theme] .mini-result-stats > div { display: block !important; padding: 18px 20px !important; border: 0 !important; border-radius: 16px !important; background: #1c1c1c !important; text-align: left !important; }
+html.mode-pro[data-theme] .mini-result-stats strong { display: block; font-size: 22px !important; font-weight: 500 !important; line-height: 1.1 !important; color: #eff0f3 !important; font-variant-numeric: tabular-nums; }
+html.mode-pro[data-theme] .mini-result-stats span { display: block; margin-top: 6px; font-size: 14px !important; font-weight: 500 !important; letter-spacing: 0.02em !important; color: #969daf !important; }
+html.mode-pro[data-theme] .mini-result-sub { margin: 12px 0 0 !important; font-size: 16px !important; line-height: 1.4 !important; color: #969daf !important; }
+html.mode-pro[data-theme] .mini-result-coins { display: none !important; }
+html.mode-pro[data-theme] .mini-result-actions { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 8px !important; margin: 20px 0 0 !important; }
+html.mode-pro[data-theme] .mini-result-actions .mini-primary { grid-column: 1; }
+html.mode-pro[data-theme] .mini-result-actions .mini-secondary { display: block !important; width: 100% !important; height: 44px !important; min-height: 0 !important; margin: 0 !important; padding: 0 24px !important; border: 0 !important; border-radius: 10px !important; background: #1c1c1c !important; color: #dcdee4 !important; font-size: 16px !important; font-weight: 500 !important; letter-spacing: 0.01em !important; line-height: 1 !important; box-shadow: none !important; }
+html.mode-pro[data-theme] .mini-result-actions .mini-secondary:hover { background: #262626 !important; color: #eff0f3 !important; }
+html.mode-pro[data-theme] .mini-result-actions:has(> .mini-primary:only-child) { grid-template-columns: 1fr !important; }
+html.mode-pro[data-theme] .mini-result .mini-howto { display: inline-flex !important; align-items: center; height: 32px !important; margin: 12px 0 0 !important; padding: 0 !important; border: 0 !important; background: transparent !important; color: #969daf !important; font-size: 14px !important; font-weight: 500 !important; letter-spacing: 0.02em !important; text-decoration: none !important; box-shadow: none !important; }
+html.mode-pro[data-theme] .mini-result .mini-howto:hover { color: #eff0f3 !important; }
