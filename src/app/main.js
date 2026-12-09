@@ -321,7 +321,8 @@ const routeTabToPath = {
   exercises: "/exercises",
   community: "/community",
   statistics: "/brain",
-  progress: "/progress"
+  progress: "/progress",
+  studies: "/studies"
 };
 // Paths that used to exist, kept so old links and bookmarks still land somewhere.
 // The plan is parked (2026-12-09): its tab is gone and its path lands on the test.
@@ -349,6 +350,7 @@ function routeTabHandler(tab) {
     brain: () => showStatistics("overview"),
     progress: () => showStatistics("progress"),
     community: showCommunity,
+    studies: showStudies,
     home: showHome,
     friends: showFriendsPage
   };
@@ -4896,7 +4898,7 @@ const sectionOpenClasses = [
   "community-open", "battle-open", "plan-open", "home-open", "friends-open", "dashboard-open",
   "exercises-open", "nback-open", "mot-open", "rrt-open", "cct-open", "ufov-open",
   "ict-open", "assessments-open", "stats-open", "profile-open", "placeholder-open",
-  "leaderboard-open", "coach-open", "screentime-open"
+  "leaderboard-open", "coach-open", "screentime-open", "studies-open"
 ];
 // Cleared when moving between pages, but not when opening an exercise's own
 // settings screen — that is a step within the exercise, not a page change.
@@ -7973,6 +7975,186 @@ function applyTheme() {
   document.documentElement.dataset.theme = "dark";
   // Forget the old preference so nothing downstream can read it back.
   try { localStorage.removeItem("cogni.theme.v2"); } catch { /* private mode */ }
+}
+
+// ---------------------------------------------------------------------------
+// Studies: the published research behind the lab. Independent, peer-reviewed
+// work on the paradigms the exercises and the test draw on. Static content,
+// rendered once per visit; the chips filter by domain. No sign-in needed.
+// ---------------------------------------------------------------------------
+const STUDY_DOMAINS = {
+  memory: { label: "Working memory", icon: "memory" },
+  intelligence: { label: "Fluid intelligence", icon: "strongest" },
+  training: { label: "Training & transfer", icon: "solid" },
+  attention: { label: "Attention & control", icon: "focus" },
+  speed: { label: "Processing speed", icon: "speed" },
+  reasoning: { label: "Reasoning", icon: "reasoning" },
+  tech: { label: "Technology & mind", icon: "adaptive" }
+};
+const STUDIES = [
+  // Working memory & n-back
+  { d: "memory", design: "Experiment", n: "N = 70", title: "Improving fluid intelligence with training on working memory", authors: "Jaeggi, Buschkuehl, Jonides & Perrig", year: 2008, journal: "PNAS", doi: "10.1073/pnas.0801268105" },
+  { d: "memory", design: "Randomised trial", n: "N = 62", title: "Short- and long-term benefits of cognitive training", authors: "Jaeggi, Buschkuehl, Jonides & Shah", year: 2011, journal: "PNAS", doi: "10.1073/pnas.1103228108" },
+  { d: "memory", design: "Experiment", n: "Two samples", title: "The concurrent validity of the N-back task as a working memory measure", authors: "Jaeggi, Buschkuehl, Perrig & Meier", year: 2010, journal: "Memory", doi: "10.1080/09658211003702171" },
+  { d: "memory", design: "Experiment", n: "N = 132", title: "Working memory, attention control, and the N-back task: a question of construct validity", authors: "Kane, Conway, Miura & Colflesh", year: 2007, journal: "Journal of Experimental Psychology: Learning, Memory, and Cognition", doi: "10.1037/0278-7393.33.3.615" },
+  { d: "memory", design: "Experiment", n: "Origin of the n-back", title: "Age differences in short-term retention of rapidly changing information", authors: "Kirchner", year: 1958, journal: "Journal of Experimental Psychology", doi: "10.1037/h0043688" },
+  { d: "memory", design: "Meta-analysis", n: "20 studies", title: "Improving fluid intelligence with training on working memory: a meta-analysis", authors: "Au, Sheehan, Tsai, Duncan, Buschkuehl & Jaeggi", year: 2015, journal: "Psychonomic Bulletin & Review", doi: "10.3758/s13423-014-0699-x" },
+  { d: "memory", design: "Meta-analysis", n: "33 studies", title: "Working memory training revisited: a multi-level meta-analysis of n-back training studies", authors: "Soveri, Antfolk, Karlsson, Salo & Laine", year: 2017, journal: "Psychonomic Bulletin & Review", doi: "10.3758/s13423-016-1217-0" },
+  { d: "memory", design: "Review", n: "Narrative review", title: "Training and plasticity of working memory", authors: "Klingberg", year: 2010, journal: "Trends in Cognitive Sciences", doi: "10.1016/j.tics.2010.05.002" },
+  { d: "memory", design: "Experiment", n: "Young and older adults", title: "Transfer of learning after updating training mediated by the striatum", authors: "Dahlin, Neely, Larsson, Bäckman & Nyberg", year: 2008, journal: "Science", doi: "10.1126/science.1155466" },
+  { d: "memory", design: "Theory", n: "Target article", title: "The magical number 4 in short-term memory: a reconsideration of mental storage capacity", authors: "Cowan", year: 2001, journal: "Behavioral and Brain Sciences", doi: "10.1017/S0140525X01003922" },
+  { d: "memory", design: "Theory", n: "Classic paper", title: "The magical number seven, plus or minus two: some limits on our capacity for processing information", authors: "Miller", year: 1956, journal: "Psychological Review", doi: "10.1037/h0043158" },
+  { d: "memory", design: "Latent-variable study", n: "N = 133", title: "Working memory, short-term memory, and general fluid intelligence: a latent-variable approach", authors: "Engle, Tuholski, Laughlin & Conway", year: 1999, journal: "Journal of Experimental Psychology: General", doi: "10.1037/0096-3445.128.3.309" },
+  { d: "memory", design: "Review", n: "Narrative review", title: "Effects and mechanisms of working memory training: a review", authors: "von Bastian & Oberauer", year: 2014, journal: "Psychological Research", doi: "10.1007/s00426-013-0524-6" },
+  { d: "memory", design: "Randomised trial", n: "N = 100", title: "Working-memory training in younger and older adults: training gains, transfer, and maintenance", authors: "Brehmer, Westerberg & Bäckman", year: 2012, journal: "Frontiers in Human Neuroscience", doi: "10.3389/fnhum.2012.00063" },
+  { d: "memory", design: "Longitudinal", n: "N = 204 · 100 sessions", title: "Hundred days of cognitive training enhance broad cognitive abilities in adulthood: findings from the COGITO study", authors: "Schmiedek, Lövdén & Lindenberger", year: 2010, journal: "Frontiers in Aging Neuroscience", doi: "10.3389/fnagi.2010.00027" },
+  // Fluid intelligence & measurement
+  { d: "intelligence", design: "Theory", n: "Classic paper", title: "Theory of fluid and crystallized intelligence: a critical experiment", authors: "Cattell", year: 1963, journal: "Journal of Educational Psychology", doi: "10.1037/h0046743" },
+  { d: "intelligence", design: "Theory", n: "Process model", title: "What one intelligence test measures: a theoretical account of the processing in the Raven Progressive Matrices Test", authors: "Carpenter, Just & Shell", year: 1990, journal: "Psychological Review", doi: "10.1037/0033-295X.97.3.404" },
+  { d: "intelligence", design: "Review", n: "Normative data", title: "The Raven's Progressive Matrices: change and stability over culture and time", authors: "Raven", year: 2000, journal: "Cognitive Psychology", doi: "10.1006/cogp.1999.0735" },
+  { d: "intelligence", design: "Review", n: "Narrative review", title: "The neuroscience of human intelligence differences", authors: "Deary, Penke & Johnson", year: 2010, journal: "Nature Reviews Neuroscience", doi: "10.1038/nrn2793" },
+  { d: "intelligence", design: "Experiment", n: "N = 48 · fMRI", title: "Neural mechanisms of general fluid intelligence", authors: "Gray, Chabris & Braver", year: 2003, journal: "Nature Neuroscience", doi: "10.1038/nn1014" },
+  { d: "intelligence", design: "Review", n: "Narrative review", title: "Intelligence: new findings and theoretical developments", authors: "Nisbett, Aronson, Blair, Dickens, Flynn, Halpern & Turkheimer", year: 2012, journal: "American Psychologist", doi: "10.1037/a0026699" },
+  { d: "intelligence", design: "Review", n: "Narrative review", title: "Why g matters: the complexity of everyday life", authors: "Gottfredson", year: 1997, journal: "Intelligence", doi: "10.1016/S0160-2896(97)90014-3" },
+  { d: "intelligence", design: "Longitudinal", n: "N ≈ 70,000", title: "Intelligence and educational achievement", authors: "Deary, Strand, Smith & Fernandes", year: 2007, journal: "Intelligence", doi: "10.1016/j.intell.2006.02.001" },
+  { d: "intelligence", design: "Meta-analysis", n: "Longitudinal studies", title: "Intelligence and socioeconomic success: a meta-analytic review of longitudinal research", authors: "Strenze", year: 2007, journal: "Intelligence", doi: "10.1016/j.intell.2006.09.004" },
+  { d: "intelligence", design: "Meta-analysis", n: "85 years of findings", title: "The validity and utility of selection methods in personnel psychology", authors: "Schmidt & Hunter", year: 1998, journal: "Psychological Bulletin", doi: "10.1037/0033-2909.124.2.262" },
+  { d: "intelligence", design: "Meta-analysis", n: "N > 600,000", title: "How much does education improve intelligence? A meta-analysis", authors: "Ritchie & Tucker-Drob", year: 2018, journal: "Psychological Science", doi: "10.1177/0956797618774253" },
+  { d: "intelligence", design: "Review", n: "Narrative review", title: "The role of prefrontal cortex in working-memory capacity, executive attention, and general fluid intelligence", authors: "Kane & Engle", year: 2002, journal: "Psychonomic Bulletin & Review", doi: "10.3758/BF03196323" },
+  // Training & transfer
+  { d: "training", design: "Randomised trial", n: "N = 11,430", title: "Putting brain training to the test", authors: "Owen, Hampshire, Grahn, Stenton, Dajani, Burns, Howard & Ballard", year: 2010, journal: "Nature", doi: "10.1038/nature09042" },
+  { d: "training", design: "Review", n: "Evidence review", title: "Do \"brain-training\" programs work?", authors: "Simons, Boot, Charness, Gathercole, Chabris, Hambrick & Stine-Morrow", year: 2016, journal: "Psychological Science in the Public Interest", doi: "10.1177/1529100616661983" },
+  { d: "training", design: "Meta-analysis", n: "23 studies", title: "Is working memory training effective? A meta-analytic review", authors: "Melby-Lervåg & Hulme", year: 2013, journal: "Developmental Psychology", doi: "10.1037/a0028228" },
+  { d: "training", design: "Review", n: "Critical review", title: "Is working memory training effective?", authors: "Shipstead, Redick & Engle", year: 2012, journal: "Psychological Bulletin", doi: "10.1037/a0027473" },
+  { d: "training", design: "Randomised trial", n: "N = 73 · placebo-controlled", title: "No evidence of intelligence improvement after working memory training: a randomized, placebo-controlled study", authors: "Redick, Shipstead, Harrison, Hicks, Fried, Hambrick, Kane & Engle", year: 2013, journal: "Journal of Experimental Psychology: General", doi: "10.1037/a0029082" },
+  { d: "training", design: "Randomised trial", n: "Three training groups", title: "Working memory training may increase working memory capacity but not fluid intelligence", authors: "Harrison, Shipstead, Hicks, Hambrick, Redick & Engle", year: 2013, journal: "Psychological Science", doi: "10.1177/0956797613492984" },
+  { d: "training", design: "Review", n: "Three meta-analyses", title: "Does far transfer exist? Negative evidence from chess, music, and working memory training", authors: "Sala & Gobet", year: 2017, journal: "Current Directions in Psychological Science", doi: "10.1177/0963721417712760" },
+  { d: "training", design: "Review", n: "Evidence review", title: "Education and cognitive functioning across the life span", authors: "Lövdén, Fratiglioni, Glymour, Lindenberger & Tucker-Drob", year: 2020, journal: "Psychological Science in the Public Interest", doi: "10.1177/1529100620920576" },
+  { d: "training", design: "Randomised trial", n: "N = 2,832", title: "Effects of cognitive training interventions with older adults: a randomized controlled trial (ACTIVE)", authors: "Ball, Berch, Helmers, Jobe, Leveck, Marsiske, Morris, Rebok, Smith, Tennstedt, Unverzagt & Willis", year: 2002, journal: "JAMA", doi: "10.1001/jama.288.18.2271" },
+  { d: "training", design: "Longitudinal", n: "N = 2,832 · 10 years", title: "Ten-year effects of the ACTIVE cognitive training trial on cognition and everyday functioning in older adults", authors: "Rebok, Ball, Guey, Jones, Kim, King, Marsiske, Morris, Tennstedt, Unverzagt & Willis", year: 2014, journal: "Journal of the American Geriatrics Society", doi: "10.1111/jgs.12607" },
+  { d: "training", design: "Randomised trial", n: "N = 46", title: "Video game training enhances cognitive control in older adults", authors: "Anguera, Boccanfuso, Rintoul, Al-Hashimi, Faraji, Janowich, Kong, Larraburo, Rolle, Johnston & Gazzaley", year: 2013, journal: "Nature", doi: "10.1038/nature12486" },
+  { d: "training", design: "Experiment", n: "Five experiments", title: "Action video game modifies visual selective attention", authors: "Green & Bavelier", year: 2003, journal: "Nature", doi: "10.1038/nature01647" },
+  { d: "training", design: "Meta-analysis", n: "Cross-sectional and intervention studies", title: "Meta-analysis of action video game impact on perceptual, attentional, and cognitive skills", authors: "Bediou, Adams, Mayer, Tipton, Green & Bavelier", year: 2018, journal: "Psychological Bulletin", doi: "10.1037/bul0000130" },
+  { d: "training", design: "Theory", n: "Classic paper", title: "The role of deliberate practice in the acquisition of expert performance", authors: "Ericsson, Krampe & Tesch-Römer", year: 1993, journal: "Psychological Review", doi: "10.1037/0033-295X.100.3.363" },
+  { d: "training", design: "Experiment", n: "Individual differences", title: "The role of individual differences in cognitive training and transfer", authors: "Jaeggi, Buschkuehl, Shah & Jonides", year: 2014, journal: "Memory & Cognition", doi: "10.3758/s13421-013-0364-z" },
+  { d: "training", design: "Randomised trial", n: "N = 93", title: "Working memory training does not improve intelligence in healthy young adults", authors: "Chooi & Thompson", year: 2012, journal: "Intelligence", doi: "10.1016/j.intell.2012.07.004" },
+  { d: "training", design: "Randomised trial", n: "N = 32", title: "Brain training game improves executive functions and processing speed in the elderly: a randomized controlled trial", authors: "Nouchi, Taki, Takeuchi, Hashizume, Akitsuki, Shigemune, Sekiguchi, Kotozaki, Tsukiura, Yomogida & Kawashima", year: 2012, journal: "PLoS ONE", doi: "10.1371/journal.pone.0029676" },
+  // Attention & inhibition
+  { d: "attention", design: "Review", n: "Annual review", title: "Executive functions", authors: "Diamond", year: 2013, journal: "Annual Review of Psychology", doi: "10.1146/annurev-psych-113011-143750" },
+  { d: "attention", design: "Theory", n: "Stop-signal model", title: "On the ability to inhibit thought and action: a theory of an act of control", authors: "Logan & Cowan", year: 1984, journal: "Psychological Review", doi: "10.1037/0033-295X.91.3.295" },
+  { d: "attention", design: "Review", n: "Narrative review", title: "Response inhibition in the stop-signal paradigm", authors: "Verbruggen & Logan", year: 2008, journal: "Trends in Cognitive Sciences", doi: "10.1016/j.tics.2008.07.005" },
+  { d: "attention", design: "Experiment", n: "Classic paper", title: "Studies of interference in serial verbal reactions", authors: "Stroop", year: 1935, journal: "Journal of Experimental Psychology", doi: "10.1037/h0054651" },
+  { d: "attention", design: "Experiment", n: "Origin of multiple-object tracking", title: "Tracking multiple independent targets: evidence for a parallel tracking mechanism", authors: "Pylyshyn & Storm", year: 1988, journal: "Spatial Vision", doi: "10.1163/156856888X00122" },
+  { d: "attention", design: "Experiment", n: "Origin of the PASAT", title: "Paced auditory serial-addition task: a measure of recovery from concussion", authors: "Gronwall", year: 1977, journal: "Perceptual and Motor Skills", doi: "10.2466/pms.1977.44.2.367" },
+  { d: "attention", design: "Review", n: "Comprehensive review", title: "A comprehensive review of the Paced Auditory Serial Addition Test (PASAT)", authors: "Tombaugh", year: 2006, journal: "Archives of Clinical Neuropsychology", doi: "10.1016/j.acn.2005.07.006" },
+  { d: "attention", design: "Experiment", n: "Media multitaskers", title: "Cognitive control in media multitaskers", authors: "Ophir, Nass & Wagner", year: 2009, journal: "PNAS", doi: "10.1073/pnas.0903620106" },
+  // Processing speed & ageing
+  { d: "speed", design: "Theory", n: "Classic paper", title: "The processing-speed theory of adult age differences in cognition", authors: "Salthouse", year: 1996, journal: "Psychological Review", doi: "10.1037/0033-295X.103.3.403" },
+  { d: "speed", design: "Experiment", n: "Origin of the UFOV", title: "Age and visual search: expanding the useful field of view", authors: "Ball, Beard, Roenker, Miller & Griggs", year: 1988, journal: "Journal of the Optical Society of America A", doi: "10.1364/JOSAA.5.002210" },
+  { d: "speed", design: "Review", n: "Narrative review", title: "Insights into the ageing mind: a view from cognitive neuroscience", authors: "Hedden & Gabrieli", year: 2004, journal: "Nature Reviews Neuroscience", doi: "10.1038/nrn1323" },
+  { d: "speed", design: "Review", n: "Narrative review", title: "Be smart, exercise your heart: exercise effects on brain and cognition", authors: "Hillman, Erickson & Kramer", year: 2008, journal: "Nature Reviews Neuroscience", doi: "10.1038/nrn2298" },
+  // Reasoning
+  { d: "reasoning", design: "Theory", n: "Target article", title: "Processing capacity defined by relational complexity: implications for comparative, developmental, and cognitive psychology", authors: "Halford, Wilson & Phillips", year: 1998, journal: "Behavioral and Brain Sciences", doi: "10.1017/S0140525X98001769" },
+  { d: "reasoning", design: "Review", n: "Narrative review", title: "The cognition and neuroscience of relational reasoning", authors: "Krawczyk", year: 2012, journal: "Brain Research", doi: "10.1016/j.brainres.2010.11.080" },
+  // Technology & the mind
+  { d: "tech", design: "Experiment", n: "Four experiments", title: "Google effects on memory: cognitive consequences of having information at our fingertips", authors: "Sparrow, Liu & Wegner", year: 2011, journal: "Science", doi: "10.1126/science.1207745" },
+  { d: "tech", design: "Review", n: "Narrative review", title: "Cognitive offloading", authors: "Risko & Gilbert", year: 2016, journal: "Trends in Cognitive Sciences", doi: "10.1016/j.tics.2016.07.002" },
+  { d: "tech", design: "Experiment", n: "N ≈ 800", title: "Brain drain: the mere presence of one's own smartphone reduces available cognitive capacity", authors: "Ward, Duke, Gneezy & Bos", year: 2017, journal: "Journal of the Association for Consumer Research", doi: "10.1086/691462" },
+  { d: "tech", design: "Survey", n: "N = 666", title: "AI tools in society: impacts on cognitive offloading and the future of critical thinking", authors: "Gerlich", year: 2025, journal: "Societies", doi: "10.3390/soc15010006" }
+];
+// The three the hero leads with: the paper that started the n-back wave, the
+// largest trial, and the review that set the bar for evidence.
+const STUDY_FEATURED = [
+  { doi: "10.1073/pnas.0801268105", thumb: "t1", blurb: "The dual n-back paper. Four groups trained for 8 to 19 days; gains on matrix reasoning rose with the number of sessions." },
+  { doi: "10.1038/nature09042", thumb: "t2", blurb: "11,430 people trained online for six weeks. Trained tasks improved; untrained ones did not. The baseline every training claim is held to." },
+  { doi: "10.1177/1529100616661983", thumb: "t3", blurb: "Seven labs reviewed every study cited by the industry. What counts as evidence, what does not, and how to tell the two apart." }
+];
+let studiesDomain = "all";
+
+function studyLink(study) {
+  return study.doi ? `https://doi.org/${study.doi}` : `https://scholar.google.com/scholar?q=${encodeURIComponent(study.title)}`;
+}
+function studyCardHtml(study) {
+  const domain = STUDY_DOMAINS[study.d];
+  return `
+    <article class="study-card" data-domain="${escapeHtml(study.d)}">
+      <div class="opp-body">
+        <div class="opp-tags">
+          <span class="opp-tag"><i class="lib-ic lib-ic-${domain.icon}"></i>${escapeHtml(domain.label)}</span>
+          <span class="opp-sep"></span>
+          <span class="opp-tag"><i class="lib-ic lib-ic-levels"></i>${escapeHtml(study.design)}</span>
+        </div>
+        <h2>${escapeHtml(study.title)}</h2>
+        <p>${escapeHtml(study.authors)} · ${study.year} · ${escapeHtml(study.journal)}</p>
+      </div>
+      <div class="opp-foot">
+        <span class="opp-foot-label">${escapeHtml(study.n)}</span>
+        <a class="opp-act" href="${escapeHtml(studyLink(study))}" target="_blank" rel="noopener">Read</a>
+      </div>
+    </article>`;
+}
+function renderStudies() {
+  const page = document.querySelector(".studies-page");
+  if (!page) return;
+  const featured = STUDY_FEATURED.map((f) => ({ ...STUDIES.find((s) => s.doi === f.doi), ...f })).filter((s) => s.title);
+  page.innerHTML = `
+    <section class="studies-hero">
+      <h1>The research behind the lab.</h1>
+      <div class="studies-hero-actions">
+        <button class="studies-cta" type="button" data-studies-go="assessments">Take the test</button>
+        <button class="studies-cta-quiet" type="button" data-studies-go="exercises">Explore exercises</button>
+      </div>
+      <p class="studies-hero-copy">Peer-reviewed work on working memory, fluid intelligence, attention, processing speed and the transfer of training. The paradigms Cogni's test and exercises draw on, with the evidence for and against them.</p>
+    </section>
+    <div class="studies-featured">
+      ${featured.map((s) => `
+        <a class="study-feature" href="${escapeHtml(studyLink(s))}" target="_blank" rel="noopener">
+          <span class="study-thumb ${escapeHtml(s.thumb)}" aria-hidden="true"></span>
+          <span class="study-feature-body">
+            <h3>${escapeHtml(s.authors.split(",")[0].split(" &")[0])} et al. (${s.year})</h3>
+            <p>${escapeHtml(s.blurb)}</p>
+            <span class="opp-tags">
+              <span class="opp-tag"><i class="lib-ic lib-ic-${STUDY_DOMAINS[s.d].icon}"></i>${escapeHtml(STUDY_DOMAINS[s.d].label)}</span>
+              <span class="opp-sep"></span>
+              <span class="opp-tag"><i class="lib-ic lib-ic-levels"></i>${escapeHtml(s.design)}</span>
+            </span>
+          </span>
+        </a>`).join("")}
+    </div>
+    <div class="studies-head">
+      <h2>Explore the library</h2>
+      <div class="opp-chips" role="group" aria-label="Filter by domain">
+        <button class="opp-chip${studiesDomain === "all" ? " is-active" : ""}" data-study-domain="all" type="button">All studies</button>
+        ${Object.entries(STUDY_DOMAINS).map(([key, info]) => `<button class="opp-chip${studiesDomain === key ? " is-active" : ""}" data-study-domain="${key}" type="button">${escapeHtml(info.label)}</button>`).join("")}
+      </div>
+    </div>
+    <p class="studies-count" data-studies-count></p>
+    <div class="opp-grid studies-grid">${STUDIES.map(studyCardHtml).join("")}</div>
+    <p class="studies-note">Independent, peer-reviewed studies of the paradigms Cogni's exercises and test draw on. None of them tested Cogni itself, and their results are not predictions of what Cogni will do for you. Cogni is not a medical device and does not diagnose, treat or prevent any condition.</p>`;
+  const cards = [...page.querySelectorAll(".study-card")];
+  const chips = [...page.querySelectorAll("[data-study-domain]")];
+  const apply = () => {
+    chips.forEach((chip) => chip.classList.toggle("is-active", chip.dataset.studyDomain === studiesDomain));
+    let shown = 0;
+    cards.forEach((card) => { const match = studiesDomain === "all" || card.dataset.domain === studiesDomain; card.classList.toggle("lib-hidden", !match); if (match) shown += 1; });
+    const count = page.querySelector("[data-studies-count]");
+    if (count) count.textContent = `${shown} ${shown === 1 ? "study" : "studies"}`;
+  };
+  chips.forEach((chip) => chip.addEventListener("click", () => { studiesDomain = chip.dataset.studyDomain; apply(); }));
+  page.querySelectorAll("[data-studies-go]").forEach((button) => button.addEventListener("click", () => {
+    if (button.dataset.studiesGo === "assessments") showAssessments(); else showExerciseHub();
+  }));
+  apply();
+}
+function showStudies() {
+  if (session.running || session.countingDown || mot.running || rrt.running || cct.running || ufov.running || ict.running) return;
+  elements.appShell.classList.remove(...sectionResetClasses);
+  elements.appShell.classList.add("studies-open");
+  setActiveTab("studies");
+  elements.pageTitle.textContent = "Studies";
+  elements.pageLede.textContent = "";
+  renderStudies();
+  window.scrollTo({ top: 0 });
 }
 
 function showCommunity() {
