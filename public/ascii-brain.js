@@ -6,13 +6,13 @@
 // frame only rotates them, projects onto the character grid with a depth test
 // and shades by a fixed light. Brightness picks the character.
 (() => {
-  const COLS = 72;
-  const ROWS = 24;
+  const COLS = 100;
+  const ROWS = 34;
   const RAMP = " .:-=+*#%@";
-  const TILT = 0.32;                    // tip the top towards the viewer
+  const TILT = 0.28;                    // tip the top towards the viewer
   const TURN = (Math.PI * 2) / 14000;   // one revolution every 14 s
   const FPS = 20;
-  const SX = 0.86, SY = 0.60, SZ = 1.0; // width, height, length
+  const SX = 0.84, SY = 0.66, SZ = 1.0; // width, height, length
   const LIGHT = normalize([-0.45, 0.8, 0.6]);
 
   function normalize(v) { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
@@ -42,32 +42,54 @@
   const fbm = (x, y, z) => 0.62 * noise3(x, y, z) + 0.26 * noise3(x * 2.1 + 5.2, y * 2.1 + 1.7, z * 2.1 + 3.9) + 0.12 * noise3(x * 4.3 + 9.1, y * 4.3 + 2.3, z * 4.3 + 6.4);
 
   // --- the brain surface, in its own space --------------------------------
-  // A smooth field over the sphere; its contour lines are the sulci, the
-  // ground between them the gyri. Contours of a bumpy field wind and close on
-  // themselves the way the real folds do.
-  const K = 42;
-  const field = (px, py, pz) => 0.78 * noise3(px * 1.6 + 11.3, py * 1.6 + 4.1, pz * 1.6 + 7.7) + 0.22 * noise3(px * 3.1 + 5.2, py * 3.1 + 1.7, pz * 3.1 + 3.9);
+  // Everything is a radius multiplier over a direction on the unit sphere:
+  // the hemispheres split by a groove on top, a flat underside, the temporal
+  // lobes bulging low at the front with the lateral groove above them, the
+  // cerebellum tucked under the back. Gyri are contour lines of a bumpy
+  // field: they wind and close on themselves the way real folds do.
+  const K = 38;
+  const field = (px, py, pz) => 0.75 * noise3(px * 1.4 + 11.3, py * 1.4 + 4.1, pz * 1.4 + 7.7) + 0.25 * noise3(px * 2.8 + 5.2, py * 2.8 + 1.7, pz * 2.8 + 3.9);
   const smooth = (a, b, t) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
-  function fissure(px, py) {
-    const top = Math.max(0, Math.min(1, py * 2.6 + 0.1));
-    return Math.exp(-((px / 0.13) ** 2)) * top;
+  // A soft lump centred on a direction; both sides share one by mirroring x.
+  function bump(px, py, pz, cx, cy, cz, width) {
+    const l = Math.hypot(cx, cy, cz);
+    const d = (Math.abs(px) * cx + py * cy + pz * cz) / l;
+    return Math.exp(-(1 - d) / width);
   }
-  // Radius multiplier for a direction on the unit sphere.
+  const temporal = (px, py, pz) => bump(px, py, pz, 0.72, -0.42, 0.30, 0.07);
+  const cerebellum = (px, py, pz) => bump(px, py, pz, 0.30, -0.55, -0.78, 0.05);
+  function fissure(px, py) {
+    const top = Math.max(0, Math.min(1, py * 2.6 + 0.35));
+    return Math.exp(-((px / 0.11) ** 2)) * top;
+  }
+  // The lateral groove runs back and slightly up along each side.
+  function lateral(px, py, pz) {
+    const g = py - (-0.05 - 0.25 * pz);
+    const side = smooth(0.3, 0.65, Math.abs(px)) * smooth(-0.6, -0.2, pz);
+    return Math.exp(-((g / 0.07) ** 2)) * side;
+  }
   function radius(px, py, pz) {
     let r = 1;
-    r -= 0.16 * fissure(px, py);                 // the groove along the top
-    r -= 0.05 * Math.max(0, -py) ** 1.5;         // flatter underside
-    r += 0.03 * Math.max(0, pz);                 // fuller back
-    r += 0.015 * Math.cos(field(px, py, pz) * K); // gentle ridges
+    r -= 0.20 * fissure(px, py);
+    r -= 0.14 * Math.max(0, -py) ** 1.3;
+    r += 0.14 * temporal(px, py, pz);
+    r -= 0.09 * lateral(px, py, pz);
+    r += 0.10 * cerebellum(px, py, pz);
+    r += 0.035 * Math.cos(field(px, py, pz) * K);
     return r;
   }
-  // How much a point sits in a sulcus (0 = in the fold, 1 = on a ridge).
+  // How much a point sits on a ridge (1) rather than in a fold (0).
   function ridge(px, py, pz) {
+    const cb = cerebellum(px, py, pz);
     const line = 0.5 + 0.5 * Math.cos(field(px, py, pz) * K);
-    let s = 1 - smooth(0.58, 0.86, line);
+    let s = 1 - smooth(0.7, 0.92, line);
+    // The cerebellum has fine horizontal folia instead of gyri.
+    const folia = 1 - smooth(0.3, 0.8, 0.5 + 0.5 * Math.cos(py * 55));
+    s = s * (1 - cb) + folia * cb;
     s *= 1 - 0.9 * fissure(px, py);
+    s *= 1 - 0.8 * lateral(px, py, pz);
     // The underside is smoother: folds fade out below the equator.
-    return 1 - (1 - s) * (0.35 + 0.65 * smooth(-0.45, 0.1, py));
+    return 1 - (1 - s) * (0.3 + 0.7 * smooth(-0.5, 0, py));
   }
   function point(u, v) {
     const cv = Math.cos(v), sv = Math.sin(v);
@@ -75,13 +97,13 @@
     const r = radius(px, py, pz);
     return [SX * px * r, SY * py * r, SZ * pz * r];
   }
-  const NU = 260, NV = 130;
+  const NU = 400, NV = 200;
   const COUNT = NU * NV;
   const P = new Float32Array(COUNT * 3);
   const N = new Float32Array(COUNT * 3);
   const R = new Float32Array(COUNT);
   {
-    const du = 0.03, dv = 0.03;
+    const du = 0.012, dv = 0.012;
     let k = 0, i2 = 0;
     for (let j = 0; j < NV; j += 1) {
       const v = -Math.PI / 2 + (j + 0.5) * (Math.PI / NV);
@@ -108,8 +130,8 @@
   const ct = Math.cos(TILT), st = Math.sin(TILT);
   function frame(theta, aspect) {
     // Fit the turning brain inside the grid with a little air around it.
-    const scaleY = (ROWS / 2 - 0.6) / 0.72;
-    const scaleX = Math.min(scaleY * aspect, (COLS / 2 - 1) / 1.08);
+    const scaleY = (ROWS / 2 - 0.6) / 0.76;
+    const scaleX = Math.min(scaleY * aspect, (COLS / 2 - 1) / 1.12);
     const cx = COLS / 2, cy = ROWS / 2 - 0.2;
     depth.fill(-1e9); lum.fill(0);
     const c = Math.cos(theta), s = Math.sin(theta);
@@ -130,7 +152,7 @@
       const ny = N[k + 1] * ct - nz0 * st;
       const nz = N[k + 1] * st + nz0 * ct;
       const d = nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2];
-      lum[idx] = (0.2 + 0.8 * Math.max(0, d)) * (0.12 + 0.88 * R[i]);
+      lum[idx] = (0.22 + 0.78 * Math.max(0, d)) * (0.18 + 0.82 * R[i]);
     }
     const lines = new Array(ROWS);
     const last = RAMP.length - 1;
@@ -139,7 +161,7 @@
       for (let col = 0; col < COLS; col += 1) {
         const idx = r * COLS + col;
         if (depth[idx] < -1e8) { line += " "; continue; }
-        line += RAMP[Math.min(last, Math.floor(Math.pow(lum[idx], 1.1) * last + 0.5))];
+        line += RAMP[Math.min(last, Math.floor(Math.pow(lum[idx], 0.9) * last + 0.5))];
       }
       lines[r] = line;
     }

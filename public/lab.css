@@ -683,7 +683,7 @@ html.mode-pro .site-topnav .site-rail-nav .site-tab { gap: 0 !important; }
    --------------------------------------------------------------------------- */
 html.mode-pro .app-shell.profile-open .profile-page .brain-overview { gap: 16px !important; }
 html.mode-pro .app-shell.profile-open .profile-page .brain-hero { display: grid !important; justify-items: center; text-align: center; gap: 2px; padding: 12px 0 8px !important; background: transparent !important; border: 0 !important; box-shadow: none !important; }
-html.mode-pro .app-shell.profile-open .profile-page .ascii-brain { margin: 0 0 18px !important; padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace !important; font-size: 10px !important; line-height: 10px !important; letter-spacing: 0 !important; color: var(--text-2) !important; white-space: pre !important; user-select: none; overflow: hidden; width: max-content; max-width: 100%; }
+html.mode-pro .app-shell.profile-open .profile-page .ascii-brain { margin: 0 0 18px !important; padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace !important; font-size: 10px !important; line-height: 10px !important; letter-spacing: 0 !important; color: var(--text-2) !important; white-space: pre !important; user-select: none; overflow: hidden; width: max-content; max-width: 100%; height: auto !important; max-height: none !important; }
 html.mode-pro .app-shell.profile-open .profile-page .brain-hero .brain-name { margin: 0 !important; font-size: 28px !important; font-weight: 400 !important; letter-spacing: -0.01em !important; line-height: 1.2 !important; color: var(--text) !important; }
 html.mode-pro .app-shell.profile-open .profile-page .brain-hero .brain-handle { margin: 0 !important; font-size: 14px !important; letter-spacing: 0.01em; color: var(--muted) !important; }
 html.mode-pro .app-shell.profile-open .profile-page .brain-stats { display: flex !important; justify-content: center; gap: 36px; margin-top: 18px; }
@@ -692,13 +692,11 @@ html.mode-pro .app-shell.profile-open .profile-page .brain-stats strong { font-f
 html.mode-pro .app-shell.profile-open .profile-page .brain-stats span { font-size: 13px !important; letter-spacing: 0.01em; color: var(--muted) !important; }
 html.mode-pro .app-shell.profile-open .profile-page .brain-edit { margin-top: 16px; height: 32px !important; padding: 0 14px !important; border: 0 !important; border-radius: 8px !important; background: var(--surface-2) !important; box-shadow: none !important; color: var(--text) !important; font-size: 13px !important; font-weight: 500 !important; letter-spacing: 0.01em; cursor: pointer; }
 html.mode-pro .app-shell.profile-open .profile-page .brain-edit:hover { background: var(--rail-btn-hover) !important; }
-/* Promo: the light pill colour as a card, ink text, dark button. */
-html.mode-pro .app-shell.profile-open .profile-page .brain-promo { display: flex !important; align-items: center; justify-content: space-between; gap: 24px; padding: 24px 28px !important; margin: 0 !important; border: 0 !important; border-radius: 16px !important; background: var(--btn-fill) !important; box-shadow: none !important; }
-html.mode-pro .app-shell.profile-open .profile-page .brain-promo .exercise-type { color: #505c7a !important; }
-html.mode-pro .app-shell.profile-open .profile-page .brain-promo h2 { color: #0e1014 !important; }
-html.mode-pro .app-shell.profile-open .profile-page .brain-promo .brain-promo-copy { margin: 6px 0 0 !important; max-width: 520px; font-size: 14px !important; line-height: 1.5 !important; color: #505c7a !important; }
-html.mode-pro .app-shell.profile-open .profile-page .brain-promo-cta { flex: none; height: 40px !important; padding: 0 22px !important; border: 0 !important; border-radius: 10px !important; background: #161616 !important; box-shadow: none !important; color: #eff0f3 !important; font-size: 14px !important; font-weight: 500 !important; letter-spacing: 0.01em; cursor: pointer; }
-html.mode-pro .app-shell.profile-open .profile-page .brain-promo-cta:hover { background: #15254e !important; }
+/* Promo: a card like the others, the light pill as its button. */
+html.mode-pro .app-shell.profile-open .profile-page .brain-promo { display: flex !important; align-items: center; justify-content: space-between; gap: 24px; padding: 24px 28px !important; margin: 0 !important; border: 0 !important; border-radius: 16px !important; background: var(--surface) !important; box-shadow: none !important; }
+html.mode-pro .app-shell.profile-open .profile-page .brain-promo .brain-promo-copy { margin: 6px 0 0 !important; max-width: 520px; font-size: 14px !important; line-height: 1.5 !important; color: var(--text-2) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .brain-promo-cta { flex: none; height: 40px !important; padding: 0 22px !important; border: 0 !important; border-radius: 10px !important; background: var(--btn-fill) !important; box-shadow: none !important; color: var(--btn-text) !important; font-size: 14px !important; font-weight: 500 !important; letter-spacing: 0.01em; cursor: pointer; }
+html.mode-pro .app-shell.profile-open .profile-page .brain-promo-cta:hover { background: var(--btn-fill-hover) !important; }
 /* Year grid. */
 html.mode-pro .app-shell.profile-open .profile-page .profile-year-card { --cell: 11px; --gap: 3px; background: var(--surface) !important; border: 0 !important; border-radius: 16px !important; padding: 24px !important; margin: 0 !important; box-shadow: none !important; }
 html.mode-pro .app-shell.profile-open .profile-page .ygrid-scroll { overflow-x: auto; overflow-y: hidden; padding-bottom: 2px; scrollbar-width: none; }
@@ -722,7 +720,7 @@ html.mode-pro .app-shell.profile-open .profile-page .ygrid-legend i { margin: 0;
 html.mode-pro .app-shell.profile-open .profile-page .ygrid-legend i:first-of-type { margin-left: 5px; }
 html.mode-pro .app-shell.profile-open .profile-page .ygrid-legend i:last-of-type { margin-right: 5px; }
 @media (max-width: 720px) {
-  html.mode-pro .app-shell.profile-open .profile-page .ascii-brain { font-size: 7px !important; line-height: 7px !important; }
+  html.mode-pro .app-shell.profile-open .profile-page .ascii-brain { font-size: 6px !important; line-height: 6px !important; }
   html.mode-pro .app-shell.profile-open .profile-page .brain-promo { flex-direction: column; align-items: flex-start; }
   html.mode-pro .app-shell.profile-open .profile-page .brain-stats { gap: 24px; }
 }
