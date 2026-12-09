@@ -10,7 +10,7 @@
   const ROWS = 34;
   const RAMP = " .:-=+*#%@";
   const TILT = 0.28;                    // tip the top towards the viewer
-  const TURN = (Math.PI * 2) / 28000; // one turn every 28 s   // one revolution every 14 s
+  const TURN = (Math.PI * 2) / 28000;   // one revolution every 28 s
   const FPS = 20;
   const SX = 0.84, SY = 0.66, SZ = 1.0; // width, height, length
   const LIGHT = normalize([-0.45, 0.8, 0.6]);
