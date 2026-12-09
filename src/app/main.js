@@ -2405,6 +2405,20 @@ elements.profileExercisesToggle?.addEventListener("click", () => toggleProfileDa
 elements.profilePage?.addEventListener("click", handleProfilePageClick);
 elements.profilePage?.addEventListener("submit", handleProfilePageSubmit);
 elements.profilePage?.addEventListener("change", handleProfilePageChange);
+// The overview's ASCII brain lives in ascii-brain.js; every re-render makes a
+// fresh <pre>, so hand it over whenever the page's children change. The year
+// grid scrolls to its newest weeks at the same time.
+if (elements.profilePage) {
+  let mountedBrain = null;
+  new MutationObserver(() => {
+    const brain = elements.profilePage.querySelector("#ascii-brain");
+    if (brain !== mountedBrain) {
+      mountedBrain = brain;
+      window.asciiBrain?.mount(brain);
+    }
+    elements.profilePage.querySelectorAll("[data-ygrid-scroll]").forEach((el) => { el.scrollLeft = el.scrollWidth; });
+  }).observe(elements.profilePage, { childList: true });
+}
 elements.homePage?.addEventListener("click", handleHomePageClick);
 elements.friendRequestForm?.addEventListener("submit", handleFriendRequestSubmit);
 elements.closeFriendDialog?.addEventListener("click", closeFriendDialog);
@@ -5047,12 +5061,11 @@ function renderProfile() {
   const brainProgress = combined && brainView === "progress";
   elements.profilePage.innerHTML = `
     ${brainProgress ? "" : combined ? `
-      <section class="profile-simple-panel" aria-label="Profile overview">
-        ${renderProfileIdentity(userProfile, profileStats)}
-        <div class="profile-two-up">
-          ${renderProfileCompletionCalendar(progress, exerciseIds)}
-          ${renderProfileHexagon(allSessions)}
-        </div>
+      <section class="profile-simple-panel brain-overview" aria-label="Profile overview">
+        ${renderBrainHero(userProfile, profileStats)}
+        ${renderBrainPromo()}
+        ${renderProfileYearGrid(progress)}
+        ${renderProfileHexagon(allSessions)}
       </section>
     ` : `<div class="profile-view-switch" aria-label="Profile pages">
       ${["profile", "data"].map((view) => `
@@ -5145,6 +5158,127 @@ function renderProfile() {
   }
   updateSegmentedControls();
   window.requestAnimationFrame(updateSegmentedControls);
+}
+
+// My brain › Overview (web): the ASCII brain turning above the name, the
+// numbers under it, then the year of training. The edit form is the old
+// identity card, which already knows how to save.
+function renderBrainHero(userProfile, stats) {
+  if (profileEditorOpen) return renderProfileIdentity(userProfile, stats);
+  const handle = normalizeProfileHandle(userProfile.handle);
+  return `
+    <div class="brain-hero">
+      <pre class="ascii-brain" id="ascii-brain" aria-hidden="true"></pre>
+      <h2 class="brain-name">${escapeHtml(profileDisplayName(userProfile))}</h2>
+      <p class="brain-handle">${escapeHtml(handle)}</p>
+      ${renderBrainStats(stats)}
+      <button class="brain-edit" data-profile-edit type="button">Edit profile</button>
+    </div>
+  `;
+}
+
+function brainIqSummary() {
+  const latest = loadCatSessions()[0] ?? null;
+  const status = battleStatus();
+  return {
+    iq: status?.iq_score ?? latest?.score ?? null,
+    pct: status?.iq_percentile ?? latest?.percentile ?? null
+  };
+}
+
+function renderBrainStats(stats) {
+  const { iq, pct } = brainIqSummary();
+  const unlocked = measurementReportUnlocked();
+  const cells = [];
+  if (iq) cells.push(`<div><strong>${lockedValue(Math.round(iq), unlocked)}</strong><span>${pct && unlocked ? `IQ · top ${Math.max(1, Math.round(100 - pct))}%` : "IQ"}</span></div>`);
+  cells.push(`<div><strong>${Math.max(0, Math.round(stats.currentStreak ?? 0))}</strong><span>Day streak</span></div>`);
+  cells.push(`<div><strong>${Math.max(0, Math.round(stats.cogniXp ?? 0)).toLocaleString()}</strong><span>Cogni XP</span></div>`);
+  return `<div class="brain-stats" aria-label="Profile stats">${cells.join("")}</div>`;
+}
+
+// Until the test has been taken, a card in the light pill colour points at it.
+function renderBrainPromo() {
+  if (brainIqSummary().iq || !iqTestAvailable()) return "";
+  return `
+    <section class="brain-promo" aria-label="Measure your brain">
+      <div>
+        <p class="exercise-type">Measure</p>
+        <h2>Your brain hasn't been measured yet</h2>
+        <p class="brain-promo-copy">Take the test once to get your IQ estimate and your ability profile. Everything on this page builds on it.</p>
+      </div>
+      <button class="brain-promo-cta" data-profile-take-test type="button">Start measuring</button>
+    </section>
+  `;
+}
+
+// A year of training the way GitHub draws a year of commits: 53 Monday-first
+// weeks ending today, one cell per day, greener with more sessions.
+function renderProfileYearGrid(progress) {
+  const days = progress.days ?? {};
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const todayKey = localDateKey(today);
+  const weekStart = new Date(today);
+  weekStart.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+  const start = new Date(weekStart);
+  start.setDate(weekStart.getDate() - 52 * 7);
+  const weeks = 53;
+  const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const cells = [];
+  const months = [];
+  let totalSessions = 0;
+  let activeDays = 0;
+  let lastMonth = -1;
+  let lastLabelCol = -10;
+  const cursor = new Date(start);
+  for (let col = 0; col < weeks; col += 1) {
+    for (let row = 0; row < 7; row += 1) {
+      const key = localDateKey(cursor);
+      if (row === 0) {
+        const month = cursor.getMonth();
+        if (month !== lastMonth) {
+          // A label where a month starts, unless it would crowd the last one.
+          if (col - lastLabelCol >= 3 && col <= weeks - 2) {
+            months.push(`<span style="grid-column:${col + 1}">${monthNames[month]}</span>`);
+            lastLabelCol = col;
+          }
+          lastMonth = month;
+        }
+      }
+      if (key > todayKey) {
+        cells.push(`<span class="ygrid-cell is-blank"></span>`);
+      } else {
+        const entries = Object.values(days[key] ?? {});
+        const sessions = entries.reduce((sum, entry) => sum + Number(entry?.sessions ?? 0), 0);
+        const minutes = Math.floor(entries.reduce((sum, entry) => sum + Number(entry?.durationMs ?? 0), 0) / 60000);
+        totalSessions += sessions;
+        if (sessions > 0) activeDays += 1;
+        const level = sessions >= 5 ? 4 : sessions >= 3 ? 3 : sessions >= 2 ? 2 : sessions >= 1 ? 1 : 0;
+        const when = cursor.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+        const what = sessions ? `${sessions} session${sessions === 1 ? "" : "s"} · ${minutes} min` : "No training";
+        cells.push(`<span class="ygrid-cell l${level}${key === todayKey ? " is-today" : ""}" title="${escapeHtml(`${what} — ${when}`)}"></span>`);
+      }
+      cursor.setDate(cursor.getDate() + 1);
+    }
+  }
+  return `
+    <section class="profile-year-card" aria-label="Training activity">
+      <div class="profile-section-heading">
+        <div><p class="exercise-type">Activity</p><h2>${totalSessions.toLocaleString()} session${totalSessions === 1 ? "" : "s"} in the last year</h2></div>
+      </div>
+      <div class="ygrid-scroll" data-ygrid-scroll>
+        <div class="ygrid" style="--weeks:${weeks}">
+          <div class="ygrid-months">${months.join("")}</div>
+          <div class="ygrid-days">${["Mon", "", "Wed", "", "Fri", "", ""].map((d) => `<span>${d}</span>`).join("")}</div>
+          <div class="ygrid-cells">${cells.join("")}</div>
+        </div>
+      </div>
+      <div class="ygrid-foot">
+        <span>${activeDays} active day${activeDays === 1 ? "" : "s"}</span>
+        <span class="ygrid-legend">Less <i class="ygrid-cell l0"></i><i class="ygrid-cell l1"></i><i class="ygrid-cell l2"></i><i class="ygrid-cell l3"></i><i class="ygrid-cell l4"></i> More</span>
+      </div>
+    </section>
+  `;
 }
 
 function renderProfileIdentity(userProfile, stats = { currentStreak: 0, cogniXp: 0 }) {

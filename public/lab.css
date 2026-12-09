@@ -676,3 +676,53 @@ html.mode-pro .landing.has-dots::before { display: none !important; }
 /* Top bar: words only, no icons. */
 html.mode-pro .site-topnav .site-rail-nav .site-tab svg { display: none !important; }
 html.mode-pro .site-topnav .site-rail-nav .site-tab { gap: 0 !important; }
+
+/* ---------------------------------------------------------------------------
+   My brain › Overview: the ASCII brain above the name, a promo card while the
+   test is untaken, then a GitHub-style year of training.
+   --------------------------------------------------------------------------- */
+html.mode-pro .app-shell.profile-open .profile-page .brain-overview { gap: 16px !important; }
+html.mode-pro .app-shell.profile-open .profile-page .brain-hero { display: grid !important; justify-items: center; text-align: center; gap: 2px; padding: 12px 0 8px !important; background: transparent !important; border: 0 !important; box-shadow: none !important; }
+html.mode-pro .app-shell.profile-open .profile-page .ascii-brain { margin: 0 0 18px !important; padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace !important; font-size: 10px !important; line-height: 10px !important; letter-spacing: 0 !important; color: var(--text-2) !important; white-space: pre !important; user-select: none; overflow: hidden; width: max-content; max-width: 100%; }
+html.mode-pro .app-shell.profile-open .profile-page .brain-hero .brain-name { margin: 0 !important; font-size: 28px !important; font-weight: 400 !important; letter-spacing: -0.01em !important; line-height: 1.2 !important; color: var(--text) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .brain-hero .brain-handle { margin: 0 !important; font-size: 14px !important; letter-spacing: 0.01em; color: var(--muted) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .brain-stats { display: flex !important; justify-content: center; gap: 36px; margin-top: 18px; }
+html.mode-pro .app-shell.profile-open .profile-page .brain-stats div { display: grid; gap: 5px; justify-items: center; }
+html.mode-pro .app-shell.profile-open .profile-page .brain-stats strong { font-family: var(--font-sans) !important; font-size: 22px !important; font-weight: 400 !important; letter-spacing: 0 !important; line-height: 1 !important; color: var(--text) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .brain-stats span { font-size: 13px !important; letter-spacing: 0.01em; color: var(--muted) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .brain-edit { margin-top: 16px; height: 32px !important; padding: 0 14px !important; border: 0 !important; border-radius: 8px !important; background: var(--surface-2) !important; box-shadow: none !important; color: var(--text) !important; font-size: 13px !important; font-weight: 500 !important; letter-spacing: 0.01em; cursor: pointer; }
+html.mode-pro .app-shell.profile-open .profile-page .brain-edit:hover { background: var(--rail-btn-hover) !important; }
+/* Promo: the light pill colour as a card, ink text, dark button. */
+html.mode-pro .app-shell.profile-open .profile-page .brain-promo { display: flex !important; align-items: center; justify-content: space-between; gap: 24px; padding: 24px 28px !important; margin: 0 !important; border: 0 !important; border-radius: 16px !important; background: var(--btn-fill) !important; box-shadow: none !important; }
+html.mode-pro .app-shell.profile-open .profile-page .brain-promo .exercise-type { color: #505c7a !important; }
+html.mode-pro .app-shell.profile-open .profile-page .brain-promo h2 { color: #0e1014 !important; }
+html.mode-pro .app-shell.profile-open .profile-page .brain-promo .brain-promo-copy { margin: 6px 0 0 !important; max-width: 520px; font-size: 14px !important; line-height: 1.5 !important; color: #505c7a !important; }
+html.mode-pro .app-shell.profile-open .profile-page .brain-promo-cta { flex: none; height: 40px !important; padding: 0 22px !important; border: 0 !important; border-radius: 10px !important; background: #161616 !important; box-shadow: none !important; color: #eff0f3 !important; font-size: 14px !important; font-weight: 500 !important; letter-spacing: 0.01em; cursor: pointer; }
+html.mode-pro .app-shell.profile-open .profile-page .brain-promo-cta:hover { background: #15254e !important; }
+/* Year grid. */
+html.mode-pro .app-shell.profile-open .profile-page .profile-year-card { --cell: 11px; --gap: 3px; background: var(--surface) !important; border: 0 !important; border-radius: 16px !important; padding: 24px !important; margin: 0 !important; box-shadow: none !important; }
+html.mode-pro .app-shell.profile-open .profile-page .ygrid-scroll { overflow-x: auto; overflow-y: hidden; padding-bottom: 2px; scrollbar-width: none; }
+html.mode-pro .app-shell.profile-open .profile-page .ygrid-scroll::-webkit-scrollbar { display: none; }
+html.mode-pro .app-shell.profile-open .profile-page .ygrid { display: grid !important; grid-template-columns: 28px max-content !important; grid-template-rows: 14px max-content; gap: 4px 6px; width: max-content; }
+html.mode-pro .app-shell.profile-open .profile-page .ygrid-months { grid-column: 2; grid-row: 1; display: grid !important; grid-template-columns: repeat(var(--weeks), var(--cell)) !important; grid-auto-columns: var(--cell) !important; column-gap: var(--gap); height: 14px; }
+html.mode-pro .app-shell.profile-open .profile-page .ygrid-months span { grid-row: 1; font-size: 11px !important; line-height: 14px; white-space: nowrap; color: var(--muted) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .ygrid-days { grid-column: 1; grid-row: 2; display: grid !important; grid-template-rows: repeat(7, var(--cell)) !important; row-gap: var(--gap); }
+html.mode-pro .app-shell.profile-open .profile-page .ygrid-days span { font-size: 11px !important; line-height: var(--cell); color: var(--muted) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .ygrid-cells { grid-column: 2; grid-row: 2; display: grid !important; grid-auto-flow: column; grid-template-rows: repeat(7, var(--cell)) !important; grid-auto-columns: var(--cell) !important; gap: var(--gap); }
+html.mode-pro .app-shell.profile-open .profile-page .ygrid-cell { display: block; width: var(--cell); height: var(--cell); border-radius: 2px; background: var(--surface-2); }
+html.mode-pro .app-shell.profile-open .profile-page .ygrid-cell.l1 { background: #0e4429; }
+html.mode-pro .app-shell.profile-open .profile-page .ygrid-cell.l2 { background: #006d32; }
+html.mode-pro .app-shell.profile-open .profile-page .ygrid-cell.l3 { background: #26a641; }
+html.mode-pro .app-shell.profile-open .profile-page .ygrid-cell.l4 { background: #39d353; }
+html.mode-pro .app-shell.profile-open .profile-page .ygrid-cell.is-blank { background: transparent; }
+html.mode-pro .app-shell.profile-open .profile-page .ygrid-cell.is-today { outline: 1px solid rgba(255, 255, 255, 0.45); outline-offset: -1px; }
+html.mode-pro .app-shell.profile-open .profile-page .ygrid-foot { display: flex !important; justify-content: space-between; align-items: center; gap: 16px; margin-top: 12px; font-size: 12px !important; color: var(--muted) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .ygrid-legend { display: flex !important; align-items: center; gap: 3px; }
+html.mode-pro .app-shell.profile-open .profile-page .ygrid-legend i { margin: 0; }
+html.mode-pro .app-shell.profile-open .profile-page .ygrid-legend i:first-of-type { margin-left: 5px; }
+html.mode-pro .app-shell.profile-open .profile-page .ygrid-legend i:last-of-type { margin-right: 5px; }
+@media (max-width: 720px) {
+  html.mode-pro .app-shell.profile-open .profile-page .ascii-brain { font-size: 7px !important; line-height: 7px !important; }
+  html.mode-pro .app-shell.profile-open .profile-page .brain-promo { flex-direction: column; align-items: flex-start; }
+  html.mode-pro .app-shell.profile-open .profile-page .brain-stats { gap: 24px; }
+}
