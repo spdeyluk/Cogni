@@ -669,3 +669,10 @@ html.mode-pro .app-shell.profile-open .profile-page .profile-board > *, html.mod
 html.mode-pro .app-shell.profile-open .profile-page * { min-width: 0; grid-auto-columns: minmax(0, 1fr); }
 html.mode-pro .app-shell.profile-open .profile-page .profile-weight-breakdown, html.mode-pro .app-shell.profile-open .profile-page .profile-factor-list { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; }
 html.mode-pro .app-shell.profile-open .profile-page .profile-factor-list > div { grid-template-columns: minmax(0, 1fr) 180px 32px !important; }
+/* The hero texture is a canvas (landing-dots.js); the old tile stays as the
+   no-script fallback. */
+html.mode-pro .landing > .landing-dots { position: absolute !important; left: 0; top: 0; width: 100%; height: 760px; z-index: 0 !important; pointer-events: none; display: block; }
+html.mode-pro .landing.has-dots::before { display: none !important; }
+/* Top bar: words only, no icons. */
+html.mode-pro .site-topnav .site-rail-nav .site-tab svg { display: none !important; }
+html.mode-pro .site-topnav .site-rail-nav .site-tab { gap: 0 !important; }

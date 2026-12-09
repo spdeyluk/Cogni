@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="luxe.css?v=20261122-iq62">
     <link rel="stylesheet" href="battle.css?v=20261122-iq62">
     <link rel="stylesheet" href="iq.css?v=20261122-iq62">
-    <link rel="stylesheet" href="lab.css?v=20261209-lab7">
+    <link rel="stylesheet" href="lab.css?v=20261209-lab8">
     <script>
       // Decide what to paint FIRST — before the body renders — so the app shell
       // never flashes before the router settles. On the browsable web (pro mode)
@@ -619,6 +619,7 @@
       </div>
     </header>
     <div class="landing" id="landing">
+      <canvas class="landing-dots" id="landing-dots" aria-hidden="true"></canvas>
       <section class="landing-hero landing-hero-centered">
         <div class="landing-hero-main">
           <h1 class="landing-display">The cognitive lab that measures your mind and trains what's weak.</h1>
@@ -2820,6 +2821,7 @@
     <script src="reset-local-data.js?v=20260724-authtest13"></script>
     <script defer src="clear-segmented.js?v=20260709-sheetpolish"></script>
     <!-- One minified bundle (scripts/build-web.js); the source tree is not served. -->
+    <script defer src="landing-dots.js?v=20261209-dots2"></script>
     <script type="module" src="build/app.js?v=20261122-iq62"></script>
   </body>
 </html>
