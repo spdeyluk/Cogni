@@ -15,7 +15,7 @@
   const PITCH = 6;        // grid pitch, CSS px
   const DOT_MAX = 4;      // largest square, CSS px
   const HEIGHT = 760;     // texture height, CSS px
-  const FPS = 24;
+  const FPS = 30;
   const MAX_ALPHA = 0.38;
 
   // Seeded permutation for a repeatable 3D value noise.
@@ -66,6 +66,7 @@
     canvas.height = Math.round(H * dpr);
     cols = Math.ceil(W / PITCH);
     rows = Math.ceil(H / PITCH);
+    wave = new Float32Array(cols);
     img = ctx.createImageData(canvas.width, canvas.height);
     px = new Uint32Array(img.data.buffer);
     readColours();
@@ -115,17 +116,18 @@
     }
   }
 
-  const laneLevel = new Float32Array(0);
+  let wave = new Float32Array(0);
   function render(t) {
     const dotMax = Math.max(1, Math.round(DOT_MAX * dpr));
     const step = PITCH * dpr;
     const stride = canvas.width;
     px.fill(bgPacked);
+    for (let k = 0; k < cols; k += 1) wave[k] = 0.82 + 0.18 * Math.sin(k * 0.05 - t * 0.9);
     for (let li = 0; li < lanes.length; li += 1) {
       const lane = lanes[li];
-      // Each lane rises and settles over ~40 s; above its level only sparse
+      // Each lane rises and settles over ~12 s; above its level only sparse
       // grain remains, so the lanes read as a skyline.
-      const level = 0.25 + 0.75 * noise3(lane.seed, 3.3, t * 0.025 + li * 0.17);
+      const level = 0.25 + 0.75 * noise3(lane.seed, 3.3, t * 0.085 + li * 0.17);
       const topRow = rows * (1 - level);
       let blockIdx = -1, blockVal = 0;
       for (let r = 0; r < rows; r += 1) {
@@ -133,7 +135,7 @@
         if (bi !== blockIdx) {
           blockIdx = bi;
           // Blocks fade in and out on their own slow clocks.
-          const n = noise3(lane.seed + 9.1, bi * 1.37, t * 0.06 + bi * 0.05);
+          const n = noise3(lane.seed + 9.1, bi * 1.37, t * 0.18 + bi * 0.05);
           blockVal = 0.35 + 0.65 * smooth(0.28, 0.74, n);
         }
         const above = r < topRow ? 0.45 + 0.25 * smooth(topRow - 14, topRow, r) : 1;
@@ -147,7 +149,8 @@
           // The grain decides the dot size inside a block: a few large squares,
           // many small ones, the way a halftone reads.
           const g = twinkle[i];
-          const v = rowBase * m * (0.55 + 0.45 * g) * (0.9 + 0.1 * noise3(k * 0.35, r * 0.35, t * 0.3));
+          // Shimmer in the grain, and a slow wave sweeping across the lanes.
+          const v = rowBase * m * (0.55 + 0.45 * g) * (0.72 + 0.28 * noise3(k * 0.35, r * 0.35, t * 0.9)) * wave[k];
           if (v < 0.03) continue;
           const size = Math.max(1, Math.min(dotMax, Math.round(dpr * (1 + v * 3.2))));
           const a = Math.min(MAX_ALPHA, 0.14 + v * 0.3);
