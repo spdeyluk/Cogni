@@ -97,16 +97,16 @@
     // The mask is fixed per layout: clear around the headline, fading toward
     // the bottom of the hero, a touch lighter right under the header.
     mask = new Float32Array(cols * rows);
-    const cx = W * 0.5, cy = H * 0.44, rx = Math.max(280, W * 0.3), ry = H * 0.3;
+    const cx = W * 0.5, cy = H * 0.44, rx = Math.max(320, W * 0.35), ry = H * 0.34;
     for (let r = 0; r < rows; r += 1) {
       const y = r * PITCH + PITCH / 2;
       const fy = y / H;
       const vertical = fy < 0.62 ? 1 : fy < 0.84 ? 1 - 0.55 * ((fy - 0.62) / 0.22) : 0.45 * Math.max(0, 1 - (fy - 0.84) / 0.16);
-      const top = 0.55 + 0.45 * smooth(0, 0.1, fy);
+      const top = 0.3 + 0.7 * smooth(0, 0.22, fy);
       for (let k = 0; k < cols; k += 1) {
         const x = k * PITCH + PITCH / 2;
         const dx = (x - cx) / rx, dy = (y - cy) / ry;
-        const hole = smooth(0.7, 1.15, Math.sqrt(dx * dx + dy * dy));
+        const hole = smooth(0.66, 1.12, Math.sqrt(dx * dx + dy * dy));
         mask[r * cols + k] = hole * vertical * top;
       }
     }
