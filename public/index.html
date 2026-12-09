@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="luxe.css?v=20261122-iq62">
     <link rel="stylesheet" href="battle.css?v=20261122-iq62">
     <link rel="stylesheet" href="iq.css?v=20261122-iq62">
-    <link rel="stylesheet" href="lab.css?v=20261209-lab12">
+    <link rel="stylesheet" href="lab.css?v=20261209-lab13">
     <script>
       // Decide what to paint FIRST — before the body renders — so the app shell
       // never flashes before the router settles. On the browsable web (pro mode)
@@ -109,7 +109,7 @@
 
     <div class="auth-gate" id="auth-gate" hidden>
       <div class="auth-card">
-        <button class="auth-back" id="auth-back" type="button" aria-label="Back">← Back</button>
+        <button class="auth-back" id="auth-back" type="button" aria-label="Back">Back</button>
         <div class="auth-brand">
           <img src="assets/brand/logo-brain.png" alt="Cogni">
           <strong>Cogni</strong>
@@ -608,7 +608,7 @@
       </div>
     </header>
     <div class="landing" id="landing">
-      <canvas class="landing-dots" id="landing-dots" aria-hidden="true"></canvas>
+      <canvas class="landing-field" id="landing-field" aria-hidden="true"></canvas>
       <section class="landing-hero landing-hero-centered">
         <div class="landing-hero-main">
           <h1 class="landing-display">The cognitive lab that measures your mind and trains what's weak.</h1>
@@ -750,7 +750,7 @@
 
     <div class="mini-ex" id="mini-ex" hidden>
       <div class="mini-ex-top">
-        <button class="mini-ex-back" id="mini-ex-back" type="button" aria-label="Back to exercises">← Exercises</button>
+        <button class="mini-ex-back" id="mini-ex-back" type="button" aria-label="Back to exercises">Exercises</button>
         <span class="mini-ex-status" id="mini-ex-status"></span>
       </div>
       <div class="mini-ex-stage" id="mini-ex-stage" aria-live="polite"></div>
@@ -2707,9 +2707,9 @@
             <p class="exercise-type" id="exercise-sheet-type">Exercise</p>
             <h2 id="exercise-sheet-title">Session settings</h2>
           </div>
+          <button class="exercise-sheet-howto" id="exercise-sheet-howto" type="button">How it works</button>
           <button class="dialog-close-button exercise-sheet-close modal-close-x" id="close-exercise-sheet" type="button" aria-label="Close exercise settings">✕</button>
         </div>
-        <button class="exercise-sheet-howto" id="exercise-sheet-howto" type="button">How it works</button>
         <div class="exercise-sheet-content" id="exercise-sheet-content"></div>
       </div>
     </dialog>
@@ -2741,7 +2741,7 @@
     <script src="reset-local-data.js?v=20260724-authtest13"></script>
     <script defer src="clear-segmented.js?v=20260709-sheetpolish"></script>
     <!-- One minified bundle (scripts/build-web.js); the source tree is not served. -->
-    <script defer src="landing-dots.js?v=20261209-dots2"></script>
+    <script defer src="landing-topo.js?v=20261209-topo1"></script>
     <script defer src="ascii-brain.js?v=20261209-brain2"></script>
     <script type="module" src="build/app.js?v=20261122-iq62"></script>
   </body>

@@ -1498,6 +1498,38 @@ elements.catOpenHistory?.addEventListener("click", () => {
 elements.catHistoryBack?.addEventListener("click", () => showAssessmentList());
 elements.catResultBack?.addEventListener("click", showAssessmentList);
 document.querySelector("[data-cat-upgrade]")?.addEventListener("click", openPricingModal);
+// Advanced settings open and close with a height tween instead of a jump: the
+// <details> keeps its open state until the fold has finished moving.
+function toggleAdvancedSettings(details) {
+  const summary = details.querySelector(":scope > summary");
+  if (!summary || details.dataset.animating === "1") return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || typeof details.animate !== "function") {
+    details.open = !details.open;
+    return;
+  }
+  const from = details.getBoundingClientRect().height;
+  const finish = () => {
+    details.style.height = "";
+    details.style.overflow = "";
+    details.classList.remove("is-closing");
+    delete details.dataset.animating;
+  };
+  details.dataset.animating = "1";
+  details.style.overflow = "hidden";
+  if (!details.open) {
+    details.open = true;
+    const to = details.getBoundingClientRect().height;
+    const anim = details.animate([{ height: `${from}px` }, { height: `${to}px` }], { duration: 260, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" });
+    anim.onfinish = finish;
+    anim.oncancel = finish;
+  } else {
+    details.classList.add("is-closing");
+    const to = summary.getBoundingClientRect().height;
+    const anim = details.animate([{ height: `${from}px` }, { height: `${to}px` }], { duration: 220, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" });
+    anim.onfinish = () => { details.open = false; finish(); };
+    anim.oncancel = () => { details.open = false; finish(); };
+  }
+}
 // Any upgrade CTA rendered into a paywalled page opens the pricing modal.
 document.addEventListener("click", (event) => {
   // Advanced exercise settings come with any paid plan: block the <details> from
@@ -1506,6 +1538,11 @@ document.addEventListener("click", (event) => {
   if (advancedSummary && !hasPaidPlan()) {
     event.preventDefault();
     openPricingModal();
+    return;
+  }
+  if (advancedSummary) {
+    event.preventDefault();
+    toggleAdvancedSettings(advancedSummary.parentElement);
     return;
   }
   if (event.target.closest("[data-open-pricing]")) openPricingModal();
@@ -2486,6 +2523,9 @@ elements.routineBlockList.addEventListener("dragover", handleRoutineBlockDragOve
 elements.routineBlockList.addEventListener("drop", handleRoutineBlockDrop);
 elements.routineBlockList.addEventListener("dragend", handleRoutineBlockDragEnd);
 elements.routineList?.addEventListener("click", handleSavedRoutineClick);
+elements.routineList?.addEventListener("keydown", (event) => {
+  if ((event.key === "Enter" || event.key === " ") && event.target.matches?.(".routine-card[role=\"button\"]")) { event.preventDefault(); handleSavedRoutineClick(event); }
+});
 elements.statsExerciseTabs.forEach((button) => {
   button.addEventListener("click", () => {
     closeStatsExercisePicker();
@@ -12923,6 +12963,7 @@ function handleRoutineBlockDragEnd() {
 
 function handleSavedRoutineClick(event) {
   const action = event.target.closest("[data-routine-action]")?.dataset.routineAction;
+  if (action === "create") { document.querySelector("#routine-load-create")?.click(); return; }
   const id = event.target.closest("[data-routine-id]")?.dataset.routineId;
   if (!action || !id) return;
   const routine = routinePresets().find((item) => item.id === id) ?? loadRoutines().find((item) => item.id === id);
@@ -12977,28 +13018,50 @@ function renderRoutineList() {
   if (!elements.routineList || !elements.routineEmpty) return;
   const routines = loadRoutines();
   const presets = routinePresets();
-  elements.routineEmpty.hidden = routines.length > 0;
-  elements.routineEmpty.querySelector("p").textContent = "No playlists of your own yet.";
-  elements.routineEmpty.querySelector("span").textContent = "Create one to stack exercises into a repeatable training block.";
-  const card = (routine) => `
-    <article class="routine-card${routine.preset ? " is-preset" : ""}" data-routine-id="${escapeHtml(routine.id)}">
-      <div>
-        <h3>${escapeHtml(routine.name)}${routine.preset ? ' <span class="routine-preset-tag">Preset</span>' : ""}</h3>
-        <p>${routine.preset
-          ? `${routine.durationMinutes} min · ${escapeHtml(routine.blurb ?? "")}`
-          : `${routine.blocks.length} exercises • ${formatRoutineDuration(estimateRoutineSeconds(routine))}`}</p>
+  elements.routineEmpty.hidden = true;
+  // Cards in the Exercises page's grammar: tags, title, one dim line, a footer
+  // strip. The whole card plays; own playlists keep an Edit in the footer.
+  const blockNames = (routine) => (routine.blocks ?? []).map((block) => routineExerciseMeta[block.exerciseId]?.label ?? block.exerciseId);
+  const card = (routine) => {
+    const count = (routine.blocks ?? []).length;
+    const minutes = routine.preset ? `${routine.durationMinutes} min` : formatRoutineDuration(estimateRoutineSeconds(routine));
+    const copy = routine.preset ? (routine.blurb ?? "") : (count ? blockNames(routine).join(" · ") : "Nothing in this playlist yet.");
+    return `
+    <article class="routine-card opp-card${routine.preset ? " is-preset" : ""}" data-routine-id="${escapeHtml(routine.id)}" data-routine-action="play" role="button" tabindex="0" aria-label="${routine.preset ? "Start" : "Play"} ${escapeHtml(routine.name)}">
+      <div class="opp-body">
+        <div class="opp-tags">
+          <span class="opp-tag"><i class="lib-ic ${routine.preset ? "lib-ic-preset" : "lib-ic-yours"}"></i>${routine.preset ? "Preset" : "Yours"}</span>
+          <span class="opp-sep"></span>
+          <span class="opp-tag"><i class="lib-ic lib-ic-stack"></i>${count} exercise${count === 1 ? "" : "s"}</span>
+        </div>
+        <h2>${escapeHtml(routine.name)}</h2>
+        <p>${escapeHtml(copy)}</p>
       </div>
-      <div class="routine-card-actions">
-        <button type="button" data-routine-action="play">${routine.preset ? "Start" : "Play"}</button>
-        ${routine.preset ? "" : '<button type="button" data-routine-action="edit">Edit</button>'}
+      <div class="opp-foot">
+        <span class="opp-foot-label"><i class="lib-ic lib-ic-time"></i>${escapeHtml(minutes)}</span>
+        ${routine.preset ? "" : '<button class="opp-act opp-act-quiet" type="button" data-routine-action="edit">Edit</button>'}
+        <span class="opp-act">${routine.preset ? "Start" : "Play"}</span>
       </div>
+    </article>`;
+  };
+  const createCard = `
+    <article class="routine-card opp-card opp-card-create" role="button" tabindex="0" data-routine-action="create" aria-label="Create new playlist">
+      <div class="opp-body">
+        <div class="opp-tags"><span class="opp-tag"><i class="lib-ic lib-ic-yours"></i>Yours</span></div>
+        <h2>+ Create new playlist</h2>
+        <p>Stack exercises into a repeatable training block.</p>
+      </div>
+      <div class="opp-foot"><span class="opp-foot-label">Pick exercises, set the time, save it</span></div>
     </article>`;
   elements.routineList.innerHTML = `
     <div class="routine-group">
       <p class="routine-group-label">Presets</p>
-      ${presets.map(card).join("")}
+      <div class="opp-grid">${presets.map(card).join("")}</div>
     </div>
-    ${routines.length ? `<div class="routine-group"><p class="routine-group-label">Yours</p>${routines.map(card).join("")}</div>` : ""}`;
+    <div class="routine-group">
+      <p class="routine-group-label">Yours</p>
+      <div class="opp-grid">${routines.map(card).join("")}${createCard}</div>
+    </div>`;
 }
 
 function isDailyDetoxDoneToday() {
