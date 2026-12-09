@@ -542,3 +542,121 @@ html.mode-pro .app-shell.assessments-open .brain-head, html.mode-pro .app-shell.
 @media (max-width: 720px) {
   html.mode-pro .brain-head { flex-direction: column; align-items: flex-start; gap: 14px; }
 }
+/* ---------------------------------------------------------------------------
+   My brain › Overview + Progress: the profile rebuilt in the kled grammar.
+   Flat 16px cards on the page colour, no hairlines or shadows; 13px muted
+   eyebrow + 16px/500 title; big numbers regular weight; one fill colour for
+   every bar (the light pill colour), everything else grey.
+   --------------------------------------------------------------------------- */
+html.mode-pro .app-shell.profile-open .profile-page .profile-simple-panel { display: grid !important; gap: 16px; padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-identity-card, html.mode-pro .app-shell.profile-open .profile-page .profile-calendar-card, html.mode-pro .app-shell.profile-open .profile-page .profile-abilities-card,
+html.mode-pro .app-shell.profile-open .profile-page .profile-board, html.mode-pro .app-shell.profile-open .profile-page .profile-exercise-section, html.mode-pro .app-shell.profile-open .profile-page .profile-detail-section {
+  background: var(--surface) !important; border: 0 !important; box-shadow: none !important; border-radius: 16px !important; padding: 24px !important; margin: 0 !important;
+}
+html.mode-pro .app-shell.profile-open .profile-page .profile-board, html.mode-pro .app-shell.profile-open .profile-page .profile-exercise-section { margin-bottom: 16px !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-two-up { display: grid !important; grid-template-columns: 1fr 1fr; gap: 16px !important; align-items: start; }
+/* Eyebrow + title inside every card. */
+html.mode-pro .app-shell.profile-open .profile-page .exercise-type { margin: 0 0 4px !important; font-family: var(--font-sans) !important; font-size: 13px !important; font-weight: 400 !important; letter-spacing: 0.01em !important; text-transform: none !important; color: var(--muted) !important; }
+html.mode-pro .app-shell.profile-open .profile-page h2 { margin: 0 !important; font-size: 16px !important; font-weight: 500 !important; letter-spacing: 0.02em !important; line-height: 1.3 !important; color: var(--text) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-section-heading, html.mode-pro .app-shell.profile-open .profile-page .profile-board-header, html.mode-pro .app-shell.profile-open .profile-page .cal-head {
+  display: flex !important; justify-content: space-between; align-items: flex-start; gap: 16px; margin: 0 0 18px !important; padding: 0 !important; border: 0 !important;
+}
+html.mode-pro .app-shell.profile-open .profile-page .cal-head { margin-bottom: 14px !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-section-heading > span { padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; font-size: 13px !important; font-weight: 400 !important; letter-spacing: 0.01em; color: var(--muted) !important; }
+/* Identity. */
+html.mode-pro .app-shell.profile-open .profile-page .profile-identity-card { position: relative; display: flex !important; gap: 24px; align-items: flex-start; padding: 28px !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-avatar { width: 72px !important; height: 72px !important; flex: none; border-radius: 50% !important; border: 0 !important; box-shadow: none !important; background: var(--surface-2) !important; color: var(--text) !important; font-size: 24px !important; font-weight: 500 !important; overflow: hidden; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-avatar-cam { display: none !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-identity-main { display: grid !important; gap: 3px !important; min-width: 0; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-identity-card > .profile-identity-main > strong { font-size: 24px !important; font-weight: 400 !important; letter-spacing: 0 !important; line-height: 1.2 !important; color: var(--text) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-handle { margin: 0 !important; font-size: 14px !important; letter-spacing: 0.01em; color: var(--muted) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-edit-button { position: absolute; top: 20px; right: 20px; height: 32px !important; padding: 0 14px !important; border: 0 !important; border-radius: 8px !important; background: var(--surface-2) !important; box-shadow: none !important; color: var(--text) !important; font-size: 14px !important; font-weight: 500 !important; letter-spacing: 0.01em; cursor: pointer; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-edit-button:hover { background: var(--rail-btn-hover) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-social-stats { gap: 8px 40px !important; margin-top: 18px !important; align-items: flex-end; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-social-stats div { gap: 6px; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-social-stats div strong { font-family: var(--font-sans) !important; font-size: 22px !important; font-weight: 400 !important; letter-spacing: 0 !important; color: var(--text) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-social-stats div.is-big strong { font-size: 40px !important; letter-spacing: -0.01em !important; line-height: 1 !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-social-stats div span { font-size: 13px !important; letter-spacing: 0.01em; color: var(--muted) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-social-stats .is-iq span .battle-link { font-size: 13px !important; color: var(--text-2) !important; text-decoration: underline; text-underline-offset: 3px; }
+/* Edit form. */
+html.mode-pro .app-shell.profile-open .profile-page .profile-identity-edit-card { display: grid !important; gap: 20px; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-edit-actions { position: static !important; display: flex; gap: 8px; justify-content: flex-end; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-edit-actions button { height: 36px !important; padding: 0 16px !important; border: 0 !important; border-radius: 10px !important; box-shadow: none !important; font-size: 14px !important; font-weight: 500 !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-edit-actions button[type="submit"] { background: var(--btn-fill) !important; color: var(--btn-text) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-edit-actions button:not([type="submit"]) { background: var(--surface-2) !important; color: var(--text) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-handle-edit > span { font-size: 13px; color: var(--muted); }
+html.mode-pro .app-shell.profile-open .profile-page .profile-handle-edit div { border: 0 !important; border-radius: 10px !important; background: var(--surface-2) !important; box-shadow: none !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-handle-edit input { font-size: 16px !important; color: var(--text) !important; }
+/* Activity calendar. */
+html.mode-pro .app-shell.profile-open .profile-page .cal-nav { display: flex; gap: 6px; }
+html.mode-pro .app-shell.profile-open .profile-page .cal-nav-btn { width: 28px !important; height: 28px !important; padding: 0 !important; border: 0 !important; border-radius: 8px !important; background: var(--surface-2) !important; box-shadow: none !important; color: var(--text) !important; font-size: 16px !important; line-height: 1; cursor: pointer; }
+html.mode-pro .app-shell.profile-open .profile-page .cal-nav-btn:disabled { opacity: 0.35; cursor: default; }
+html.mode-pro .app-shell.profile-open .profile-page .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 8px; }
+html.mode-pro .app-shell.profile-open .profile-page .cal-weekdays span { font-size: 12px !important; letter-spacing: 0.02em; text-align: center; color: var(--muted) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .cal-grid { display: grid !important; grid-template-columns: repeat(7, 1fr); gap: 6px !important; }
+html.mode-pro .app-shell.profile-open .profile-page .cal-day { aspect-ratio: 1; display: grid; place-items: center; border: 0 !important; border-radius: 8px !important; background: var(--surface-2) !important; box-shadow: none !important; }
+html.mode-pro .app-shell.profile-open .profile-page .cal-day b { font-size: 13px !important; font-weight: 400 !important; color: var(--text-2) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .cal-day-blank { background: transparent !important; }
+html.mode-pro .app-shell.profile-open .profile-page .cal-day.is-future { opacity: 0.45; }
+html.mode-pro .app-shell.profile-open .profile-page .cal-day.is-today { box-shadow: inset 0 0 0 1px var(--line-strong) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .cal-day.is-today b { color: var(--text) !important; font-weight: 500 !important; }
+html.mode-pro .app-shell.profile-open .profile-page .cal-day.is-active, html.mode-pro .app-shell.profile-open .profile-page .cal-day.is-partial, html.mode-pro .app-shell.profile-open .profile-page .cal-day.is-goal { background: var(--btn-fill) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .cal-day.is-partial { opacity: 0.55; }
+html.mode-pro .app-shell.profile-open .profile-page .cal-day.is-active b, html.mode-pro .app-shell.profile-open .profile-page .cal-day.is-partial b, html.mode-pro .app-shell.profile-open .profile-page .cal-day.is-goal b { color: var(--btn-text) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .cal-summary { margin: 16px 0 0 !important; font-size: 13px !important; letter-spacing: 0.01em; color: var(--muted) !important; }
+/* Where your practice goes. */
+html.mode-pro .app-shell.profile-open .profile-page .ability-bars { display: grid; gap: 4px; }
+html.mode-pro .app-shell.profile-open .profile-page .ability-bar { display: grid !important; grid-template-columns: 64px 1fr 32px; gap: 12px; align-items: center; padding: 7px 0 !important; }
+html.mode-pro .app-shell.profile-open .profile-page .ability-bar-label { font-size: 14px !important; letter-spacing: 0.01em; color: var(--text-2) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .ability-bar-track { display: block; height: 6px !important; border-radius: 3px !important; background: var(--surface-2) !important; overflow: hidden; }
+html.mode-pro .app-shell.profile-open .profile-page .ability-bar-fill { display: block; height: 100%; border-radius: 3px !important; background: var(--btn-fill) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .ability-bar-value { font-size: 14px !important; font-weight: 500 !important; text-align: right; color: var(--text) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .ability-note, html.mode-pro .app-shell.profile-open .profile-page .ability-empty { margin: 16px 0 0 !important; font-size: 13px !important; line-height: 1.4 !important; letter-spacing: 0.01em; color: var(--muted) !important; }
+/* Progress: timeframe pill, metric rows, exercise tiles, trend, breakdown. */
+html.mode-pro .app-shell.profile-open .profile-page .profile-timeframe-control { display: flex !important; gap: 4px; padding: 4px !important; border: 0 !important; border-radius: 10px !important; background: var(--bg) !important; box-shadow: none !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-timeframe-control button { height: 28px !important; padding: 0 12px !important; border: 0 !important; border-radius: 7px !important; background: transparent !important; box-shadow: none !important; color: var(--muted) !important; font-size: 13px !important; font-weight: 500 !important; letter-spacing: 0.01em; cursor: pointer; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-timeframe-control button::after { display: none !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-timeframe-control button.active, html.mode-pro .app-shell.profile-open .profile-page .profile-timeframe-control button[aria-pressed="true"] { background: var(--surface-2) !important; color: var(--text) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-overview, html.mode-pro .app-shell.profile-open .profile-page .profile-detail-summary { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 !important; margin: 0 !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-detail-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+html.mode-pro .app-shell.profile-open .profile-page .profile-overview article, html.mode-pro .app-shell.profile-open .profile-page .profile-detail-summary article {
+  display: grid; gap: 6px; align-content: start; padding: 4px 20px 4px 20px !important; border: 0 !important; border-left: 1px solid var(--line) !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; min-width: 0;
+}
+html.mode-pro .app-shell.profile-open .profile-page .profile-overview article:first-child, html.mode-pro .app-shell.profile-open .profile-page .profile-detail-summary article:first-child { padding-left: 0 !important; border-left: 0 !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-overview article span, html.mode-pro .app-shell.profile-open .profile-page .profile-detail-summary article span { font-size: 13px !important; font-weight: 400 !important; letter-spacing: 0.01em !important; text-transform: none !important; color: var(--muted) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-overview article strong, html.mode-pro .app-shell.profile-open .profile-page .profile-detail-summary article strong { font-family: var(--font-sans) !important; font-size: 28px !important; font-weight: 400 !important; letter-spacing: -0.01em !important; line-height: 1.1 !important; color: var(--text) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-overview article p, html.mode-pro .app-shell.profile-open .profile-page .profile-detail-summary article p { margin: 0 !important; font-size: 13px !important; line-height: 1.35 !important; letter-spacing: 0.01em; color: var(--muted) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-exercise-list { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-exercise-card { display: grid !important; gap: 6px; align-content: start; padding: 16px !important; border: 0 !important; border-radius: 12px !important; background: var(--surface-2) !important; box-shadow: none !important; color: var(--text) !important; text-align: left; cursor: pointer; transition: background-color 150ms; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-exercise-card:hover { background: var(--rail-btn-hover) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-exercise-card span { font-size: 13px !important; font-weight: 400 !important; letter-spacing: 0.01em !important; text-transform: none !important; color: var(--muted) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-exercise-card strong { font-family: var(--font-sans) !important; font-size: 24px !important; font-weight: 400 !important; letter-spacing: -0.01em; line-height: 1.1; color: inherit !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-exercise-card small { font-size: 12px !important; letter-spacing: 0.01em; color: var(--muted) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-exercise-card.active { background: var(--btn-fill) !important; color: var(--btn-text) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-exercise-card.active span, html.mode-pro .app-shell.profile-open .profile-page .profile-exercise-card.active small { color: color-mix(in srgb, var(--btn-text) 62%, transparent) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-trend-legend { display: flex; gap: 18px; margin: 4px 0 0; font-size: 13px; letter-spacing: 0.01em; color: var(--muted); }
+html.mode-pro .app-shell.profile-open .profile-page .profile-trend-legend span { display: inline-flex; align-items: center; gap: 8px; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-trend-legend i { width: 8px; height: 8px; border-radius: 50%; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-legend-accuracy { background: var(--btn-fill) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-legend-weight { background: var(--muted) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-trend-chart { display: flex !important; gap: 6px; align-items: flex-end; height: 150px !important; margin: 14px 0 0 !important; padding: 0 !important; border: 0 !important; background: transparent !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-trend-point { position: relative; flex: 1; height: 100%; border-radius: 6px !important; background: var(--surface-2) !important; overflow: hidden; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-accuracy-bar { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 6px 6px 0 0 !important; background: var(--btn-fill) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-weight-marker { position: absolute; left: 0; right: 0; height: 2px; background: var(--muted) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-trend-empty { display: block !important; min-height: 0 !important; margin: 14px 0 0 !important; padding: 0 !important; border: 0 !important; background: transparent !important; font-size: 13px !important; line-height: 1.4; letter-spacing: 0.01em; text-align: left !important; color: var(--muted) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-weight-breakdown > div span { font-family: var(--font-sans) !important; font-size: 14px !important; font-weight: 400 !important; letter-spacing: 0.01em !important; text-transform: none !important; color: var(--text-2) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-weight-breakdown { margin: 20px 0 0 !important; padding: 20px 0 0 !important; border: 0 !important; border-top: 1px solid var(--line) !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-weight-breakdown > div { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; letter-spacing: 0.01em; color: var(--text-2); }
+html.mode-pro .app-shell.profile-open .profile-page .profile-weight-breakdown > div strong { font-family: var(--font-sans) !important; font-size: 16px !important; font-weight: 500 !important; color: var(--text) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-weight-breakdown p { margin: 8px 0 0 !important; font-size: 13px !important; line-height: 1.4; letter-spacing: 0.01em; color: var(--muted) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-factor-list { display: grid; gap: 2px; margin-top: 12px; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-factor-list > div { display: grid !important; grid-template-columns: 1fr 180px 32px; gap: 12px; align-items: center; padding: 6px 0 !important; border: 0 !important; font-size: 13px; letter-spacing: 0.01em; color: var(--text-2); }
+html.mode-pro .app-shell.profile-open .profile-page .profile-factor-list i { display: block; height: 6px !important; border-radius: 3px !important; background: var(--surface-2) !important; overflow: hidden; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-factor-list b { display: block; height: 100%; border-radius: 3px !important; background: var(--btn-fill) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .profile-factor-list strong { font-size: 13px !important; font-weight: 500 !important; text-align: right; color: var(--text) !important; }
+@media (max-width: 720px) {
+  html.mode-pro .app-shell.profile-open .profile-page .profile-two-up, html.mode-pro .app-shell.profile-open .profile-page .profile-overview, html.mode-pro .app-shell.profile-open .profile-page .profile-exercise-list { grid-template-columns: 1fr 1fr !important; }
+  html.mode-pro .app-shell.profile-open .profile-page .profile-detail-summary { grid-template-columns: 1fr !important; }
+  html.mode-pro .app-shell.profile-open .profile-page .profile-overview article:nth-child(odd), html.mode-pro .app-shell.profile-open .profile-page .profile-detail-summary article { padding-left: 0 !important; border-left: 0 !important; }
+}
