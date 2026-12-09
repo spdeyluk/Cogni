@@ -16,7 +16,7 @@
   const DOT_MAX = 4;      // largest square, CSS px
   const HEIGHT = 760;     // texture height, CSS px
   const FPS = 24;
-  const MAX_ALPHA = 0.62;
+  const MAX_ALPHA = 0.38;
 
   // Seeded permutation for a repeatable 3D value noise.
   const PERM = new Uint8Array(512);
@@ -147,7 +147,7 @@
           const v = rowBase * m * (0.55 + 0.45 * g) * (0.9 + 0.1 * noise3(k * 0.35, r * 0.35, t * 0.3));
           if (v < 0.03) continue;
           const size = Math.max(1, Math.min(dotMax, Math.round(dpr * (1 + v * 3.2))));
-          const a = Math.min(MAX_ALPHA, 0.3 + v * 0.45);
+          const a = Math.min(MAX_ALPHA, 0.14 + v * 0.3);
           const packed = pack(
             Math.round(bg[0] + (ink[0] - bg[0]) * a),
             Math.round(bg[1] + (ink[1] - bg[1]) * a),
