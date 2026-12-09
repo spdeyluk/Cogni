@@ -311,18 +311,23 @@ function detectCogniUiMode() {
 // here is a no-op there.
 // ---------------------------------------------------------------------------
 // Cogni Measurement is the front door on web — there is no separate home page.
+// "My brain" (2026-12-09) is one page: the profile overview, the IQ test as a
+// small tab inside it, and the training record. Three paths, one nav tab.
 const routeTabToPath = {
   battle: "/battle",
-  assessments: "/measurement",
+  assessments: "/brain/measure",
   exercises: "/exercises",
   community: "/community",
-  statistics: "/profile"
+  statistics: "/brain",
+  progress: "/brain/progress"
 };
 // Paths that used to exist, kept so old links and bookmarks still land somewhere.
 // The plan is parked (2026-12-09): its tab is gone and its path lands on the test.
 const legacyRoutePaths = {
   "/plan": "assessments",
   "/assessments": "assessments",
+  "/measurement": "assessments",
+  "/profile": "statistics",
   "/screen-time": "exercises"
 };
 const routePathToTab = {
@@ -336,6 +341,7 @@ function routeTabHandler(tab) {
     exercises: showExerciseHub,
     assessments: showAssessments,
     statistics: showStatistics,
+    progress: () => showStatistics("progress"),
     community: showCommunity,
     home: showHome,
     friends: showFriendsPage
@@ -359,7 +365,8 @@ let applyingRoute = false;
 // Called at the end of setActiveTab: reflect the active section in the URL.
 function syncRouteForTab(tab) {
   if (cogniUiMode !== "pro" || !routerReady || applyingRoute) return;
-  const path = routeTabToPath[tab];
+  // The profile tab carries two sub-views; the URL says which one is open.
+  const path = routeTabToPath[tab === "statistics" && brainView === "progress" ? "progress" : tab];
   if (!path || window.location.pathname === path) return;
   history.pushState({ tab }, "", path);
 }
@@ -1034,6 +1041,10 @@ const adhdAssessment = { index: 0, answers: [], context: [] };
 let selectedProfileTimeframe = "daily";
 let selectedProfileExercise = "nback";
 let selectedProfileView = "profile";
+// Which "My brain" sub-view the profile page shows on web: the overview
+// (identity, activity, training balance) or the training record ("progress").
+// The third sub-view, Measure, is the assessment page itself.
+let brainView = "overview";
 let selectedLeaderboardTimeframe = "all";
 let socialFriendData = { friends: [], incoming: [], outgoing: [] };
 let socialFriendStatus = "";
@@ -4801,13 +4812,14 @@ function showExerciseHub() {
   updateResponseButtons();
 }
 
-function showStatistics() {
+function showStatistics(view = "overview") {
   if (!requireAuth("Sign in to see your stats and progress.")) return;
   if (session.running || session.countingDown || mot.running || rrt.running || cct.running || ufov.running || ict.running) return;
+  brainView = view === "progress" ? "progress" : "overview";
   elements.appShell.classList.remove(...sectionResetClasses);
   elements.appShell.classList.add("profile-open");
   setActiveTab("statistics");
-  elements.pageTitle.textContent = "Profile";
+  elements.pageTitle.textContent = "My brain";
   elements.pageLede.textContent = "";
   selectedProfileView = "profile";
   profileEditorOpen = false;
@@ -5025,8 +5037,10 @@ function renderProfile() {
   const combined = cogniUiMode === "pro";
   elements.profilePage.dataset.selectedProfileView = combined ? "data" : selectedProfileView;
   elements.profilePage.classList.toggle("is-combined", combined);
+  const brainOverview = combined && brainView !== "progress";
+  const brainProgress = combined && brainView === "progress";
   elements.profilePage.innerHTML = `
-    ${combined ? `
+    ${brainProgress ? "" : combined ? `
       <section class="profile-simple-panel" aria-label="Profile overview">
         ${renderProfileIdentity(userProfile, profileStats)}
         <div class="profile-two-up">
@@ -5040,7 +5054,7 @@ function renderProfile() {
       `).join("")}
     </div>`}
 
-    ${!combined && selectedProfileView === "profile" ? `
+    ${brainOverview ? "" : !combined && selectedProfileView === "profile" ? `
       <section class="profile-simple-panel" aria-label="Profile overview">
         ${renderProfileIdentity(userProfile, profileStats)}
         ${cogniUiMode === "pro" ? "" : renderProfileHexagon(allSessions)}
@@ -5310,7 +5324,7 @@ function renderProfileHexagon(sessions) {
         <div><p class="exercise-type">Training</p><h2>Where your practice goes</h2></div>
       </div>
       <div class="ability-bars">${bars}</div>
-      <p class="ability-note">Built from how much you train and how accurately — not a measure of ability. Your measured profile lives in Cogni Measurement.</p>
+      <p class="ability-note">Built from how much you train and how accurately — not a measure of ability. Your measured profile is under Measure.</p>
       ${hasData ? "" : `<p class="ability-empty">Train a few sessions to fill this in.</p>`}
     </section>
   `;
@@ -7872,7 +7886,7 @@ function showAssessments() {
   elements.appShell.classList.remove(...sectionResetClasses);
   elements.appShell.classList.add("assessments-open");
   setActiveTab("assessments");
-  elements.pageTitle.textContent = "Measure";
+  elements.pageTitle.textContent = "My brain";
   elements.pageLede.textContent = `Six abilities, one score. The full test, or the Mini in about ${batteryMinutes("mini")} minutes.`;
   showAssessmentList();
 }
@@ -8476,23 +8490,28 @@ captureTesterFlag();
 syncTesterBadge();
 
 // Dashboard top switch: Performance (exercise stats) ↔ Test results (IQ test).
-document.querySelectorAll("[data-dashboard-view]").forEach((button) => {
+// "My brain" sub-tabs: Overview and Progress are the profile page's two views,
+// Measure is the assessment page.
+document.querySelectorAll("[data-brain-view]").forEach((button) => {
   button.addEventListener("click", () => {
-    if (button.dataset.dashboardView === "performance") showStatistics();
-    else showAssessments();
+    const view = button.dataset.brainView;
+    if (view === "measure") showAssessments();
+    else showStatistics(view);
   });
 });
 
-// Reflect which sub-view is showing on the switch (position the thumb, light the
-// active button). Driven by which section the shell has open.
-function syncDashboardSwitch() {
-  const sw = document.querySelector("#dashboard-switch");
-  if (!sw) return;
-  const view = elements.appShell?.classList.contains("profile-open") ? "performance" : "results";
-  sw.dataset.active = view;
-  sw.querySelectorAll("[data-dashboard-view]").forEach((button) => {
-    const active = button.dataset.dashboardView === view;
-    button.classList.toggle("active", active);
+// Light the sub-tab that matches what the shell has open; the head hides on
+// every other page.
+function syncBrainHead() {
+  const head = document.querySelector("#brain-head");
+  if (!head) return;
+  const shell = elements.appShell;
+  const view = shell?.classList.contains("profile-open") ? brainView
+    : shell?.classList.contains("assessments-open") ? "measure" : null;
+  head.hidden = !view;
+  head.querySelectorAll("[data-brain-view]").forEach((button) => {
+    const active = button.dataset.brainView === view;
+    button.classList.toggle("is-active", active);
     button.setAttribute("aria-selected", String(active));
   });
 }
@@ -11436,7 +11455,7 @@ function applyIqAvailability() {
       && !elements.appShell.classList.contains("cat-immersive") && typeof showExerciseHub === "function") {
     showExerciseHub();
   }
-  const tab = document.querySelector('.site-tab[data-site-tab="assessments"]');
+  const tab = document.querySelector('[data-brain-view="measure"]');
   if (tab) tab.hidden = off;
   syncIqDue();
   scheduleIqDueOverlay();
@@ -12220,9 +12239,9 @@ function setActiveTab(tab) {
   elements.sideNavButtons.forEach((button) => {
     button.classList.toggle("active", button.dataset.section === tab);
   });
-  // The web Dashboard tab owns both the IQ test (assessments) and the exercise
-  // stats (statistics) sub-views, so it stays lit for either.
-  const railTab = tab;
+  // "My brain" owns both the IQ test (assessments) and the profile (statistics),
+  // so the one nav tab stays lit for either.
+  const railTab = tab === "assessments" || tab === "statistics" ? "brain" : tab;
   document.querySelectorAll("[data-site-tab]").forEach((siteTab) => {
     siteTab.classList.toggle("active", siteTab.dataset.siteTab === railTab);
   });
@@ -12230,7 +12249,7 @@ function setActiveTab(tab) {
   const loginButton = document.querySelector("#site-login");
   if (loginButton) loginButton.textContent = authUser ? "Account" : "Log in";
   syncRailAccount();
-  syncDashboardSwitch();
+  syncBrainHead();
   const mobileTabOrder = ["home", "exercises", "assessments", "statistics"];
   const activeIndex = Math.max(0, mobileTabOrder.indexOf(tab));
   elements.sideNav?.style.setProperty("--active-nav-shift", `${activeIndex * 100}%`);

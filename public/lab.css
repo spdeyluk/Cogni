@@ -522,3 +522,23 @@ html.mode-pro .lib-tags li { margin-left: -1px; padding: 0 12px; border-left: 1p
 html.mode-pro .lib-tags li:first-child { padding-left: 12px; border-left: 1px solid var(--line-strong); }
 html.mode-pro .lib-filters-head button { color: var(--muted) !important; opacity: .75; }
 html.mode-pro .lib-filters-head button.is-active { opacity: 1; }
+/* ---------------------------------------------------------------------------
+   "My brain": one page head over the profile overview, the IQ test and the
+   training record. Same grammar as the library head: 24px regular title,
+   then a segmented pill like the library's view toggle.
+   --------------------------------------------------------------------------- */
+html.mode-pro .brain-head { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 8px 0 24px; }
+html.mode-pro .brain-head[hidden] { display: none !important; }
+html.mode-pro .brain-title { margin: 0 !important; font-size: 24px !important; font-weight: 400 !important; letter-spacing: 0 !important; color: var(--accent) !important; }
+html.mode-pro .brain-tabs { display: flex; gap: 4px; height: 44px; padding: 4px; border-radius: 12px; background: var(--surface); }
+html.mode-pro .brain-tab { height: 36px; padding: 0 16px !important; border: 0 !important; border-radius: 9px !important; background: transparent !important; box-shadow: none !important; color: var(--muted) !important; font: inherit; font-size: 14px !important; font-weight: 500; letter-spacing: 0.02em; cursor: pointer; transition: color 150ms, background-color 150ms; }
+html.mode-pro .brain-tab:hover { color: var(--text) !important; }
+html.mode-pro .brain-tab.is-active { background: var(--surface-2) !important; color: var(--text) !important; }
+html.mode-pro .brain-tab[hidden] { display: none !important; }
+/* The report and a running subtest take the whole page; the head steps aside. */
+html.mode-pro.mdash-on .app-shell.assessments-open .brain-head, html.mode-pro:not(.report-chrome) .app-shell.assessments-open .brain-head { display: none !important; }
+/* Keep the head in the same column as the measure hub and the profile cards. */
+html.mode-pro .app-shell.assessments-open .brain-head, html.mode-pro .app-shell.profile-open .brain-head { max-width: 1120px; margin: 0 auto; }
+@media (max-width: 720px) {
+  html.mode-pro .brain-head { flex-direction: column; align-items: flex-start; gap: 14px; }
+}
