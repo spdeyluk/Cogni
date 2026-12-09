@@ -538,7 +538,7 @@ html.mode-pro .brain-tab[hidden] { display: none !important; }
 /* The report and a running subtest take the whole page; the head steps aside. */
 html.mode-pro.mdash-on .app-shell.assessments-open .brain-head, html.mode-pro:not(.report-chrome) .app-shell.assessments-open .brain-head { display: none !important; }
 /* Keep the head in the same column as the measure hub and the profile cards. */
-html.mode-pro .app-shell.assessments-open .brain-head, html.mode-pro .app-shell.profile-open .brain-head { max-width: 1120px; margin: 0 auto; }
+html.mode-pro .app-shell.assessments-open .brain-head, html.mode-pro .app-shell.profile-open .brain-head { max-width: 860px; margin: 0 auto; }
 @media (max-width: 720px) {
   html.mode-pro .brain-head { flex-direction: column; align-items: flex-start; gap: 14px; }
 }
