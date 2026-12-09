@@ -683,9 +683,10 @@ html.mode-pro .site-topnav .site-rail-nav .site-tab { gap: 0 !important; }
    --------------------------------------------------------------------------- */
 html.mode-pro .app-shell.profile-open .profile-page .brain-overview { gap: 16px !important; }
 html.mode-pro .app-shell.profile-open .profile-page .brain-hero { display: grid !important; justify-items: center; text-align: center; gap: 2px; padding: 12px 0 8px !important; background: transparent !important; border: 0 !important; box-shadow: none !important; }
-html.mode-pro .app-shell.profile-open .profile-page .ascii-brain { margin: 0 0 18px !important; padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace !important; font-size: 10px !important; line-height: 10px !important; letter-spacing: 0 !important; color: var(--text-2) !important; white-space: pre !important; user-select: none; overflow: hidden; width: max-content; max-width: 100%; height: auto !important; max-height: none !important; }
-html.mode-pro .app-shell.profile-open .profile-page .brain-hero .brain-name { margin: 0 !important; font-size: 28px !important; font-weight: 400 !important; letter-spacing: -0.01em !important; line-height: 1.2 !important; color: var(--text) !important; }
-html.mode-pro .app-shell.profile-open .profile-page .brain-hero .brain-handle { margin: 0 !important; font-size: 14px !important; letter-spacing: 0.01em; color: var(--muted) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .ascii-brain { margin: 0 0 -84px !important; padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace !important; font-size: 10px !important; line-height: 10px !important; letter-spacing: 0 !important; color: var(--text-2) !important; white-space: pre !important; user-select: none; overflow: hidden; width: max-content; max-width: 100%; height: auto !important; max-height: none !important; -webkit-mask-image: linear-gradient(to bottom, #000 46%, rgba(0, 0, 0, 0.55) 66%, transparent 86%); mask-image: linear-gradient(to bottom, #000 46%, rgba(0, 0, 0, 0.55) 66%, transparent 86%); }
+/* The name block sits over the brain's faded lower edge (the pull-up is the brain's negative bottom margin). */
+html.mode-pro .app-shell.profile-open .profile-page .brain-hero .brain-name { position: relative; z-index: 1; margin: 0 !important; font-size: 28px !important; font-weight: 400 !important; letter-spacing: -0.01em !important; line-height: 1.2 !important; color: var(--text) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .brain-hero .brain-handle { position: relative; z-index: 1; margin: 0 !important; font-size: 14px !important; letter-spacing: 0.01em; color: var(--muted) !important; }
 html.mode-pro .app-shell.profile-open .profile-page .brain-stats { display: flex !important; justify-content: center; gap: 36px; margin-top: 18px; }
 html.mode-pro .app-shell.profile-open .profile-page .brain-stats div { display: grid; gap: 5px; justify-items: center; }
 html.mode-pro .app-shell.profile-open .profile-page .brain-stats strong { font-family: var(--font-sans) !important; font-size: 22px !important; font-weight: 400 !important; letter-spacing: 0 !important; line-height: 1 !important; color: var(--text) !important; }
@@ -721,6 +722,7 @@ html.mode-pro .app-shell.profile-open .profile-page .ygrid-legend i:first-of-typ
 html.mode-pro .app-shell.profile-open .profile-page .ygrid-legend i:last-of-type { margin-right: 5px; }
 @media (max-width: 720px) {
   html.mode-pro .app-shell.profile-open .profile-page .ascii-brain { font-size: 6px !important; line-height: 6px !important; }
+  html.mode-pro .app-shell.profile-open .profile-page .ascii-brain { margin-bottom: -48px !important; }
   html.mode-pro .app-shell.profile-open .profile-page .brain-promo { flex-direction: column; align-items: flex-start; }
   html.mode-pro .app-shell.profile-open .profile-page .brain-stats { gap: 24px; }
 }
