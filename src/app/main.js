@@ -345,6 +345,8 @@ function routeTabHandler(tab) {
     exercises: showExerciseHub,
     assessments: showAssessments,
     statistics: showStatistics,
+    // The top bar's "My brain" tab: the page opens on its Overview.
+    brain: () => showStatistics("overview"),
     progress: () => showStatistics("progress"),
     community: showCommunity,
     home: showHome,
@@ -7826,29 +7828,14 @@ function trainingMinutesForDate(progress, exerciseIds, dateKey) {
 }
 
 // ---------------------------------------------------------------------------
-// Web site chrome: a top navigation bar instead of a sidebar, and a theme the
-// visitor controls. Light is the default — the app was dark-only, which reads
-// as a tool rather than as something you'd hand a stranger to take a test on.
+// Web site chrome: a top navigation bar instead of a sidebar. The app is dark
+// only (the light theme and its switch went on 2026-12-09); the marketing
+// landing keeps its own paper colours and does not read the theme at all.
 // ---------------------------------------------------------------------------
-const THEME_KEY = "cogni.theme.v2";
-
-function currentTheme() {
-  try {
-    const saved = localStorage.getItem(THEME_KEY);
-    if (saved === "dark" || saved === "light") return saved;
-  } catch { /* private mode */ }
-  return "light";
-}
-
-function applyTheme(theme) {
-  const next = theme === "dark" ? "dark" : "light";
-  // Native stays dark: it is a different product surface with its own palette.
-  document.documentElement.dataset.theme = cogniUiMode === "play" ? "dark" : next;
-  try { localStorage.setItem(THEME_KEY, next); } catch { /* private mode */ }
-}
-
-function toggleTheme() {
-  applyTheme(currentTheme() === "dark" ? "light" : "dark");
+function applyTheme() {
+  document.documentElement.dataset.theme = "dark";
+  // Forget the old preference so nothing downstream can read it back.
+  try { localStorage.removeItem("cogni.theme.v2"); } catch { /* private mode */ }
 }
 
 function showCommunity() {
@@ -8134,11 +8121,7 @@ function selectMeasurementSession(index) {
 
 // Site chrome: theme, brand, account, banner and the landing header's scroll
 // state. Grouped in one place so it cannot be half-wired again.
-applyTheme(currentTheme());
-
-document.querySelectorAll("#theme-toggle, #theme-toggle-rail, #theme-toggle-app").forEach((button) => {
-  button.addEventListener("click", toggleTheme);
-});
+applyTheme();
 
 document.querySelector("#site-brand")?.addEventListener("click", () => {
   if (document.documentElement.classList.contains("landing-active")) return;
@@ -8197,9 +8180,6 @@ if (cogniUiMode === "pro") {
   const topnav = document.querySelector("#site-topnav");
   const nav = document.querySelector(".site-rail-nav");
   if (topnav && nav) topnav.append(nav);
-  const right = document.querySelector("#site-topbar-right");
-  const toggle = document.querySelector("#theme-toggle-app");
-  if (right && toggle) right.append(toggle);
   document.querySelector("#site-rail-new")?.addEventListener("click", () => {
     if (!iqTestAvailable()) return;
     enterApp();
