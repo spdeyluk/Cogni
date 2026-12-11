@@ -1,0 +1,109 @@
+# Cogni — status, open decisions, decision log
+
+Last updated: **2026-12-11**. Append to this file at the end of every working session.
+Newest first inside each section. Dates are absolute.
+
+## Live now (web, https://getcogni.app)
+
+- **Landing** (root URL for everyone; signed-in visitors get an "Open the app" button): kled dark
+  page, COGNI spaced-caps wordmark, muted nav (Training · Studies · FAQ), 32px announcement bar,
+  light-pill primary "Start improving", grey "Explore services" with kled's measured arrow hover,
+  hero texture = animated halftone **skyline** canvas (`public/landing-dots.js`).
+- **Top bar tabs:** My brain · Exercises · Studies (text only, no icons). Sidebar closed by default
+  (key `cogni.rail.v2`), expand button is a plain panel icon with no ring.
+- **My brain** (`/brain`, `/measure`, `/progress`): one page, segmented sub-tabs Overview /
+  Measure / Progress. Overview = rotating ASCII brain (`public/ascii-brain.js`, one turn per 28 s),
+  name, a "take the measurement" card when untested, GitHub-style year grid of sessions, stats.
+  Measure = the adaptive IQ test (unchanged inside). Progress = training record per exercise.
+- **Exercises** (`/exercises`): kled "opportunities" grid. Domain chips filter; the Playlists chip
+  opens the Playlists dialog (cards in the same grammar, own playlists get Edit, a "Create new
+  playlist" card). Routines are called **playlists** in all user-facing copy; code still says
+  `routine`.
+- **Exercise settings sheets, How-it-works dialogs, Advanced settings fold, Quit dialog, Round
+  summary, mini-game pickers and results** all follow `design/UI-PLAYBOOK.md`. In-play screens are
+  untouched by design.
+- **Studies** (`/studies`, no sign-in needed): kled "datasets" grammar, hero band, three featured
+  papers, domain chips, **79 verified papers** (array `STUDIES` in `src/app/main.js`), disclaimer.
+- **Accounts:** Supabase auth (email, Google, Apple), state sync (`user_state`), handles and
+  friends. Everything is free: `webPlanUnlocked()` returns true, all Pass/pricing surfaces hidden.
+- **Payments:** Stripe Payment Link + `stripe-webhook` edge function are wired and were verified
+  end to end on 2026-11-27 and 2026-11-28 (purchase → `entitlements` row → unlock; cancel → free in
+  2 s). Dormant while everything is free. Live price is USD 15.99/month ("Cogni Premium").
+- **Tester mode:** `?tester=1` makes the window a fresh guest with a bottom-left chip (Restart /
+  Turn off). Every update message ends with `https://getcogni.app/?tester=1`.
+
+## iOS app (ios/Cogni, native SwiftUI)
+
+- Tabs Measure · Plan · Train · Profile, system Liquid Glass bars, kled Lab theme in `Theme.swift`,
+  light appearance by default, everything free (`hasPass` always true, decoy score deleted).
+- Native IQ test: `scripts/export-item-bank.mjs` → `Resources/assessment.json`; `Assessment/` has
+  the 2PL EAP IRT runner, scoring port, Canvas glyph renderers, result screen; sittings persist in
+  Application Support `sittings.json`. Verified end to end on the simulator (2026-12-09).
+- Onboarding (web beats) and a paywall screen exist; the paywall is reachable only with `-paywall 1`.
+- Not built: Supabase auth + sync of sittings (supabase-swift), exercises, Screen Time shielding
+  (Family Controls entitlement + DeviceActivity extension; reference files in
+  `ios/reference-capacitor-app`), StoreKit 2 (parked), App Store Connect submission.
+- Build and screenshot recipe: `docs/OPERATIONS.md`.
+
+## Not started
+
+- **Chrome extension.** Owner on 2026-12-09: "the Cogni google extension is like necessary". No
+  scope given. Suggested default (not approved): a brain-rot site shield tied to the plan, blocks or
+  delays chosen sites during focus windows, shows a Cogni card with a one-tap exercise, syncs
+  reclaimed time to My brain. Install path once built: `chrome://extensions` → Developer mode →
+  Load unpacked (dev); Chrome Web Store listing (public, needs the owner's developer registration).
+
+## Open questions for the owner
+
+1. Chrome extension scope, in one line (or approve the default above).
+2. iOS: dark only like the web, or keep light?
+3. PP Neue Montreal: buy Book + Medium and drop the woff2 files into `public/fonts/` and the iOS
+   target, or keep Inter / SF Pro?
+4. Offered, unanswered: show headline effect sizes on study cards; a search box on Studies; a
+   calmer landing wave; fix the inverted "top 90%" IQ percentile copy on My brain; year-grid
+   greens by minutes instead of sessions; align iOS with the web decisions (My brain merge,
+   playlists naming); rename the Stripe product "Cogni Premium" → "Cogni Pass"; delete the unused
+   August Stripe secret key.
+
+## Known issues
+
+- `npm test`: 118 tests, 116 pass, **2 fail** in `test/catItemBank.test.js` (item `mx-c01` has
+  provisional difficulty b = -2.6, the test's floor is -2.5). Pre-existing; decide whether to
+  relax the floor or re-estimate the item.
+- `[data-theme="light"]` CSS rules remain in the stylesheets as dead code.
+- Deep links must be one path segment (`/brain`, not `/brain/progress`): `index.html` loads assets
+  by relative URL. Legacy paths `/measurement`, `/profile`, `/brain/measure`, `/brain/progress`
+  redirect.
+
+## Next steps (owner's rough order)
+
+1. Chrome extension, once scoped.
+2. Supabase sync of sittings on iOS; iOS exercises; Screen Time shielding.
+3. Buy the font licence, drop in the files.
+4. StoreKit 2 (parked), App Store Connect.
+
+## Decision log
+
+- **2026-12-10** Studies tab added (62 papers, then 79 after verifying a pasted list; one paper
+  dropped for garbled author data). Landing skyline tuned: less opacity, vignette further out, more
+  movement. ASCII brain slowed to one turn per 28 s.
+- **2026-12-09 (night)** Playbook pass on every settings/dialog surface; owner's scope rule: in-play
+  exercise screens stay, only settings/dialog surfaces change. Web is **dark only** (theme switch
+  removed). Profile overview redesigned (ASCII brain, year grid). Exercises page = kled
+  opportunities grid; sidebar closed by default. Contour-line landing rejected ("the dotted / ascii
+  version was better"), skyline kept.
+- **2026-12-09** Lab rebrand on kled.ai's grammar (slate replaces teal; FaceIQ skin retired).
+  Battles removed for good. Everything free, "less grifter": no locks, decoys or urgency copy.
+  Chrome extension declared necessary (scope open). IQ test ported to native Swift on iOS.
+  Routines renamed playlists in copy. Profile + Measure merged into "My brain".
+- **2026-12-01** iOS: Capacitor wrapper scrapped for a native SwiftUI app; dark grey (not black)
+  house appearance at the time; exercise library ordered by effectiveness tier; no mascot.
+- **2026-11-28** Stripe cancel path verified; test code and coupon retired; Payment Link restored.
+- **2026-11-27** All 101 accounts reset to default at the owner's request (identities kept; backup
+  taken off-repo). Web bundle introduced (`public/build/app.js`, `/src` returns 403).
+- **2026-11-26** Web sells one thing, Cogni Pass, via a Stripe Payment Link; price USD 15.99/month.
+- **2026-11-22** Battle items follow the LANRT K/D visual idiom (`src/core/assessments/lanrtGenerator.js`).
+  Battles are gone now; the generator remains in the tree.
+- **2026-11-21** Tester link in every update. Web skin copied FaceIQ Labs (superseded 2026-12-09).
+- **2026-11-08** Push after every commit, origin over SSH.
+- **2026-07-25** getcogni.app live: Cloudflare DNS → Railway, www redirects to apex.

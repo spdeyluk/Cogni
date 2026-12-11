@@ -1,0 +1,163 @@
+# Cogni UI playbook (web, dark app)
+
+How kled.ai's grammar (`kled-reference.md`, the light marketing site) is applied inside Cogni's
+**dark** web app. Values were measured on kled.ai/opportunities and kled.ai/datasets with
+getComputedStyle and screenshots on 2026-12-09/10. When something is not covered here, measure
+kled again rather than inventing.
+
+Everything below lives in `public/lab.css`, which loads **last** and wins. Behaviour hooks are in
+`src/app/main.js`. Cache-bust versions as of 2026-12-11: `lab.css?v=20261210-lab15`,
+`landing-dots.js?v=20261210-dots7`, `ascii-brain.js?v=20261209-brain3`.
+
+## Tokens
+
+| Role | Value |
+|---|---|
+| Page | `#161616` |
+| Card | `#1c1c1c` (hover `#202020`); raised / inside Advanced / footers | `#222222` |
+| Text | `#eff0f3` |
+| Titles and labels | `#dcdee4` |
+| Secondary text, tags, eyebrows | `#969daf` |
+| Dim copy, counts, notes | `#5c5c5c` |
+| Inactive chip text | `#8a8a8a` |
+| Hairline | `rgba(255,255,255,.08)` (dialog border only; cards have no border) |
+| Light pill (the one action) | fill `#eff0f3`, text `#161616`, hover `#dcdee4` |
+| Quiet button | `#1c1c1c` or `#222` fill, `#eff0f3` text |
+| Dialog backdrop | `rgba(0,0,0,.6)`, no blur |
+| Radii | buttons and fields **10px**, chips **12px**, cards and dialogs **16px**, sidebar expand 8px |
+| `--luxe-pill` | `10px` on `html.mode-pro` (no 999px pills anywhere) |
+
+No gradients, glows, drop shadows or inverted white cards on the dark app. Fonts: Inter via
+Google Fonts (PP Neue Montreal `@font-face` ready, files absent); mono for tags and counters.
+
+## Components
+
+- **Button** 40px tall, r10, 0 24px, 16px/500. Primary = light pill. Quiet = `#1c1c1c`/`#222`.
+  The single action inside a sheet (Start etc.) is 44px, full width, light.
+- **Chip** 33px tall, r12, padding 8px 14px, 14px/500, gap 8. Inactive `#1c1c1c` / `#8a8a8a`,
+  active `#eff0f3` / `#161616`. Inside the Advanced card chips sit on `#222`.
+- **Field** (number, select, custom duration) 33px, r10, `#222`, inner input `#161616`.
+  Checkbox accent `#eff0f3`.
+- **Card** r16, `#1c1c1c`, no hairline, 24px body padding. Outlined variant (create cards):
+  transparent with an inset 14%-white ring.
+- **Tag** 14px/500 `#969daf` with a 16px coloured icon (`.lib-ic-*` sprites: time, preset star
+  `#19a974`, yours person `#2f7cf6`, stack `#7e8390`, domain icons) and a 1px separator between
+  tags. Icons only on domain tags.
+- **Eyebrow / section label** 14px/500 `#969daf`, sentence case.
+- **Title** 24px/500 `#dcdee4` (dialogs, page heads); section 28px/400; hero 48px/400.
+- **Back link** (`.back-button .quit-button .mini-ex-back .auth-back`) text 14px/500 `#969daf`
+  with a masked chevron `::before`. No box, no border, no arrow glyph in the markup.
+- **Close** 32px square, r10, `#1c1c1c` (`.modal-close-x`, `.dialog-close-button`).
+- **Sidebar expand** (`.site-rail-expand`) icon only, no ring in any state; keyboard focus turns
+  the icon white.
+
+## Surfaces
+
+**Dialogs and sheets** (`html.mode-pro[data-theme] dialog`): `#161616`, 1px hairline, r16,
+padding 0 on the element, header row = eyebrow over 24px title, close at the right. Widths:
+exercise sheet `min(640px, 100vw - 32px)` with `margin: max(16px, 6vh) auto auto`; How-it-works
+560px; Quit 440px; Round summary 720px; Playlists `min(1200px, 100vw - 32px)`.
+
+- **Exercise settings sheet** (`.exercise-sheet`): header carries the exercise type as eyebrow, the
+  title, a "How it works" chip (`#exercise-sheet-howto`, 32px r10) and the close. Controls are a
+  grid with 20px gaps; each group = label + chip row. Difficulty explainer 14px `#969daf`.
+  Start buttons (`#start-session`, `#start-mot-session`, `#start-rrt-session`, `#start-cct-session`,
+  `#start-ufov-session`, `#start-ict-session`) are the 44px light pill.
+- **Advanced settings** (`details.advanced-settings`): one `#1c1c1c` r16 card. `summary` is a
+  52px header row, full width, masked chevron `::after` at `margin-left:auto`, rotates 180° when
+  open, background `#222` when open. Rows (`.control-row`) are a `1fr auto` grid (3 columns with
+  a number or select), padding 10px 24px, hairline between rows. The fold tweens height through
+  `toggleAdvancedSettings(details)` in main.js (Web Animations, 260 ms open / 220 ms close,
+  `cubic-bezier(0.2,0.7,0.2,1)`, `.is-closing` keeps the chevron honest, reduced motion = plain
+  toggle). `[hidden]` rows need `display:none !important` because the grid rule forces display.
+- **How it works** (`.exercise-intro-dialog`, `.mini-intro-steps`): steps as rows `grid 32px 1fr`
+  inside one card, numbered by a mono `counter(step, decimal-leading-zero)` (`01`, `02`).
+- **Quit** (`.quit-dialog`, `.measure-quit-dialog`): two 40px r10 buttons in a 2-col grid, the
+  last one light.
+- **Round summary** (`.session-summary-dialog`): eyebrow row + light 32px Done, score 64px/500,
+  best badge as a mono tag, 3-col grid of `#1c1c1c` r16 stat cards. Test/Coins cards stay hidden
+  (`[hidden]`, `[data-summary="test"]`, `.is-free [data-pass]`).
+- **Playlists dialog** (`.routine-load-dialog`): eyebrow "Playlists", title "Pick a playlist";
+  cards are Exercises-page cards (`.routine-card.opp-card`) with tags (Preset / Yours + N
+  exercises), name, blurb, footer (minutes, optional quiet Edit, light Start). The whole card is a
+  button; "Create new playlist" is an outlined card in Yours. Rendered by `renderRoutineList()`.
+- **Mini games** (`#mini-ex` overlay: How-to-play, Fallacy difficulty picker, Patience length
+  picker, result): same sheet grammar. Pickers (`.fallacy-difficulty-option`,
+  `.patience-picker-option`) are r16 cards, selected = light. Result = eyebrow + h2, a metric card
+  with a 48px number, left-aligned stat rows, 2-col actions (light Play again, quiet Done).
+  `.difficulty-reward` and `.mini-result-coins` are hidden. Fallacy answer rows r12 `#1c1c1c`.
+
+**Scope rule (owner, 2026-12-09):** in-play exercise screens (N-Back grid, RRT trial, MOT field,
+etc.) are not restyled. Only settings sheets, dialogs, pickers, summaries and pages are.
+
+## Page grammars
+
+- **Exercises** (`.exercise-page`, kled opportunities): centred 24px/500 title, 36px to the chip
+  row, 2-col grid (max 1152px), cards r16 `#1c1c1c`; body = tags / 18px/500 title / one-line
+  16px `#5c5c5c` copy; footer 52px `#222` with 6px tier bars (on 12px `#dcdee4`, off 8px
+  `#454545`, gap 6) + label + minutes. Markup `.opp-head / .opp-chips / .opp-chip[data-opp]`,
+  `.opp-grid#lib-grid > .exercise-card > .opp-body + .opp-foot`. `wireLibrary()` filters by
+  domain chip; the Playlists chip is `#open-routines`. The `.opp-*` rules carry `!important`
+  for display and alignment because the old `.exercise-card` rules centre text.
+- **Studies** (`.studies-page`, `/studies`, kled datasets): hero band `#1c1c1c` r16, 56/48px
+  padding, 48px/400 title max 560px, 18px `#969daf` copy, light + quiet (`#262626`) 40px buttons;
+  three featured cards with CSS radial-gradient thumbs (160px r12), 20px/500 title, 15px copy,
+  wrapping tags (domain + design); head row = 28px/400 title + domain chips + `#5c5c5c` count;
+  grid reuses the Exercises `.opp-*` rules (widened to `:is(.exercise-page, .studies-page)`),
+  card titles clamp to two lines, footer link in light; `#5c5c5c` disclaimer note. Data:
+  `STUDY_DOMAINS`, `STUDIES` (`{ d, design, n, title, authors, year, journal, doi }`),
+  `STUDY_FEATURED`; `renderStudies()`, `showStudies()` (no auth gate). The shell `.hero` header is
+  hidden on `.studies-open` like on `.exercises-open`.
+- **My brain** (`.profile-page`, `#brain-head` segmented pill Overview / Measure / Progress):
+  flat `--surface` cards r16, 13px muted eyebrow + 16px/500 title, regular-weight numbers,
+  hairline-separated metric columns, light-pill active tile. Overview hero = `pre.ascii-brain`
+  (`window.asciiBrain.mount(pre)`, 100×34 chars, one turn per 28 s, still under reduced motion;
+  needs `max-height:none` because an old rule caps `pre`), name, promo card as a normal
+  `--surface` card with a light button when untested, 53-week Monday-first year grid in GitHub's
+  dark greens by sessions/day. Selectors are prefixed `html.mode-pro .app-shell.profile-open
+  .profile-page` to beat iq.css `!important` rules; every auto grid inside is clamped with
+  `minmax(0,1fr)`.
+- **Landing** (`.landing`, dark on its own tokens regardless of theme): header = COGNI spaced-caps
+  wordmark + muted nav (one active link) + Contact + light pill; 32px announcement bar; hero text
+  centred; primary "Start improving" light pill; "Explore services" grey with kled's measured hover
+  (about 350 ms: right arrow leaves, left arrow arrives, label slides 16px, fill darkens one step,
+  done with two pseudo-elements). Texture = `canvas.landing-field#landing-field` driven by
+  `public/landing-dots.js`.
+
+## Motion
+
+- **Landing skyline** (`landing-dots.js`): halftone skyline after kled's hero. Pitch 6px, dots
+  1–4px, height 760, 30 fps, max alpha 0.38 (alpha `0.14 + v·0.45`), size `1 + v·3.2`. Lanes 2–11
+  cells wide with occasional 1–2 cell gaps; each lane's level drifts on seeded value noise
+  (`t·0.085`), blocks 3–9 rows fade on their own clocks (`t·0.18`), per-cell shimmer (`t·0.9`) and
+  a slow sweeping wave `0.82 + 0.18·sin(k·0.05 − t·0.9)`. Mask: clear ellipse under the headline
+  `rx = max(380, W·0.42)`, `ry = H·0.42`, denser toward the sides, fades from 62% height. About
+  4 ms per frame. Pauses when hidden or off-screen; still runs under reduced motion (owner's
+  call). Debug: `window.__landingDots.renderOnce() / cells() / lanes()`. The SVG dot tile stays
+  as the no-script fallback (`.landing.has-field::before` hides it).
+- **ASCII brain** (`ascii-brain.js`): `TURN = 2π / 28000` per ms. 20 fps, pauses off-screen.
+- **Advanced fold**: see above. Everything else: 150 ms colour transitions, no scale on press
+  except kled's 0.97 where it was measured.
+
+## CSS architecture and gotchas
+
+- Load order `styles.css → luxe.css → battle.css → iq.css → lab.css`. The older sheets carry
+  `!important` at (0,4,x)/(0,5,x) specificity, so playbook rules use
+  `html.mode-pro[data-theme] ...` prefixes and `!important` where needed.
+- Forcing `display:flex/grid !important` on old components re-shows `[hidden]` elements; always
+  pair it with `[hidden] { display:none !important }`.
+- `summary::-webkit-details-marker` must be hidden when a custom chevron is used.
+- Paths are one segment deep; `index.html` loads assets by relative URL.
+- Routing: `routeTabToPath { exercises, assessments:"/measure", statistics:"/brain", progress,
+  studies:"/studies" }`, `routeTabHandler` (`brain`, `progress`, `studies`), `sectionOpenClasses`
+  (`exercises-open`, `studies-open`, ...). `[data-site-tab]` clicks call `enterApp()` then the
+  handler; `.site-rail-nav` is moved into `#site-topnav` in pro mode.
+
+## Checklist before shipping a surface
+
+1. Radii: 10 / 12 / 16. No 999px pills, no borders on cards, hairline only on dialogs.
+2. One light action per surface; everything else quiet.
+3. Eyebrow 14px/500 `#969daf` sentence case; title 24px/500 `#dcdee4`.
+4. Tags carry an icon only when they name a domain.
+5. Nothing white-inverted on the dark app.
+6. Compare with the matching kled screen side by side at the same width.

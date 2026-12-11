@@ -23,3 +23,6 @@ public/dev-web.html
 
 # Supabase CLI link cache
 supabase/.temp/
+
+# Local screenshots and scratch files
+scratchpad/
