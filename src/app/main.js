@@ -5181,7 +5181,6 @@ function renderBrainPromo() {
   if (!iqTestAvailable()) return "";
   const tested = Boolean(brainIqSummary().iq);
   const estimate = tested ? brainAgeEstimate() : null;
-  const miniMinutes = batteryMinutes("mini");
   const reel = (offset) => `<span class="bm-reel" style="--bm-delay:${offset}s"><span>0 1 2 3 4 5 6 7 8 9 0</span></span>`;
   let title;
   let copy;
@@ -5199,7 +5198,7 @@ function renderBrainPromo() {
     title = tested ? "Unlock your brain age" : "Find out your brain age";
     copy = tested
       ? "Your next measurement asks your age once, then reveals it."
-      : `A ${miniMinutes}-minute adaptive test of reasoning, memory and speed.`;
+      : "An adaptive test of reasoning, memory and speed.";
     age = `<strong class="bm-age is-blurred" aria-hidden="true">${reel(-3.5)}${reel(-8.9)}</strong>`;
     cta = "Reveal my brain age";
   }
