@@ -55,17 +55,25 @@ Newest first inside each section. Dates are absolute.
   `ios/reference-capacitor-app`), StoreKit 2 (parked), App Store Connect submission.
 - Build and screenshot recipe: `docs/OPERATIONS.md`.
 
+## Chrome extension (extension/, v0.1)
+
+- Site shield, built 2026-12-15 and loaded unpacked in the owner's Helium. Shielded sites are
+  redirected (declarativeNetRequest) to `shield.html` before they load: "reddit.com can wait",
+  Train instead (getcogni.app/exercises) or Open anyway after a 5 s pause, for 5 / 15 / 30 min.
+  When the window ends, open tabs of that site go back to the shield ("Time's up").
+- Popup: Shield on/off, held back / opened anyway today, site list, "Shield <current site>", add by
+  typing. Defaults tiktok, instagram, x, twitter, reddit, facebook (YouTube off on purpose).
+- Local only (`chrome.storage.local`). Tested in a throwaway headless Helium (recipe in the README).
+
 ## Not started
 
-- **Chrome extension.** Owner on 2026-12-09: "the Cogni google extension is like necessary". No
-  scope given. Suggested default (not approved): a brain-rot site shield tied to the plan, blocks or
-  delays chosen sites during focus windows, shows a Cogni card with a one-tap exercise, syncs
-  reclaimed time to My brain. Install path once built: `chrome://extensions` → Developer mode →
-  Load unpacked (dev); Chrome Web Store listing (public, needs the owner's developer registration).
+- **Chrome extension: sync and listing.** v0.1 (site shield) is built, see above. Not built:
+  sending held-back counts to My brain (needs sign-in in the extension), focus schedules, the
+  Chrome Web Store listing (needs the owner's developer registration).
 
 ## Open questions for the owner
 
-1. Chrome extension scope, in one line (or approve the default above).
+1. Chrome extension: v0.1 is the suggested default (site shield). Owner to confirm or redirect.
 2. iOS: dark only like the web, or keep light?
 3. PP Neue Montreal: buy Book + Medium and drop the woff2 files into `public/fonts/` and the iOS
    target, or keep Inter / SF Pro?
@@ -96,13 +104,16 @@ Newest first inside each section. Dates are absolute.
 
 ## Next steps (owner's rough order)
 
-1. Chrome extension, once scoped.
+1. Chrome extension: owner reviews v0.1, then sync to My brain and the Web Store listing.
 2. Supabase sync of sittings on iOS; iOS exercises; Screen Time shielding.
 3. Buy the font licence, drop in the files.
 4. StoreKit 2 (parked), App Store Connect.
 
 ## Decision log
 
+- **2026-12-15** Chrome extension v0.1 built as the suggested default, a site shield (owner asked
+  to "work on the google extension" without a scope). Friction, not a hard block: a 5 s pause, then
+  5/15/30 min. Local only until the extension can sign in.
 - **2026-12-15** The subscription is called **Cogni Pro** (was Cogni Pass) in every web and iOS
   string; the Stripe scripts keep their old object names. The Stripe product shown on the
   checkout page is renamed by the owner in the Stripe dashboard.

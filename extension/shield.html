@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cogni</title>
+  <link rel="icon" href="icons/32.png">
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body class="shield-page">
+  <header class="shield-brand"><img src="icons/32.png" width="22" height="22" alt=""><span>Cogni</span></header>
+  <main class="shield">
+    <section class="shield-card">
+      <div class="shield-glow" aria-hidden="true"></div>
+      <div class="shield-body">
+        <p class="shield-eyebrow" id="eyebrow">Held back by Cogni</p>
+        <h1 class="shield-title" id="title">This can wait</h1>
+        <p class="shield-copy" id="copy">Train for a few minutes first, or open it anyway after a short pause.</p>
+        <div class="shield-actions" id="actions">
+          <a class="btn-primary" id="train" href="https://getcogni.app/exercises">Train instead<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>
+          <button class="btn-chip" id="open" type="button" disabled>Open anyway</button>
+        </div>
+      </div>
+    </section>
+    <nav class="shield-links">
+      <button class="text-link" id="close" type="button">Close tab</button>
+      <button class="text-link" id="edit" type="button">Edit shielded sites</button>
+    </nav>
+  </main>
+  <script src="common.js"></script>
+  <script src="shield.js"></script>
+</body>
+</html>

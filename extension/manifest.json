@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Cogni",
+  "short_name": "Cogni",
+  "version": "0.1.0",
+  "description": "Holds back the sites that eat your attention and offers a few minutes of training instead.",
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_title": "Cogni",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/16.png", "32": "icons/32.png" }
+  },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["storage", "declarativeNetRequest", "alarms"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "web_accessible_resources": [
+    { "resources": ["shield.html"], "matches": ["http://*/*", "https://*/*"] }
+  ]
+}
