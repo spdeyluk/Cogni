@@ -5273,38 +5273,38 @@ function renderBrainPromo() {
   const reel = (offset) => `<span class="bm-reel" style="--bm-delay:${offset}s"><span>0 1 2 3 4 5 6 7 8 9 0</span></span>`;
   let title;
   let copy;
-  let figure;
+  let age;
   let cta;
   if (estimate) {
     const diff = estimate.age - estimate.mid;
-    const versus = Math.abs(diff) < 1 ? "in line with your age group" : `${Math.abs(diff)} year${Math.abs(diff) === 1 ? "" : "s"} ${diff < 0 ? "younger" : "older"} than your age group`;
+    const versus = Math.abs(diff) < 1 ? "In line with your age group" : `${Math.abs(diff)} year${Math.abs(diff) === 1 ? "" : "s"} ${diff < 0 ? "younger" : "older"} than your age group`;
     const when = estimate.takenAt ? new Date(estimate.takenAt).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : "";
-    title = "Your brain age";
-    copy = `Estimated from your reasoning, memory and speed scores${when ? ` on ${escapeHtml(when)}` : ""}. Train for a few weeks, then measure again to see it move.`;
-    figure = `<strong class="bm-age">${estimate.age}</strong><span class="bm-note">${escapeHtml(versus)} (${escapeHtml(BRAIN_AGE_BAND_LABEL[estimate.band] ?? "")})</span>`;
+    title = `Your brain age is ${estimate.age}`;
+    copy = `${versus} (${escapeHtml(BRAIN_AGE_BAND_LABEL[estimate.band] ?? "")}).${when ? ` Measured ${escapeHtml(when)}.` : ""}`;
+    age = `<strong class="bm-age">${estimate.age}</strong>`;
     cta = "Measure again";
   } else {
     title = tested ? "Unlock your brain age" : "Find out your brain age";
     copy = tested
-      ? "Your next measurement asks your age once, then shows how old your brain performs next to it."
-      : `One adaptive test measures reasoning, memory and speed, then estimates how old your brain performs. The Mini takes about ${miniMinutes} minutes.`;
-    figure = `<strong class="bm-age is-blurred" aria-hidden="true">${reel(-3.5)}${reel(-8.9)}</strong><span class="bm-note">Revealed after the test</span>`;
+      ? "Your next measurement asks your age once, then reveals it."
+      : `A ${miniMinutes}-minute adaptive test of reasoning, memory and speed.`;
+    age = `<strong class="bm-age is-blurred" aria-hidden="true">${reel(-3.5)}${reel(-8.9)}</strong>`;
     cta = tested ? "Measure again" : "Take the measurement";
   }
   return `
     <section class="brain-measure" aria-label="Cognitive measurement">
       <div class="bm-glow" aria-hidden="true"></div>
       <div class="bm-body">
+        <div class="bm-figure"${estimate ? "" : ` aria-label="Brain age, revealed after the test"`}>
+          <span class="bm-label">Brain age</span>
+          ${age}
+        </div>
         <div class="bm-text">
           <p class="exercise-type">Cognitive measurement</p>
           <h2>${title}</h2>
           <p class="bm-copy">${copy}</p>
-          <button class="bm-cta" data-profile-take-test type="button">${cta}</button>
         </div>
-        <div class="bm-figure"${estimate ? "" : ` aria-label="Brain age, revealed after the test"`}>
-          <span class="bm-label">Brain age</span>
-          ${figure}
-        </div>
+        <button class="bm-cta" data-profile-take-test type="button">${cta}</button>
       </div>
     </section>
   `;

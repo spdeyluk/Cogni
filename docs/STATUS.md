@@ -14,9 +14,9 @@ Newest first inside each section. Dates are absolute.
 - **My brain** (`/brain`, `/measure`, `/progress`): one page, segmented sub-tabs Overview /
   Measure / Progress. Overview = rotating ASCII brain (`public/ascii-brain.js`, one turn per 28 s),
   name, a "take the measurement" card when untested, GitHub-style year grid of sessions, stats.
-  Between Edit profile and Activity sits the **measurement box** (three fifths of the Activity
-  width, turning gradient border): a blurred, rolling "Brain age" that a sitting reveals, with a
-  Take the measurement / Measure again button. Brain age = `brainAgeEstimate()` in main.js.
+  Between Edit profile and Activity sits the **measurement box** (a short strip, full Activity
+  width, turning gradient border): a blurred, rolling "Brain age" tile that a sitting reveals,
+  one line of copy, Take the measurement / Measure again button on the right. Brain age = `brainAgeEstimate()` in main.js.
   Measure = the adaptive IQ test (unchanged inside). Progress = training record per exercise.
 - **Exercises** (`/exercises`): kled "opportunities" grid. Domain chips filter; the Playlists chip
   opens the Playlists dialog (cards in the same grammar, own playlists get Edit, a "Create new
