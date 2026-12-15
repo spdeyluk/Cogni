@@ -6,7 +6,7 @@ getComputedStyle and screenshots on 2026-12-09/10. When something is not covered
 kled again rather than inventing.
 
 Everything below lives in `public/lab.css`, which loads **last** and wins. Behaviour hooks are in
-`src/app/main.js`. Cache-bust versions as of 2026-12-11: `lab.css?v=20261215-lab17`,
+`src/app/main.js`. Cache-bust versions as of 2026-12-11: `lab.css?v=20261215-lab18`,
 `landing-dots.js?v=20261210-dots7`, `ascii-brain.js?v=20261209-brain3`.
 
 ## Tokens
@@ -95,9 +95,11 @@ etc.) are not restyled. Only settings sheets, dialogs, pickers, summaries and pa
 **Measurement box** (`section.brain-measure` on My brain › Overview, owner 2026-12-15): the only
 place that breaks the no-gradient, no-glow rule, on purpose. A short strip at the full width
 of the Activity card (owner: 60% was too narrow and too tall). 1.5px border =
-`conic-gradient(from var(--bm-angle), #6ea8ff, #a78bfa, #f472b6, #fbbf24, #34d399, #6ea8ff)`
-turning once per 6 s via the registered property `--bm-angle`; the same gradient blurred 18px at
-30% opacity behind it as a halo (`.bm-glow`). Body `#1c1c1c` r14.5, padding 18/24, one row:
+`conic-gradient(from var(--bm-angle), #32353c 0–100deg, #566079 160deg, #a3aecb 215deg, #eff0f3
+255deg, #b8aee8 290deg, #5e5880 330deg, #32353c)`: a grey hairline with one soft, faintly cool
+light travelling round it once per 6 s via the registered property `--bm-angle` (the first
+version was a rainbow; owner: too colourful). The same gradient blurred 16px at 30% opacity sits
+behind it as a halo, so the glow follows the light (`.bm-glow`). Body `#1c1c1c` r14.5, padding 18/24, one row:
 figure | text | CTA. Figure: `#222` r12 tile, 13px "Brain age" label, 40px number; untested it is
 two digit reels blurred 6px that rest then snap every 1.4 s (offset delays). Text: eyebrow
 "Cognitive measurement", 20px/500 title, one 15px line of copy. CTA: 40px light pill. Under

@@ -1096,15 +1096,15 @@ html.mode-pro .studies-open .hero { display: none !important; }
 /* ---------------------------------------------------------------------------
    My brain › Overview: the measurement box between Edit profile and Activity.
    A short full-width strip (same width as Activity): brain age tile, one line
-   of copy, the CTA on the right. Slowly turning gradient border with a soft
-   halo; the brain age sits blurred with digit reels rolling under the blur
+   of copy, the CTA on the right. Grey hairline border with one soft light
+   travelling around it (owner: rainbow was too colourful) and a matching halo; the brain age sits blurred with digit reels rolling under the blur
    until a sitting reveals it. (owner, 2026-12-15; widened + shortened same day)
    --------------------------------------------------------------------------- */
 @property --bm-angle { syntax: "<angle>"; initial-value: 0deg; inherits: true; }
 @keyframes bm-spin { to { --bm-angle: 360deg; } }
 @keyframes bm-roll { 0%, 7% { transform: translateY(-0em); } 10%, 17% { transform: translateY(-1em); } 20%, 27% { transform: translateY(-2em); } 30%, 37% { transform: translateY(-3em); } 40%, 47% { transform: translateY(-4em); } 50%, 57% { transform: translateY(-5em); } 60%, 67% { transform: translateY(-6em); } 70%, 77% { transform: translateY(-7em); } 80%, 87% { transform: translateY(-8em); } 90%, 97% { transform: translateY(-9em); } 100% { transform: translateY(-10em); } }
 html.mode-pro .app-shell.profile-open .profile-page .brain-measure {
-  --bm-ring: conic-gradient(from var(--bm-angle), #6ea8ff, #a78bfa, #f472b6, #fbbf24, #34d399, #6ea8ff);
+  --bm-ring: conic-gradient(from var(--bm-angle), #32353c 0deg, #32353c 100deg, #566079 160deg, #a3aecb 215deg, #eff0f3 255deg, #b8aee8 290deg, #5e5880 330deg, #32353c 360deg);
   position: relative; isolation: isolate; display: block !important;
   width: 100%; margin: 8px 0 !important; padding: 1.5px !important;
   border: 0 !important; border-radius: 16px !important; box-shadow: none !important;
@@ -1113,7 +1113,7 @@ html.mode-pro .app-shell.profile-open .profile-page .brain-measure {
 }
 html.mode-pro .app-shell.profile-open .profile-page .brain-measure .bm-glow {
   position: absolute; inset: 0; z-index: -1; border-radius: inherit;
-  background: var(--bm-ring); filter: blur(18px); opacity: 0.3; pointer-events: none;
+  background: var(--bm-ring); filter: blur(16px); opacity: 0.3; pointer-events: none;
 }
 html.mode-pro .app-shell.profile-open .profile-page .brain-measure .bm-body {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 24px;
