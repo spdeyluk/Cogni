@@ -19,7 +19,9 @@ Newest first inside each section. Dates are absolute.
   one line of copy, "Reveal my brain age →" / "Measure again" on the right. Every other page has
   a floating card in the bottom-right corner (`.bm-float`, same ring). Brain age = `brainAgeEstimate()` in main.js.
   Measure = the cognitive measurement: About you (4 questions, first time) + the IQ test, one
-  6-subtest battery, no Mini / Full choice (2026-12-15). Data (`/data`, old `/progress` redirects)
+  6-subtest battery, no Mini / Full choice (2026-12-15). Untested, the page is only the hero
+  (title, parts, Start, a one-line note) and the IQ curve; the example report, How it works,
+  What your report shows and Why it helps sections were removed (owner: useless). Data (`/data`, old `/progress` redirects)
   = the training record per exercise, **locked for free members** (`dataTabUnlocked()`: Pro /
   access code / owner; a tester walk is free) behind a Cogni Pro card; the only paid surface.
 - **Exercises** (`/exercises`): kled "opportunities" grid. Domain chips filter; the "+ Playlists"

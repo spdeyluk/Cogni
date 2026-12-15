@@ -9556,11 +9556,6 @@ function renderMeasurementSales() {
   const available = iqTestAvailable();
   const locked = cogniUiMode === "pro" && available && !iqTestUnlocked();
 
-  const insight = (title, body) =>
-    `<article class="sales-card"><h3>${escapeHtml(title)}</h3><p>${escapeHtml(body)}</p></article>`;
-  const step = (n, title, body) =>
-    `<li class="iq-step"><span class="iq-step-n">${n}</span><h3>${escapeHtml(title)}</h3><p>${escapeHtml(body)}</p></li>`;
-
   const title = "The cognitive<br>measurement.";
   const lede = `One sitting that measures how your mind works today. You get your IQ, the score behind every ability and your brain age, and every retest shows how it changes.`;
   const aboutDone = profileSurveyDone();
@@ -9573,7 +9568,7 @@ function renderMeasurementSales() {
   const note = !available
     ? "The IQ test is being calibrated and opens to everyone soon."
     : cogniUiMode === "pro"
-      ? "Free to take. Your score goes on your profile."
+      ? "Free to take. Not a clinical or diagnostic assessment."
       : "Free to start. The detailed report is a paid upgrade — you'll see the price when your results are ready.";
 
   host.innerHTML = `
@@ -9583,64 +9578,15 @@ function renderMeasurementSales() {
       <div class="iq-parts" aria-label="Parts of the measurement">${partsHtml}</div>
       <div class="iq-hero-actions">
         <button class="sales-cta" id="sales-start" type="button" ${available ? "" : "disabled"}>${ctaLabel}${available ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>' : ""}</button>
-        <button class="iq-link" id="sales-how" type="button">See how it works</button>
       </div>
       <p class="sales-note">${note}</p>
       ${locked ? `<div data-referral-host="compact">${referralPanelHtml({ compact: true })}</div>` : ""}
       ${iqCompareHtml()}
-    </div>
-
-    ${iqPreviewHtml()}
-
-    <section class="sales-section" id="sales-how-section">
-      <h3 class="sales-section-title">How it works</h3>
-      <ol class="iq-steps">
-        ${step(1, "Answer a few questions, then take the test",
-          `Four questions about you the first time, then ${battery.countWord.toLowerCase()} short subtests: verbal, reasoning, spatial, numerical, memory and speed. Each takes a few minutes, in any order, whenever you like.`)}
-        ${step(2, "Every ability is scored",
-          "Each subtest feeds one of six ability indices on the standard IQ scale, with its margin of error shown beside it.")}
-        ${step(3, "Get your IQ and the report",
-          "A composite score, where it sits on the curve, your strongest and weakest abilities, and every retest kept so you can track change.")}
-      </ol>
-    </section>
-
-    <section class="sales-section">
-      <h3 class="sales-section-title">What your report shows</h3>
-      <div class="sales-grid">
-        ${insight("Your strongest ability, named",
-          "Not a single number but a ranking: which of the six abilities you lead with, how far ahead it is, and which subtests carried it.")}
-        ${insight("Your weakest, and by how much",
-          "The same in reverse. A wide gap between your highest and lowest index matters more than the composite, and the report says so when it finds one.")}
-        ${insight("The margin on every score",
-          "Each index comes with the band it really sits in. A 107 that could be 100 or 114 is reported that way rather than as a bare number.")}
-        ${insight("Change across retests",
-          "Every sitting is kept, so you can see movement over time instead of guessing whether a new score means anything.")}
-      </div>
-    </section>
-
-    <section class="sales-section">
-      <h3 class="sales-section-title">Why knowing the shape of it helps</h3>
-      <div class="sales-grid">
-        ${insight("Work",
-          "Knowing whether you reason fastest verbally or spatially tells you how to prepare — where to lean on written notes, where to sketch it out, and which tasks will cost you more effort than they look like they should.")}
-        ${insight("Learning",
-          "A low working-memory span isn't a verdict, it's a reason to change method: shorter chunks, more external notes, fewer things held in the head at once.")}
-        ${insight("Sport and reaction",
-          "Processing speed and visual-spatial ability are the abilities that show up under time pressure, and they're the ones people most often train without ever measuring.")}
-      </div>
-      <p class="sales-caveat">
-        A profile tells you how you currently perform on these tasks. It doesn't predict what you're
-        capable of, and it isn't a clinical or diagnostic assessment — scores are provisional while
-        the item parameters are still being calibrated.
-      </p>
-    </section>`;
+    </div>`;
 
   host.querySelector("#sales-start")?.addEventListener("click", () => {
     if (!requireAuth("Sign in to take the IQ test.")) return;
     beginFirstMeasurement();
-  });
-  host.querySelector("#sales-how")?.addEventListener("click", () => {
-    host.querySelector("#sales-how-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 }
 
