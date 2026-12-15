@@ -29,9 +29,9 @@ Three products share the repo:
 
 - **Web app** (Node 20, vanilla JS bundled by esbuild, static HTML/CSS). The main product.
 - **iOS app** (native SwiftUI, `ios/Cogni`). Same brand, native IQ test; exercises not built yet.
-- **Chrome extension** (`extension/`, see its README). v0.1 since 2026-12-15: a site shield.
-  Shielded sites land on a Cogni page; train, or open the site for 5/15/30 min after a 5 s pause.
-  Local only, no sign-in yet. The sidebar "Web Extension" link still shows a "not available" toast.
+- **Chrome extension** (`extension/`, see its README). v0.2 since 2026-12-16: distraction tools
+  for YouTube, X, TikTok and Instagram (Shorts, feeds, thumbnails, counts, comments...), one switch
+  each, NordVPN-style popup. Local only. The sidebar "Web Extension" link still shows a toast.
 
 ## Repo map
 

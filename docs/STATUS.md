@@ -55,25 +55,28 @@ Newest first inside each section. Dates are absolute.
   `ios/reference-capacitor-app`), StoreKit 2 (parked), App Store Connect submission.
 - Build and screenshot recipe: `docs/OPERATIONS.md`.
 
-## Chrome extension (extension/, v0.1)
+## Chrome extension (extension/, v0.2)
 
-- Site shield, built 2026-12-15 and loaded unpacked in the owner's Helium. Shielded sites are
-  redirected (declarativeNetRequest) to `shield.html` before they load: "reddit.com can wait",
-  Train instead (getcogni.app/exercises) or Open anyway after a 5 s pause, for 5 / 15 / 30 min.
-  When the window ends, open tabs of that site go back to the shield ("Time's up").
-- Popup: Shield on/off, held back / opened anyway today, site list, "Shield <current site>", add by
-  typing. Defaults tiktok, instagram, x, twitter, reddit, facebook (YouTube off on purpose).
-- Local only (`chrome.storage.local`). Tested in a throwaway headless Helium (recipe in the README).
+- Distraction tools, rebuilt 2026-12-16 on the owner's brief ("disabling thumbnails on youtube,
+  or youtube shorts ... removing colour from thumbnails ... removing views or comments ... just
+  distractions", then X, TikTok, Instagram). YouTube 12 tools, X 8, TikTok 5, Instagram 6; the
+  list is in `extension/README.md`. The v0.1 site shield is gone (owner didn't want it).
+- Popup modelled on the NordVPN extension popup (owner's reference): icon rail per site, search,
+  pause, hero card with "Hide every distraction", quick switches, grouped lists. Kled palette.
+- Icons have rounded corners (owner asked). Loaded unpacked in the owner's Helium.
+- YouTube verified live in a throwaway headless Helium; X / Instagram / logged-in TikTok selectors
+  are unverified until checked in a logged-in browser.
 
 ## Not started
 
-- **Chrome extension: sync and listing.** v0.1 (site shield) is built, see above. Not built:
-  sending held-back counts to My brain (needs sign-in in the extension), focus schedules, the
-  Chrome Web Store listing (needs the owner's developer registration).
+- **Chrome extension: sync and listing.** v0.2 (distraction tools) is built, see above. Not
+  built: sync with a Cogni account, schedules, the Chrome Web Store listing (needs the owner's
+  developer registration).
 
 ## Open questions for the owner
 
-1. Chrome extension: v0.1 is the suggested default (site shield). Owner to confirm or redirect.
+1. Chrome extension: which tools to add next, and whether X / Instagram / TikTok hide correctly
+   when logged in.
 2. iOS: dark only like the web, or keep light?
 3. PP Neue Montreal: buy Book + Medium and drop the woff2 files into `public/fonts/` and the iOS
    target, or keep Inter / SF Pro?
@@ -104,13 +107,15 @@ Newest first inside each section. Dates are absolute.
 
 ## Next steps (owner's rough order)
 
-1. Chrome extension: owner reviews v0.1, then sync to My brain and the Web Store listing.
+1. Chrome extension: retune selectors from the owner's logged-in checks, more tools, Web Store.
 2. Supabase sync of sittings on iOS; iOS exercises; Screen Time shielding.
 3. Buy the font licence, drop in the files.
 4. StoreKit 2 (parked), App Store Connect.
 
 ## Decision log
 
+- **2026-12-16** Extension rebuilt as distraction tools (owner's brief); site shield removed.
+  Popup layout follows the NordVPN popup. Rounded icon corners.
 - **2026-12-15** Chrome extension v0.1 built as the suggested default, a site shield (owner asked
   to "work on the google extension" without a scope). Friction, not a hard block: a 5 s pause, then
   5/15/30 min. Local only until the extension can sign in.

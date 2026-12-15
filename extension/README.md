@@ -1,41 +1,58 @@
 # Cogni extension (Chrome, Helium and other Chromium browsers)
 
-Version 0.1, built 2026-12-15. A site shield: shielded sites land on a Cogni page
-before they load ("reddit.com can wait"). From there you either train on Cogni or,
-after a 5-second pause, open the site for 5, 15 or 30 minutes. When the window
-ends, open tabs of that site go back to the shield ("Time's up").
+Version 0.2, 2026-12-16. Distraction tools for YouTube, X, TikTok and Instagram, one
+switch each, from a NordVPN-style toolbar popup (icon rail per site, search, hero card
+with "Hide every distraction", quick switches, grouped tool list, pause button).
 
-- `background.js`: declarativeNetRequest redirect rules (one per site, subdomains
-  included), the open windows (`allow` in storage) and the alarm that ends them.
-- `shield.html` / `shield.js`: the page a shielded site lands on. The original URL
-  rides in the hash.
-- `popup.html` / `popup.js`: toolbar popup. Shield on/off, today's counts, the site
-  list, "Shield <current site>", add by typing. `popup.html?tab=1` is the same UI in a tab.
-- `common.js`: shared helpers and defaults (sites, open lengths, wait).
-- `ui.css`: the web app's kled dark spec. Inter is bundled from `public/assets/fonts`.
+| Site | Tools |
+| --- | --- |
+| YouTube | Shorts (and Shorts links open as normal videos), home feed, detours in search, recommended videos, end screens, comments, live chat, thumbnails, black and white thumbnails, view counts, likes and subscribers, notification badge |
+| X | Home timeline, trends and suggestions, Explore/Grok/Premium links, images and videos, black and white media, likes/reposts/views, follower counts, notification badges |
+| TikTok | For You feed, Explore and LIVE, comments, black and white videos, counts |
+| Instagram | Reels, Explore, suggested posts, stories, black and white photos, likes and comment previews |
 
-Everything is stored locally in `chrome.storage.local`. Nothing is sent anywhere and
-nothing syncs to Cogni yet.
+On by default: YouTube Shorts, X trends, TikTok For You, Instagram Reels.
 
-Defaults: tiktok.com, instagram.com, x.com, twitter.com, reddit.com, facebook.com.
-YouTube is left off on purpose (often needed for work); one tap adds it.
+## How it works
+
+- `sites.js`: every site and tool (id, name, description, group, default). Shared by
+  the popup and the content script. Add a tool here, then its rule in `content.css`.
+- `content.js`: runs at document_start on the five domains. Writes the switched-on
+  tools to `<html data-cogni="youtube.shorts youtube.views ...">` and the section to
+  `data-cogni-path` (home, explore, reels...), puts them back if the site rewrites
+  `<html>`, redirects `/shorts/<id>` to `/watch?v=<id>`, and marks the few things CSS
+  cannot match (text such as the YouTube "Shorts" chip, view-count spans, Instagram
+  "Suggested for you" posts) with `data-cogni-mark`.
+- `content.css`: every rule is scoped to a `data-cogni` token, so nothing applies until
+  a tool is on. Hidden feeds leave a short grey note ("Home feed hidden by Cogni").
+- `popup.html` / `popup.css` / `popup.js`: the popup, kled dark palette. Opens on the
+  site of the current tab.
+- Storage: `chrome.storage.local` `{ settings: { <site>: { <tool>: bool } }, paused, lastSite }`.
+  Nothing leaves the browser.
+
+Verified on live YouTube (logged out, 2026-12-16): Shorts shelves/sidebar/chip, Shorts
+redirect, home feed, thumbnails, views, likes, subscribers, comments, related, end screens.
+TikTok For You verified logged out. X, Instagram and the logged-in parts of TikTok use
+the sites' stable markers (data-testid, data-e2e, link targets) and still need checking
+in a logged-in browser; sites change their markup, so expect to retune selectors.
 
 ## Install (development)
 
-`chrome://extensions` (in Helium the same page) → turn on Developer mode → Load
-unpacked → pick this `extension` folder. After editing files, press the reload
-arrow on the extension's card.
+`chrome://extensions` (Helium: same page) → Developer mode → Load unpacked → this
+`extension` folder. After changes, press the reload arrow on the Cogni card, then
+reload the site's tab.
 
 ## Test without touching your browser
 
-Start a throwaway headless instance with its own profile and drive it over the
-DevTools protocol:
-
     /Applications/Helium.app/Contents/MacOS/Helium --user-data-dir=<temp dir> \
-      --headless=new --remote-debugging-port=9333 --no-first-run \
+      --headless=new --remote-debugging-port=9333 --no-first-run --lang=en-US \
       --load-extension=$PWD/extension --disable-extensions-except=$PWD/extension about:blank
+
+Then drive it over the DevTools protocol (open `chrome-extension://<id>/popup.html`,
+set storage there, load a site and check computed styles). Fresh profiles get the
+sites' cookie banners first.
 
 ## Not built yet
 
-Syncing held-back counts to My brain (needs sign-in in the extension), focus
-schedules, Chrome Web Store listing (needs the owner's developer account).
+Sync with a Cogni account, per-site schedules, Chrome Web Store listing (needs the
+owner's developer account).

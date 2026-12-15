@@ -1,0 +1,147 @@
+/* Cogni distraction tools. Every rule is scoped to a token in <html data-cogni>,
+   so nothing here applies until a tool is switched on. */
+
+/* A calm note where a feed used to be. */
+html[data-cogni~="youtube.homefeed"] ytd-browse[page-subtype="home"]::before,
+html[data-cogni~="x.homefeed"][data-cogni-path="home"] [data-testid="primaryColumn"]::after,
+html[data-cogni~="tiktok.foryou"][data-cogni-path="foryou"] main::before,
+html[data-cogni~="tiktok.explore"][data-cogni-path="explore"] main::before,
+html[data-cogni~="tiktok.explore"][data-cogni-path="live"] main::before,
+html[data-cogni~="instagram.reels"][data-cogni-path="reels"] main::before,
+html[data-cogni~="instagram.explore"][data-cogni-path="explore"] main::before {
+  content: var(--cogni-note);
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 120px 24px;
+  text-align: center;
+  font: 400 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #8c8f99;
+}
+html[data-cogni~="youtube.homefeed"] ytd-browse[page-subtype="home"] { --cogni-note: "Home feed hidden by Cogni. Search for what you came for."; }
+html[data-cogni~="x.homefeed"] [data-testid="primaryColumn"] { --cogni-note: "Timeline hidden by Cogni. Search or open a profile."; }
+html[data-cogni~="tiktok.foryou"] main { --cogni-note: "For You hidden by Cogni. Search for what you came for."; }
+html[data-cogni~="tiktok.explore"][data-cogni-path="explore"] main,
+html[data-cogni~="tiktok.explore"][data-cogni-path="live"] main { --cogni-note: "Hidden by Cogni."; }
+html[data-cogni~="instagram.reels"][data-cogni-path="reels"] main { --cogni-note: "Reels hidden by Cogni."; }
+html[data-cogni~="instagram.explore"][data-cogni-path="explore"] main { --cogni-note: "Explore hidden by Cogni."; }
+
+/* ----- YouTube ----------------------------------------------------------- */
+html[data-cogni~="youtube.shorts"] :is(
+  ytd-reel-shelf-renderer,
+  ytd-rich-shelf-renderer[is-shorts],
+  ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+  grid-shelf-view-model:has(ytm-shorts-lockup-view-model),
+  ytd-rich-item-renderer:has(a[href^="/shorts/"]),
+  ytd-video-renderer:has(a[href^="/shorts/"]),
+  ytd-grid-video-renderer:has(a[href^="/shorts/"]),
+  yt-lockup-view-model:has(a[href^="/shorts/"]),
+  ytm-shorts-lockup-view-model-v2,
+  ytd-guide-entry-renderer:has(a[title="Shorts"]),
+  ytd-mini-guide-entry-renderer:has(a[title="Shorts"]),
+  ytd-mini-guide-entry-renderer:has(a[href="/shorts/"]),
+  yt-tab-shape[tab-title="Shorts"],
+  [data-cogni-mark~="shorts"]
+) { display: none !important; }
+
+html[data-cogni~="youtube.homefeed"] ytd-browse[page-subtype="home"] :is(ytd-rich-grid-renderer, #header.ytd-rich-grid-renderer, ytd-feed-filter-chip-bar-renderer) { display: none !important; }
+
+html[data-cogni~="youtube.searchextras"] ytd-search :is(ytd-shelf-renderer, ytd-horizontal-card-list-renderer, ytd-reel-shelf-renderer, grid-shelf-view-model) { display: none !important; }
+
+html[data-cogni~="youtube.related"] ytd-watch-flexy #secondary #related { display: none !important; }
+
+html[data-cogni~="youtube.endscreen"] :is(
+  .html5-endscreen, .videowall-endscreen, .ytp-endscreen-content, .ytp-ce-element,
+  .ytp-autonav-endscreen-countdown-overlay, .ytp-fullscreen-grid, .ytp-fullscreen-grid-stills-container,
+  .ytp-pause-overlay, .ytp-suggested-action
+) { display: none !important; }
+
+html[data-cogni~="youtube.comments"] :is(
+  ytd-watch-flexy ytd-comments#comments,
+  ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-comments-section"]
+) { display: none !important; }
+
+html[data-cogni~="youtube.chat"] :is(ytd-live-chat-frame, ytd-watch-flexy #chat-container) { display: none !important; }
+
+html[data-cogni~="youtube.thumbs"] :is(ytd-thumbnail, yt-thumbnail-view-model, ytd-playlist-thumbnail, ytm-shorts-lockup-view-model .shortsLockupViewModelHostThumbnailContainer) img { opacity: 0 !important; }
+html[data-cogni~="youtube.thumbs"] :is(ytd-thumbnail, yt-thumbnail-view-model, ytd-playlist-thumbnail) { background: rgba(128, 128, 128, 0.14) !important; border-radius: 12px; }
+html[data-cogni~="youtube.thumbs"] :is(ytd-video-preview, #video-preview, ytd-moving-thumbnail-renderer) { display: none !important; }
+html[data-cogni~="youtube.thumbs"] :is(.ytCollectionsStackCollectionStack1, .ytCollectionsStackCollectionStack2) { background: rgba(128, 128, 128, 0.1) !important; }
+
+html[data-cogni~="youtube.thumbsgray"] :is(ytd-thumbnail, yt-thumbnail-view-model, ytd-playlist-thumbnail, ytm-shorts-lockup-view-model, ytd-video-preview, #video-preview) { filter: grayscale(1); }
+
+html[data-cogni~="youtube.views"] #metadata-line > span[data-cogni-mark~="views"] + span::before { content: none !important; display: none !important; }
+html[data-cogni~="youtube.views"] [data-cogni-mark~="views"],
+html[data-cogni~="youtube.views"] .ytContentMetadataViewModelMetadataText:is([aria-label*=" view" i], [aria-label*="watching" i]),
+html[data-cogni~="youtube.views"] .ytContentMetadataViewModelLeadingIcon:has(+ .ytContentMetadataViewModelMetadataText:is([aria-label*=" view" i], [aria-label*="watching" i])),
+html[data-cogni~="youtube.views"] .ytContentMetadataViewModelMetadataText:is([aria-label*=" view" i], [aria-label*="watching" i]) + .ytContentMetadataViewModelDelimiter { display: none !important; }
+
+html[data-cogni~="youtube.likes"] :is(
+  like-button-view-model .ytSpecButtonShapeNextButtonTextContent,
+  like-button-view-model .yt-spec-button-shape-next__button-text-content,
+  #owner-sub-count,
+  ytd-comments-header-renderer #count,
+  #vote-count-middle
+) { display: none !important; }
+
+html[data-cogni~="youtube.badge"] ytd-notification-topbar-button-renderer :is(.yt-spec-icon-badge-shape__badge, .ytSpecIconBadgeShapeBadge, #notification-count) { display: none !important; }
+
+/* ----- X ----------------------------------------------------------------- */
+html[data-cogni~="x.homefeed"][data-cogni-path="home"] [data-testid="primaryColumn"] :is(section[role="region"], [role="tablist"]) { display: none !important; }
+
+html[data-cogni~="x.sidebar"] [data-testid="sidebarColumn"] :is(section, aside, [data-testid="trend"]),
+html[data-cogni~="x.sidebar"] [data-testid="sidebarColumn"] div:has(> [data-testid="super-upsell-UpsellCardRenderWrapper"]),
+html[data-cogni~="x.sidebar"] [data-testid="sidebarColumn"] div:has(> div > [aria-label^="Subscribe to Premium" i]) { display: none !important; }
+
+html[data-cogni~="x.explore"] :is(
+  a[data-testid="AppTabBar_Explore_Link"], a[href="/explore"],
+  a[href="/i/grok"], a[aria-label="Grok"],
+  a[href="/i/premium_sign_up"], a[data-testid="premium-signup-tab"], a[href="/i/verified-choose"]
+) { display: none !important; }
+
+html[data-cogni~="x.media"] article :is([data-testid="tweetPhoto"], [data-testid="videoPlayer"], [data-testid="videoComponent"], [data-testid="card.wrapper"]) { display: none !important; }
+
+html[data-cogni~="x.gray"] :is([data-testid="tweetPhoto"], [data-testid="videoPlayer"], [data-testid="videoComponent"], [data-testid="card.wrapper"]) { filter: grayscale(1); }
+
+html[data-cogni~="x.counts"] :is(
+  article [role="group"] [data-testid="app-text-transition-container"],
+  article a[href$="/analytics"] [data-testid="app-text-transition-container"]
+) { visibility: hidden !important; }
+html[data-cogni~="x.counts"] article :is(a[href$="/retweets"], a[href$="/quotes"], a[href$="/likes"]) { display: none !important; }
+
+html[data-cogni~="x.followers"] [data-testid="primaryColumn"] :is(a[href$="/verified_followers"], a[href$="/followers"], a[href$="/following"]) { display: none !important; }
+
+html[data-cogni~="x.badge"] a[data-testid^="AppTabBar_"] [aria-label*="unread" i],
+html[data-cogni~="x.badge"] a[data-testid^="AppTabBar_"] [aria-live="polite"] { display: none !important; }
+
+/* ----- TikTok ------------------------------------------------------------ */
+html[data-cogni~="tiktok.foryou"][data-cogni-path="foryou"] main > *,
+html[data-cogni~="tiktok.foryou"][data-cogni-path="foryou"] :is([data-e2e="recommend-list-item-container"], #column-list-container) { display: none !important; }
+
+html[data-cogni~="tiktok.explore"] :is(a[data-e2e="nav-explore"], a[data-e2e="nav-live"], a[href="/explore"], a[href="/live"]),
+html[data-cogni~="tiktok.explore"]:is([data-cogni-path="explore"], [data-cogni-path="live"]) main > * { display: none !important; }
+
+html[data-cogni~="tiktok.comments"] :is([data-e2e="comment-list"], [data-e2e="search-comment-container"], div[class*="DivCommentListContainer"], div[class*="DivCommentContainer"]) { display: none !important; }
+
+html[data-cogni~="tiktok.gray"] :is(video, picture img, img[src*="tiktokcdn"]) { filter: grayscale(1); }
+
+html[data-cogni~="tiktok.counts"] :is(
+  [data-e2e="like-count"], [data-e2e="comment-count"], [data-e2e="share-count"], [data-e2e="undefined-count"],
+  [data-e2e="collect-count"], [data-e2e="video-views"], [data-e2e="browse-like-count"], [data-e2e="browse-comment-count"],
+  [data-e2e="followers-count"], [data-e2e="following-count"], [data-e2e="likes-count"]
+) { visibility: hidden !important; }
+
+/* ----- Instagram --------------------------------------------------------- */
+html[data-cogni~="instagram.reels"] :is(a[href="/reels/"], article:has(a[href*="/reel/"])),
+html[data-cogni~="instagram.reels"][data-cogni-path="reels"] main > * { display: none !important; }
+
+html[data-cogni~="instagram.explore"] a[href="/explore/"],
+html[data-cogni~="instagram.explore"][data-cogni-path="explore"] main > * { display: none !important; }
+
+html[data-cogni~="instagram.suggested"] [data-cogni-mark~="suggested"] { display: none !important; }
+
+html[data-cogni~="instagram.stories"][data-cogni-path="home"] main :is([data-pagelet="story_tray"], div:has(> ul button[aria-label*="Story" i]), div[role="menu"]:has(canvas)) { display: none !important; }
+
+html[data-cogni~="instagram.gray"] :is(main, article, [role="dialog"]) :is(img, video) { filter: grayscale(1); }
+
+html[data-cogni~="instagram.likes"] :is(a[href*="/liked_by/"], section a[href$="/liked_by/"], article a[href$="/comments/"]) { display: none !important; }

@@ -1,100 +1,236 @@
-// Toolbar popup (also opened as a tab from the shield page with ?tab=1).
+// Toolbar popup. Built once per site; switches update in place so keyboard
+// focus survives a toggle.
 const $ = (id) => document.getElementById(id);
-if (new URLSearchParams(location.search).has("tab")) document.body.classList.add("is-tab");
-$("train").href = TRAIN_URL;
+const SVG_NS = "http://www.w3.org/2000/svg";
+const CHECK = '<path d="M5.5 12.5l4 4L18.5 7.5"/>';
 
-let currentSite = null;
+let settings = {};
+let paused = false;
+let siteId = COGNI_SITES[0].id;
+let query = "";
 
-function removeIcon() {
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("aria-hidden", "true");
-  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  path.setAttribute("d", "M6 6l12 12M18 6L6 18");
-  svg.append(path);
-  return svg;
+const siteById = (id) => COGNI_SITES.find((s) => s.id === id) ?? COGNI_SITES[0];
+const isOn = (site, tool) => cogniToolOn(settings, site.id, tool);
+const countOn = (site) => site.tools.filter((tool) => isOn(site, tool)).length;
+
+function svg(inner, className) {
+  const el = document.createElementNS(SVG_NS, "svg");
+  el.setAttribute("viewBox", "0 0 24 24");
+  el.setAttribute("aria-hidden", "true");
+  if (className) el.setAttribute("class", className);
+  el.innerHTML = inner; // static markup from sites.js / this file only
+  return el;
+}
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text != null) node.textContent = text;
+  return node;
 }
 
-async function saveSites(sites) {
-  await chrome.storage.local.set({ sites });
+async function setTools(site, ids, value) {
+  const next = { ...settings, [site.id]: { ...(settings[site.id] ?? {}) } };
+  for (const id of ids) next[site.id][id] = value;
+  settings = next;
+  sync();
+  await chrome.storage.local.set({ settings: next });
+}
+async function setPaused(value) {
+  paused = value;
+  sync();
+  await chrome.storage.local.set({ paused: value });
 }
 
-async function render() {
-  const state = await loadState();
-  const now = Date.now();
-  $("enabled").checked = state.enabled;
-  $("switch-label").textContent = state.enabled ? "Shield on" : "Shield off";
-  document.body.classList.toggle("is-off", !state.enabled);
-  $("held").textContent = String(state.stats.held);
-  $("opened").textContent = String(state.stats.opened);
-  $("count").textContent = String(state.sites.length);
+// ----- Building -------------------------------------------------------------
+function switchFor(site, tool) {
+  const wrap = el("span", "switch");
+  const input = document.createElement("input");
+  input.type = "checkbox";
+  input.setAttribute("role", "switch");
+  input.setAttribute("aria-label", tool.name);
+  input.dataset.site = site.id;
+  input.dataset.tool = tool.id;
+  input.addEventListener("change", () => setTools(site, [tool.id], input.checked));
+  const track = el("span", "switch-track");
+  track.append(el("span", "switch-thumb"));
+  wrap.append(input, track);
+  return wrap;
+}
 
-  const rows = state.sites.map((site) => {
-    const li = document.createElement("li");
-    li.className = "pop-site";
-    const name = document.createElement("span");
-    name.className = "pop-site-name";
-    name.textContent = site;
-    li.append(name);
-    const until = state.allow[site];
-    if (until > now) {
-      const tag = document.createElement("span");
-      tag.className = "pop-site-tag";
-      tag.textContent = `Open · ${minutesLeft(until, now)} min left`;
-      li.append(tag);
-    }
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.className = "pop-remove";
-    remove.setAttribute("aria-label", `Stop shielding ${site}`);
-    remove.append(removeIcon());
-    remove.addEventListener("click", () => saveSites(state.sites.filter((s) => s !== site)));
-    li.append(remove);
-    return li;
+function rowFor(site, tool, showSite) {
+  const row = el("div", "row");
+  const text = el("div", "row-text");
+  const name = el("span", "row-name");
+  if (showSite) name.append(el("span", "row-site", site.name));
+  name.append(document.createTextNode(tool.name));
+  text.append(name, el("span", "row-desc", tool.desc));
+  row.append(text, switchFor(site, tool));
+  row.addEventListener("click", (event) => {
+    if (event.target instanceof HTMLInputElement) return;
+    const input = row.querySelector("input");
+    input.checked = !input.checked;
+    input.dispatchEvent(new Event("change"));
   });
-  if (!rows.length) {
-    const empty = document.createElement("li");
-    empty.className = "pop-empty";
-    empty.textContent = "No sites shielded yet.";
-    rows.push(empty);
-  }
-  $("sites").replaceChildren(...rows);
-
-  const canAdd = currentSite && !siteFor(`https://${currentSite}/`, state.sites);
-  $("add-current").hidden = !canAdd;
-  if (canAdd) $("current-site").textContent = currentSite;
+  return row;
 }
 
-async function addSite(input) {
-  const site = cleanSite(input);
-  const error = $("add-error");
-  if (!site) {
-    error.textContent = "That doesn't look like a site. Try something like youtube.com.";
-    error.hidden = false;
-    return false;
-  }
-  error.hidden = true;
-  const state = await loadState();
-  if (!siteFor(`https://${site}/`, state.sites)) await saveSites([site, ...state.sites]);
-  return true;
+function buildRail() {
+  const rail = $("rail");
+  rail.replaceChildren(...COGNI_SITES.map((site) => {
+    const tab = el("button", "rail-tab");
+    tab.type = "button";
+    tab.setAttribute("role", "tab");
+    tab.setAttribute("aria-label", site.name);
+    tab.title = site.name;
+    tab.dataset.site = site.id;
+    tab.append(svg(site.glyph), el("span", "dot"));
+    tab.addEventListener("click", () => {
+      siteId = site.id;
+      chrome.storage.local.set({ lastSite: site.id });
+      if (query) {
+        query = "";
+        $("search").value = "";
+      }
+      buildSite();
+    });
+    return tab;
+  }));
 }
 
-$("enabled").addEventListener("change", (event) => chrome.storage.local.set({ enabled: event.target.checked }));
-$("add-current").addEventListener("click", () => currentSite && addSite(currentSite));
-$("add-form").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  if (await addSite($("add-input").value)) $("add-input").value = "";
+function buildSite() {
+  const site = siteById(siteId);
+  $("results").hidden = true;
+  $("site-view").hidden = false;
+  $("hero-title").textContent = site.name;
+  $("hero-glyph").innerHTML = site.glyph;
+  $("hero-mark").innerHTML = site.glyph;
+
+  const quick = site.tools.filter((tool) => tool.quick).slice(0, 3);
+  $("tiles").replaceChildren(...quick.map((tool) => {
+    const tile = el("button", "tile");
+    tile.type = "button";
+    tile.dataset.site = site.id;
+    tile.dataset.tool = tool.id;
+    const state = el("span", "tile-state");
+    state.append(svg(CHECK));
+    const name = el("span", "tile-name", tool.short);
+    tile.append(state, name, el("span", "tile-sub"));
+    tile.addEventListener("click", () => setTools(site, [tool.id], !isOn(site, tool)));
+    return tile;
+  }));
+
+  const groups = [...new Set(site.tools.map((tool) => tool.group))];
+  $("groups").replaceChildren(...groups.map((group) => {
+    const tools = site.tools.filter((tool) => tool.group === group);
+    const block = el("section", "block");
+    const head = el("div", "block-head");
+    const link = el("button", "block-link");
+    link.type = "button";
+    link.dataset.group = group;
+    link.addEventListener("click", () => setTools(site, tools.map((t) => t.id), !tools.every((t) => isOn(site, t))));
+    head.append(el("h2", null, group), link);
+    const card = el("div", "card");
+    card.append(...tools.map((tool) => rowFor(site, tool, false)));
+    block.append(head, card);
+    return block;
+  }));
+  $("scroll").scrollTop = 0;
+  sync();
+}
+
+function buildResults() {
+  const q = query.toLowerCase();
+  const matches = COGNI_SITES.flatMap((site) => site.tools
+    .filter((tool) => `${site.name} ${tool.name} ${tool.short} ${tool.desc} ${tool.group}`.toLowerCase().includes(q))
+    .map((tool) => [site, tool]));
+  $("site-view").hidden = true;
+  const results = $("results");
+  results.hidden = false;
+  if (!matches.length) {
+    results.replaceChildren(el("p", "empty", `No tools match "${query}".`));
+    return;
+  }
+  const card = el("div", "card");
+  card.append(...matches.map(([site, tool]) => rowFor(site, tool, true)));
+  results.replaceChildren(card);
+  sync();
+}
+
+// ----- Syncing state into the built UI --------------------------------------
+function sync() {
+  const site = siteById(siteId);
+  document.body.classList.toggle("is-paused", paused);
+  $("pause").setAttribute("aria-pressed", String(paused));
+  $("pause").title = paused ? "Resume on every site" : "Pause on every site";
+
+  for (const tab of document.querySelectorAll(".rail-tab")) {
+    const tabSite = siteById(tab.dataset.site);
+    tab.setAttribute("aria-selected", String(tabSite.id === siteId));
+    tab.querySelector(".dot").hidden = paused || countOn(tabSite) === 0;
+  }
+
+  const on = countOn(site);
+  const total = site.tools.length;
+  const status = $("hero-status");
+  status.textContent = paused
+    ? "Paused on every site"
+    : on === 0 ? "Nothing hidden yet" : on === total ? "Every distraction hidden" : `${on} of ${total} distractions hidden`;
+  status.classList.toggle("is-on", !paused && on > 0);
+  $("hero-badge").classList.toggle("is-on", !paused && on > 0);
+  const cta = $("hero-cta");
+  cta.classList.toggle("is-secondary", !paused && on === total);
+  cta.textContent = paused ? "Resume Cogni" : on === total ? "Show everything again" : "Hide every distraction";
+
+  for (const input of document.querySelectorAll(".switch input")) {
+    const s = siteById(input.dataset.site);
+    const tool = s.tools.find((t) => t.id === input.dataset.tool);
+    input.checked = isOn(s, tool);
+  }
+  for (const tile of document.querySelectorAll(".tile")) {
+    const s = siteById(tile.dataset.site);
+    const tool = s.tools.find((t) => t.id === tile.dataset.tool);
+    const value = isOn(s, tool);
+    tile.setAttribute("aria-pressed", String(value));
+    tile.querySelector(".tile-sub").textContent = value ? "Hidden" : "Showing";
+  }
+  for (const link of document.querySelectorAll(".block-link[data-group]")) {
+    const tools = site.tools.filter((t) => t.group === link.dataset.group);
+    link.textContent = tools.every((t) => isOn(site, t)) ? "Show all" : "Hide all";
+  }
+}
+
+// ----- Events -------------------------------------------------------------
+$("hero-cta").addEventListener("click", () => {
+  if (paused) return setPaused(false);
+  const site = siteById(siteId);
+  setTools(site, site.tools.map((t) => t.id), countOn(site) !== site.tools.length);
 });
-$("add-input").addEventListener("input", () => ($("add-error").hidden = true));
+$("pause").addEventListener("click", () => setPaused(!paused));
+$("jump-all").addEventListener("click", () => $("groups").scrollIntoView({ behavior: "smooth", block: "start" }));
+$("search").addEventListener("input", (event) => {
+  query = event.target.value.trim();
+  if (query) buildResults();
+  else buildSite();
+});
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === "local") render();
+  if (area !== "local") return;
+  if (changes.settings) settings = changes.settings.newValue ?? {};
+  if (changes.paused) paused = Boolean(changes.paused.newValue);
+  if (changes.settings || changes.paused) sync();
 });
 
 (async () => {
-  if (!document.body.classList.contains("is-tab")) {
+  const saved = await chrome.storage.local.get(["settings", "paused", "lastSite"]);
+  settings = saved.settings ?? {};
+  paused = Boolean(saved.paused);
+  siteId = siteById(saved.lastSite).id;
+  try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    if (tab?.url && /^https?:/.test(tab.url)) currentSite = cleanSite(tab.url);
+    const fromTab = tab?.url ? cogniSiteForHost(new URL(tab.url).hostname) : null;
+    if (fromTab) siteId = fromTab.id;
+  } catch {
+    // No tab access (opened as a page): keep the last site.
   }
-  await render();
-  setInterval(render, 30000);
+  buildRail();
+  buildSite();
 })();

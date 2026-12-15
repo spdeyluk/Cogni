@@ -4,43 +4,57 @@
   <meta charset="utf-8">
   <title>Cogni</title>
   <link rel="icon" href="icons/32.png">
-  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="popup.css">
 </head>
-<body class="popup">
-  <main class="pop">
-    <header class="pop-head">
-      <div class="pop-brand"><img src="icons/32.png" width="20" height="20" alt=""><span>Cogni</span></div>
-      <label class="switch">
-        <span id="switch-label">Shield on</span>
-        <input type="checkbox" id="enabled" role="switch">
-        <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
-      </label>
-    </header>
+<body>
+  <div class="app">
+    <nav class="rail" aria-label="Sites">
+      <img class="rail-logo" src="icons/48.png" width="32" height="32" alt="Cogni">
+      <div class="rail-sites" id="rail" role="tablist" aria-orientation="vertical"></div>
+    </nav>
 
-    <section class="pop-stats" aria-label="Today">
-      <div class="pop-stat"><b id="held">0</b><span>Held back today</span></div>
-      <div class="pop-stat"><b id="opened">0</b><span>Opened anyway</span></div>
-    </section>
+    <div class="main">
+      <header class="top">
+        <label class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+          <input id="search" type="search" placeholder="Search all tools" autocomplete="off" spellcheck="false">
+        </label>
+        <button class="round" id="pause" type="button" aria-pressed="false" title="Pause on every site">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v7"/><path d="M7.1 6.9a7 7 0 1 0 9.8 0"/></svg>
+        </button>
+        <a class="round" id="open-cogni" href="https://getcogni.app/brain" target="_blank" rel="noopener" title="Open My brain">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="10" r="3"/><path d="M6.6 18.2c1.2-2 3.1-3 5.4-3s4.2 1 5.4 3"/></svg>
+        </a>
+      </header>
 
-    <section class="pop-sites" aria-labelledby="sites-title">
-      <div class="pop-sec-head"><h2 id="sites-title">Shielded sites</h2><span id="count"></span></div>
-      <button class="pop-add-current" id="add-current" type="button" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        <span>Shield <b id="current-site"></b></span>
-      </button>
-      <ul class="pop-list" id="sites"></ul>
-      <form class="pop-form" id="add-form">
-        <input id="add-input" type="text" placeholder="Add a site, like youtube.com" autocomplete="off" spellcheck="false" aria-label="Site to shield">
-        <button class="btn-chip" type="submit">Add</button>
-      </form>
-      <p class="pop-error" id="add-error" hidden></p>
-    </section>
+      <div class="scroll" id="scroll">
+        <div id="site-view">
+          <section class="hero" id="hero">
+            <div class="hero-dots" aria-hidden="true"></div>
+            <svg class="hero-mark" id="hero-mark" viewBox="0 0 24 24" aria-hidden="true"></svg>
+            <div class="hero-row">
+              <div class="hero-badge" id="hero-badge"><svg viewBox="0 0 24 24" aria-hidden="true" id="hero-glyph"></svg></div>
+              <div class="hero-text">
+                <h1 id="hero-title">YouTube</h1>
+                <p id="hero-status">Nothing hidden yet</p>
+              </div>
+            </div>
+            <button class="hero-cta" id="hero-cta" type="button">Hide every distraction</button>
+          </section>
 
-    <footer class="pop-foot">
-      <a class="btn-primary" id="train" href="https://getcogni.app/exercises" target="_blank" rel="noopener">Train on Cogni<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>
-    </footer>
-  </main>
-  <script src="common.js"></script>
+          <section class="block">
+            <div class="block-head"><h2>Quick switches</h2><button class="block-link" id="jump-all" type="button">All tools<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
+            <div class="tiles" id="tiles"></div>
+          </section>
+
+          <div id="groups"></div>
+        </div>
+
+        <div id="results" hidden></div>
+      </div>
+    </div>
+  </div>
+  <script src="sites.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>
