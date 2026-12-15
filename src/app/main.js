@@ -4769,6 +4769,7 @@ function handleProfilePageClick(event) {
     return;
   }
   if (editButton) {
+    if (cogniUiMode === "pro") { openProfileEditDialog(); return; }
     profileEditorOpen = true;
     renderProfile();
     return;
@@ -4812,9 +4813,14 @@ function handleProfilePageSubmit(event) {
   const form = event.target.closest("[data-profile-edit-form]");
   if (!form) return;
   event.preventDefault();
+  saveProfileName(form.querySelector("[name='profileName']")?.value);
+  profileEditorOpen = false;
+  renderProfile();
+}
+
+function saveProfileName(value) {
   const existing = loadUserProfile();
-  const nameInput = form.querySelector("[name='profileName']");
-  const name = String(nameInput?.value ?? "").trim().slice(0, 30) || profileDisplayName(existing);
+  const name = String(value ?? "").trim().slice(0, 30) || profileDisplayName(existing);
   // Keep the social handle stable; only the display name is user-editable.
   const handle = normalizeProfileHandle(existing.handle);
   const avatarInitial = normalizeProfileAvatar(name, handle);
@@ -4822,8 +4828,96 @@ function handleProfilePageSubmit(event) {
   syncSocialProfileQuietly();
   renderAccountMenu();
   syncRailAccount();
-  profileEditorOpen = false;
-  renderProfile();
+}
+
+// Web: Edit profile is a dialog (owner, 2026-12-15: the inline swap of the hero
+// was ugly and jumped). Photo, display name, the handle shown as fixed; it fades
+// and lifts in, and fades out on Cancel, Esc, a backdrop click or Save.
+function profileEditDialogHtml(userProfile, name) {
+  const handle = normalizeProfileHandle(userProfile.handle);
+  const initial = normalizeProfileAvatar(userProfile.avatarInitial, handle);
+  const image = normalizeProfileAvatarImage(userProfile.avatarImage);
+  const close = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  return `
+    <form class="pe-card" data-pe-form novalidate>
+      <header class="pe-head">
+        <h2 id="profile-edit-title">Edit profile</h2>
+        <button class="pe-close" data-pe-cancel type="button" aria-label="Close">${close}</button>
+      </header>
+      <div class="pe-photo">
+        <span class="pe-avatar">${renderProfileAvatarContent({ avatarImage: image, initial })}</span>
+        <div class="pe-photo-actions">
+          <button class="pe-ghost" data-pe-photo type="button">${image ? "Change photo" : "Upload photo"}</button>
+          ${image ? '<button class="pe-link" data-pe-remove type="button">Remove</button>' : ""}
+        </div>
+        <input type="file" accept="image/*" data-pe-file hidden>
+      </div>
+      <label class="pe-field">
+        <span>Display name</span>
+        <input name="profileName" type="text" value="${escapeHtml(name)}" autocomplete="name" spellcheck="false" maxlength="30">
+      </label>
+      <p class="pe-hint">Your handle ${escapeHtml(handle)} stays the same.</p>
+      <div class="pe-actions">
+        <button class="pe-ghost" data-pe-cancel type="button">Cancel</button>
+        <button class="pe-save" type="submit">Save</button>
+      </div>
+    </form>`;
+}
+
+function fillProfileEditDialog(dialog, { keepName = false } = {}) {
+  const typed = keepName ? dialog.querySelector("[name='profileName']")?.value : null;
+  const profile = loadUserProfile();
+  dialog.innerHTML = profileEditDialogHtml(profile, typed ?? profileDisplayName(profile));
+}
+
+function closeProfileEditDialog() {
+  const dialog = document.querySelector("#profile-edit-dialog");
+  if (!dialog?.open || dialog.classList.contains("is-closing")) return;
+  if (uiReduceMotion()) { dialog.close(); return; }
+  dialog.classList.add("is-closing");
+  window.setTimeout(() => { dialog.classList.remove("is-closing"); dialog.close(); }, 150);
+}
+
+function openProfileEditDialog() {
+  let dialog = document.querySelector("#profile-edit-dialog");
+  if (!dialog) {
+    dialog = document.createElement("dialog");
+    dialog.id = "profile-edit-dialog";
+    dialog.className = "profile-edit-dialog";
+    dialog.setAttribute("aria-labelledby", "profile-edit-title");
+    document.body.appendChild(dialog);
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog || event.target.closest("[data-pe-cancel]")) { closeProfileEditDialog(); return; }
+      if (event.target.closest("[data-pe-photo]")) { dialog.querySelector("[data-pe-file]")?.click(); return; }
+      if (event.target.closest("[data-pe-remove]")) {
+        saveUserProfile({ ...loadUserProfile(), avatarImage: "", avatarCleared: true });
+        syncSocialProfileQuietly();
+        syncRailAccount();
+        renderProfile();
+        fillProfileEditDialog(dialog, { keepName: true });
+      }
+    });
+    dialog.addEventListener("change", (event) => {
+      const input = event.target.closest("[data-pe-file]");
+      if (!input) return;
+      const file = input.files?.[0];
+      input.value = "";
+      handleProfileAvatarFile(file).then(() => { if (dialog.open) fillProfileEditDialog(dialog, { keepName: true }); });
+    });
+    dialog.addEventListener("submit", (event) => {
+      event.preventDefault();
+      saveProfileName(dialog.querySelector("[name='profileName']")?.value);
+      renderProfile();
+      closeProfileEditDialog();
+    });
+    dialog.addEventListener("cancel", (event) => { event.preventDefault(); closeProfileEditDialog(); });
+  }
+  fillProfileEditDialog(dialog);
+  dialog.classList.remove("is-closing");
+  if (!dialog.open) dialog.showModal();
+  const input = dialog.querySelector("[name='profileName']");
+  input?.focus();
+  input?.select();
 }
 
 function renderProfile() {
@@ -4977,10 +5071,8 @@ function renderProfile() {
 }
 
 // My brain › Overview (web): the ASCII brain turning above the name, the
-// numbers under it, then the year of training. The edit form is the old
-// identity card, which already knows how to save.
+// numbers under it, then the year of training. Edit profile opens a dialog.
 function renderBrainHero(userProfile, stats) {
-  if (profileEditorOpen) return renderProfileIdentity(userProfile, stats);
   const handle = normalizeProfileHandle(userProfile.handle);
   return `
     <div class="brain-hero">

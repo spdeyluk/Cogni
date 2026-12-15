@@ -6,7 +6,7 @@ getComputedStyle and screenshots on 2026-12-09/10. When something is not covered
 kled again rather than inventing.
 
 Everything below lives in `public/lab.css`, which loads **last** and wins. Behaviour hooks are in
-`src/app/main.js`. Cache-bust versions as of 2026-12-11: `lab.css?v=20261215-lab21`,
+`src/app/main.js`. Cache-bust versions as of 2026-12-11: `lab.css?v=20261215-lab22`,
 `landing-dots.js?v=20261210-dots7`, `ascii-brain.js?v=20261209-brain3`.
 
 ## Tokens
@@ -77,6 +77,12 @@ exercise sheet `min(640px, 100vw - 32px)` with `margin: max(16px, 6vh) auto auto
 - **Round summary** (`.session-summary-dialog`): eyebrow row + light 32px Done, score 64px/500,
   best badge as a mono tag, 3-col grid of `#1c1c1c` r16 stat cards. Test/Coins cards stay hidden
   (`[hidden]`, `[data-summary="test"]`, `.is-free [data-pass]`).
+- **Edit profile** (`dialog.profile-edit-dialog`, web, 2026-12-15): 440px; 20px/500 title + 32px
+  close; 64px avatar with a 36px "Upload photo" / "Change photo" ghost button and a "Remove" text
+  link; "Display name" label 14px/500 `#969daf` over a 44px r10 `#1c1c1c` field with a hairline
+  that brightens to 30% on focus; the handle as a muted hint; Cancel (`#262626`) + Save (light) as
+  two 40px buttons in a 2-col grid. Opens with a 200ms fade + 8px lift + 0.98 scale, closes with a
+  140ms fade. Replaces the inline swap of the My brain hero.
 - **Playlists dialog** (`.routine-load-dialog`): eyebrow "Playlists", title "Pick a playlist";
   cards are Exercises-page cards (`.routine-card.opp-card`) with tags (Preset / Yours + N
   exercises), name, blurb, footer (minutes, optional quiet Edit, light Start). The whole card is a

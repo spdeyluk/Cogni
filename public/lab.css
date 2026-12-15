@@ -1216,3 +1216,47 @@ html.mode-pro .site-rail .site-rail-handle { display: block; overflow: hidden; m
 html.mode-pro .site-rail .site-rail-handle[hidden] { display: none; }
 html.mode-pro .site-rail .site-rail-user-gear { opacity: 1 !important; transform: none !important; color: #5c5c5c !important; transition: color 150ms ease !important; }
 html.mode-pro .site-rail .site-rail-user:hover .site-rail-user-gear { color: #dcdee4 !important; }
+
+/* ---------------------------------------------------------------------------
+   Edit profile dialog (owner, 2026-12-15: replaces the inline swap of the
+   My brain hero). 440px, #161616, hairline, r16; fades and lifts in over
+   200ms, fades out over 140ms; 64px avatar with Upload / Change / Remove,
+   a 44px name field, Cancel + Save as two 40px buttons.
+   --------------------------------------------------------------------------- */
+@keyframes pe-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+@keyframes pe-out { to { opacity: 0; transform: translateY(4px) scale(0.98); } }
+@keyframes pe-fade-in { from { opacity: 0; } }
+@keyframes pe-fade-out { to { opacity: 0; } }
+html.mode-pro dialog.profile-edit-dialog { width: min(440px, calc(100vw - 32px)) !important; max-width: none !important; max-height: none !important; margin: auto !important; padding: 0 !important; border: 1px solid rgba(255, 255, 255, 0.08) !important; border-radius: 16px !important; background: #161616 !important; color: var(--text) !important; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45) !important; overflow: hidden; }
+html.mode-pro dialog.profile-edit-dialog[open] { animation: pe-in 200ms cubic-bezier(0.2, 0, 0, 1); }
+html.mode-pro dialog.profile-edit-dialog::backdrop { background: rgba(0, 0, 0, 0.6); backdrop-filter: none; animation: pe-fade-in 200ms ease; }
+html.mode-pro dialog.profile-edit-dialog.is-closing { animation: pe-out 140ms ease-in forwards; }
+html.mode-pro dialog.profile-edit-dialog.is-closing::backdrop { animation: pe-fade-out 140ms ease-in forwards; }
+html.mode-pro dialog.profile-edit-dialog .pe-card { display: grid; gap: 20px; padding: 24px; }
+html.mode-pro dialog.profile-edit-dialog .pe-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+html.mode-pro dialog.profile-edit-dialog .pe-head h2 { margin: 0 !important; font-size: 20px !important; font-weight: 500 !important; line-height: 1.25 !important; letter-spacing: 0 !important; color: #dcdee4 !important; }
+html.mode-pro dialog.profile-edit-dialog .pe-close { display: grid; place-items: center; width: 32px !important; height: 32px !important; min-height: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 10px !important; background: #1c1c1c !important; box-shadow: none !important; color: #969daf !important; cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
+html.mode-pro dialog.profile-edit-dialog .pe-close:hover { background: #262626 !important; color: #eff0f3 !important; }
+html.mode-pro dialog.profile-edit-dialog .pe-close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+html.mode-pro dialog.profile-edit-dialog .pe-photo { display: flex; align-items: center; gap: 16px; }
+html.mode-pro dialog.profile-edit-dialog .pe-avatar { display: grid; place-items: center; flex: none; width: 64px; height: 64px; overflow: hidden; border-radius: 50%; background: #2a2a2a; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); color: #dcdee4; font-size: 24px; font-weight: 500; }
+html.mode-pro dialog.profile-edit-dialog .pe-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+html.mode-pro dialog.profile-edit-dialog .pe-photo-actions { display: flex; align-items: center; gap: 14px; }
+html.mode-pro dialog.profile-edit-dialog :is(.pe-ghost, .pe-save) { display: inline-flex; align-items: center; justify-content: center; height: 40px !important; min-height: 0 !important; padding: 0 16px !important; border: 0 !important; border-radius: 10px !important; box-shadow: none !important; font-size: 15px !important; font-weight: 500 !important; letter-spacing: 0.01em !important; cursor: pointer; transition: background-color 150ms ease, transform 120ms ease; }
+html.mode-pro dialog.profile-edit-dialog .pe-ghost { background: #262626 !important; color: #eff0f3 !important; }
+html.mode-pro dialog.profile-edit-dialog .pe-ghost:hover { background: #2e2e2e !important; }
+html.mode-pro dialog.profile-edit-dialog .pe-save { background: var(--btn-fill) !important; color: var(--btn-text) !important; }
+html.mode-pro dialog.profile-edit-dialog .pe-save:hover { background: var(--btn-fill-hover) !important; }
+html.mode-pro dialog.profile-edit-dialog :is(.pe-ghost, .pe-save):active { transform: scale(0.97); }
+html.mode-pro dialog.profile-edit-dialog .pe-photo .pe-ghost { height: 36px !important; padding: 0 14px !important; font-size: 14px !important; }
+html.mode-pro dialog.profile-edit-dialog .pe-link { padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; color: #969daf !important; font-size: 14px !important; font-weight: 500 !important; cursor: pointer; transition: color 150ms ease; }
+html.mode-pro dialog.profile-edit-dialog .pe-link:hover { color: #eff0f3 !important; }
+html.mode-pro dialog.profile-edit-dialog .pe-field { display: grid; gap: 8px; margin: 0; }
+html.mode-pro dialog.profile-edit-dialog .pe-field > span { font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; color: #969daf; }
+html.mode-pro dialog.profile-edit-dialog .pe-field input { width: 100%; height: 44px !important; padding: 0 14px !important; border: 0 !important; border-radius: 10px !important; background: #1c1c1c !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08) !important; color: #eff0f3 !important; font: inherit; font-size: 15px !important; outline: none !important; transition: box-shadow 150ms ease; }
+html.mode-pro dialog.profile-edit-dialog .pe-field input:focus { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3) !important; }
+html.mode-pro dialog.profile-edit-dialog .pe-hint { margin: -12px 0 0 !important; font-size: 13px; line-height: 1.4; color: var(--muted); }
+html.mode-pro dialog.profile-edit-dialog .pe-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  html.mode-pro dialog.profile-edit-dialog[open], html.mode-pro dialog.profile-edit-dialog::backdrop { animation: none; }
+}
