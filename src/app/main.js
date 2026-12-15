@@ -5129,14 +5129,13 @@ function brainAgeEstimate() {
 // Between Edit profile and Activity: the measurement, sold by one number. The
 // brain age stays blurred (digits rolling under the blur) until a sitting and
 // an age band exist; after that it shows the estimate and offers a retake.
-// The measurement box's small sibling in the top bar (owner, 2026-12-15): on
-// every page but My brain, the same travelling-light ring around the brain age.
-// Blurred with rolling digits until a sitting and the age band reveal it; then
-// it shows the number and opens My brain.
+// The measurement box's floating sibling (owner, 2026-12-15): on every page but
+// My brain, a card in the bottom-right corner with the same travelling-light
+// ring. The brain age sits blurred with rolling digits until a sitting and the
+// age band reveal it; then it shows the number and opens My brain. CSS hides it
+// on the landing, in exercises and during the test.
 function syncBrainChip(railTab) {
-  const host = document.querySelector("#site-topbar-right");
-  if (!host) return;
-  let chip = host.querySelector(".bm-chip");
+  let chip = document.querySelector(".bm-float");
   const show = cogniUiMode === "pro" && !!authUser && iqTestAvailable() && railTab !== "brain";
   if (!show) { chip?.remove(); return; }
   const estimate = loadCatSessions().length ? brainAgeEstimate() : null;
@@ -5145,20 +5144,29 @@ function syncBrainChip(railTab) {
   if (!chip) {
     chip = document.createElement("button");
     chip.type = "button";
-    chip.className = "bm-chip";
+    chip.className = "bm-float";
     chip.addEventListener("click", () => {
       if (chip.dataset.state === "locked") showAssessments();
       else document.querySelector('[data-site-tab="brain"]')?.click();
     });
-    host.prepend(chip);
+    document.body.appendChild(chip);
   }
   const reel = (offset) => `<span class="bm-reel" style="--bm-delay:${offset}s"><span>0 1 2 3 4 5 6 7 8 9 0</span></span>`;
   const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>';
   chip.dataset.state = state;
   chip.setAttribute("aria-label", estimate ? `Brain age ${estimate.age}. Open My brain` : "Reveal your brain age: take the measurement");
-  chip.innerHTML = estimate
-    ? `<span class="bm-chip-body"><span class="bm-chip-label">Brain age</span><strong class="bm-chip-age">${estimate.age}</strong>${arrow}</span>`
-    : `<span class="bm-chip-body"><span class="bm-chip-label">Brain age</span><strong class="bm-chip-age is-blurred" aria-hidden="true">${reel(-3.5)}${reel(-8.9)}</strong><span class="bm-chip-go">Reveal${arrow}</span></span>`;
+  const age = estimate
+    ? `<strong class="bm-float-age">${estimate.age}</strong>`
+    : `<strong class="bm-float-age is-blurred" aria-hidden="true">${reel(-3.5)}${reel(-8.9)}</strong>`;
+  chip.innerHTML = `
+    <span class="bm-float-glow" aria-hidden="true"></span>
+    <span class="bm-float-body">
+      <span class="bm-float-tile">${age}</span>
+      <span class="bm-float-text">
+        <span class="bm-float-label">Brain age</span>
+        <span class="bm-float-cta">${estimate ? "Open My brain" : "Reveal yours"}${arrow}</span>
+      </span>
+    </span>`;
 }
 
 function renderBrainPromo() {

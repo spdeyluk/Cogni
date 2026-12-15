@@ -6,7 +6,7 @@ getComputedStyle and screenshots on 2026-12-09/10. When something is not covered
 kled again rather than inventing.
 
 Everything below lives in `public/lab.css`, which loads **last** and wins. Behaviour hooks are in
-`src/app/main.js`. Cache-bust versions as of 2026-12-11: `lab.css?v=20261215-lab22`,
+`src/app/main.js`. Cache-bust versions as of 2026-12-11: `lab.css?v=20261215-lab23`,
 `landing-dots.js?v=20261210-dots7`, `ascii-brain.js?v=20261209-brain3`.
 
 ## Tokens
@@ -112,10 +112,12 @@ two digit reels blurred 6px (GPU-promoted) that rest 0.42 s then glide 0.98 s wi
 measurement", 20px/500 title, one 15px line of copy. CTA: 40px light pill, label + 16px arrow
 that slides 3px on hover, scale 0.97 on press ("Reveal my brain age" / "Measure again"). Under
 600px the CTA drops to a full-width row. Reduced motion stops both animations.
-Its small sibling, `.bm-chip` in `#site-topbar-right`, shows on every page but My brain: same
-ring at 10px radius with a 10px-blur halo, 33px body, "Brain age" + blurred reels + "Reveal →"
-(opens Measure), or "Brain age 47 →" once revealed (opens My brain); hidden under 600px. The
-ring variable is declared per element (it reads `--bm-angle`, so it cannot sit on :root). Do not reuse the
+Its floating sibling, `.bm-float` (fixed, right 24px, bottom 40px), shows on every page but My
+brain and hides on the landing, in exercises and during the test: same ring at r16 with a 14px
+halo and a drop shadow, 60px `#262626` tile with a 28px number (blurred reels until revealed),
+"Brain age" over "Reveal yours →" (opens Measure) or "Open My brain →"; lifts 2px on hover,
+fades up on arrival; hidden under 600px. The ring variable is declared per element (it reads
+`--bm-angle`, so it cannot sit on :root). Do not reuse the
 ring elsewhere.
 
 ## Page grammars

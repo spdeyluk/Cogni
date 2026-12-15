@@ -17,7 +17,7 @@ Newest first inside each section. Dates are absolute.
   Between Edit profile and Activity sits the **measurement box** (a short strip, full Activity
   width, grey border with a travelling light): a blurred, rolling "Brain age" tile that a sitting reveals,
   one line of copy, "Reveal my brain age →" / "Measure again" on the right. Every other page has
-  a small version in the top bar's right corner (`.bm-chip`, same ring). Brain age = `brainAgeEstimate()` in main.js.
+  a floating card in the bottom-right corner (`.bm-float`, same ring). Brain age = `brainAgeEstimate()` in main.js.
   Measure = the adaptive IQ test (unchanged inside). Progress = training record per exercise.
 - **Exercises** (`/exercises`): kled "opportunities" grid. Domain chips filter; the "+ Playlists"
   button (outlined, reads as create, 2026-12-15)
