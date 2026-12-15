@@ -6,7 +6,7 @@ getComputedStyle and screenshots on 2026-12-09/10. When something is not covered
 kled again rather than inventing.
 
 Everything below lives in `public/lab.css`, which loads **last** and wins. Behaviour hooks are in
-`src/app/main.js`. Cache-bust versions as of 2026-12-11: `lab.css?v=20261215-lab18`,
+`src/app/main.js`. Cache-bust versions as of 2026-12-11: `lab.css?v=20261215-lab19`,
 `landing-dots.js?v=20261210-dots7`, `ascii-brain.js?v=20261209-brain3`.
 
 ## Tokens
@@ -101,8 +101,10 @@ light travelling round it once per 6 s via the registered property `--bm-angle` 
 version was a rainbow; owner: too colourful). The same gradient blurred 16px at 30% opacity sits
 behind it as a halo, so the glow follows the light (`.bm-glow`). Body `#1c1c1c` r14.5, padding 18/24, one row:
 figure | text | CTA. Figure: `#222` r12 tile, 13px "Brain age" label, 40px number; untested it is
-two digit reels blurred 6px that rest then snap every 1.4 s (offset delays). Text: eyebrow
-"Cognitive measurement", 20px/500 title, one 15px line of copy. CTA: 40px light pill. Under
+two digit reels blurred 6px (GPU-promoted) that rest 0.42 s then glide 0.98 s with
+`cubic-bezier(0.45, 0, 0.55, 1)` every 1.4 s (offset delays). Text: eyebrow "Cognitive
+measurement", 20px/500 title, one 15px line of copy. CTA: 40px light pill, label + 16px arrow
+that slides 3px on hover, scale 0.97 on press ("Reveal my brain age" / "Measure again"). Under
 600px the CTA drops to a full-width row. Reduced motion stops both animations. Do not reuse the
 ring elsewhere.
 

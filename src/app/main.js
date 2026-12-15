@@ -1611,238 +1611,10 @@ function openPricingModal() {
   if (dialog && typeof dialog.showModal === "function" && !dialog.open) dialog.showModal();
 }
 
-// A short, persuasive intro shown once on the web after a fresh sign-in, before
-// the user lands on Home. Motivational framing only — no fabricated citations.
-const WEB_ONBOARDING_KEY = "cogni.webOnboarding.v1";
-function hasSeenWebOnboarding() {
-  try { return localStorage.getItem(WEB_ONBOARDING_KEY) === "1"; } catch { return false; }
-}
-function markWebOnboardingSeen() {
-  try { localStorage.setItem(WEB_ONBOARDING_KEY, "1"); } catch { /* private mode */ }
-  // The intro is gone a moment later; the due-test card may follow it.
-  scheduleIqDueOverlay(2600);
-}
-
-// The post-sign-in intro. Two quick questions first (what to work on, minutes
-// a day: they build the Plan's road), then a short kinetic text piece. One thought per screen,
-// a line or two each, in the serif — words land fast, the thought holds a beat,
-// then it leaves upward and the next one comes in. It makes the case for
-// training the mind (machines took the physical work, so we built the gym; AI is
-// taking the thinking), then ends on the test picker. A click, Space or → skips
-// ahead, ← goes back, Skip jumps to the end. *word* marks an italic emphasis.
-const WEB_ONBOARDING_BEATS = [
-  { lines: ["Machines took over our *physical* work."], hold: 1500 },
-  { lines: ["So we built gyms."], hold: 1500 },
-  { lines: ["Now AI is taking over our *thinking*."], hold: 1600 },
-  { lines: ["So we built *Cogni*."], hold: 2000, brand: true }
-];
-const WEB_ONBOARDING_WORD_MS = 55;  // stagger between words
-const WEB_ONBOARDING_LEAD_MS = 140;  // before the first word, while the last thought fades
-const WEB_ONBOARDING_LINE_GAP = 5; // word-slots of pause between lines
-
-function webOnboardingFirstName() {
-  return String(onboardingAnswers.name || "").trim().split(/\s+/)[0] || "";
-}
-
-// One beat as markup: every word its own span with a staggered delay, lines
-// stacked, with a breath between lines. Returns the slot count for timing.
-function webOnboardingBeatHtml(beat) {
-  let slot = 0;
-  const lines = beat.lines.map((line, lineNo) => {
-    if (lineNo > 0) slot += WEB_ONBOARDING_LINE_GAP;
-    const words = line.split(/\s+/).filter(Boolean).map((raw) => {
-      const em = /^\*[^*]+\*[.,!?]*$/.test(raw);
-      const text = escapeHtml(raw.replace(/\*/g, ""));
-      return `<span class="ob-w" style="--i:${slot++}">${em ? `<em>${text}</em>` : text}</span>`;
-    });
-    return `<span class="ob-line">${words.join(" ")}</span>`;
-  });
-  return { html: lines.join(""), slots: slot };
-}
-
-function webOnboardingReduceMotion() {
+// True when the person asked for less motion (OS setting or the in-app switch).
+function uiReduceMotion() {
   return document.documentElement.classList.contains("reduce-motion")
     || !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-}
-
-function showWebOnboarding(onDone = () => {}) {
-  if (document.querySelector("#web-onboarding")) return;
-  const overlay = document.createElement("div");
-  overlay.className = "web-onboarding";
-  overlay.id = "web-onboarding";
-  overlay.setAttribute("role", "dialog");
-  overlay.setAttribute("aria-modal", "true");
-  overlay.innerHTML = `
-    <div class="web-onboarding-inner">
-      <header class="web-onboarding-top">
-        <span class="web-onboarding-brand"><img src="assets/brand/logo-brain.png" alt="">Cogni</span>
-        <button type="button" class="web-onboarding-skip" data-onboard-skip>Skip</button>
-      </header>
-      <div class="web-onboarding-stage" id="web-onboarding-stage"></div>
-    </div>`;
-  const stage = overlay.querySelector("#web-onboarding-stage");
-  const skip = overlay.querySelector("[data-onboard-skip]");
-  const beats = WEB_ONBOARDING_BEATS;
-  // Slides: the thoughts, then the test picker. What to improve on is asked
-  // right after the first test (runPlanSurvey), once there is a score.
-  const firstBeat = 0;
-  const pickerAt = firstBeat + beats.length;
-  const total = pickerAt + 1;
-  let index = 0;
-  const onBeat = () => index >= firstBeat && index < pickerAt;
-  let timer = null;
-  // The test is a deliberate pick: neither battery is selected until the person
-  // chooses, and Start stays off until then.
-  let picked = null;
-  const clearTimer = () => { window.clearTimeout(timer); timer = null; };
-  const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>';
-
-  const startLabelFor = (choice) => choice === "mini" ? "Start the Mini test" : choice === "full" ? "Start the IQ test" : "Start the test";
-  // The black selection box is the one thing that moves when the pick changes.
-  // It is placed from the active button's box; the first pick fades it in in
-  // place, later picks slide it.
-  const placeThumb = (animate = true) => {
-    const group = stage.querySelector(".ob-battery");
-    const thumb = group?.querySelector(".ob-thumb");
-    if (!group || !thumb) return;
-    const active = group.querySelector("[data-battery].active");
-    if (!active) { group.classList.remove("has-pick"); return; }
-    const settle = !animate || !group.classList.contains("has-pick");
-    if (settle) thumb.style.transition = "none";
-    thumb.style.setProperty("--x", `${active.offsetLeft}px`);
-    thumb.style.setProperty("--w", `${active.offsetWidth}px`);
-    if (settle) { void thumb.offsetWidth; thumb.style.transition = ""; }
-    group.classList.add("has-pick");
-  };
-  const thumbWatcher = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => placeThumb(false));
-  const pickerHtml = () => {
-    if (iqTestAvailable()) {
-      return `
-        <div class="web-onboarding-slide ob-cta">
-          <p class="web-onboarding-eyebrow">Your baseline</p>
-          <h2 class="web-onboarding-title">Measure your mind.</h2>
-          <p class="web-onboarding-body">Pick a test. One sitting gives you an IQ score, and a report that shows what to train.</p>
-          <div class="seg-sliding iq-battery ob-battery${picked ? " has-pick" : ""}" role="radiogroup" aria-label="Which test"><i class="ob-thumb" aria-hidden="true"></i>${measureBatteryChoiceHtml(picked ?? "")}</div>
-        </div>
-        <div class="web-onboarding-footer">
-          <div class="web-onboarding-actions">
-            <button type="button" class="web-onboarding-later" data-onboard-finish>Look around first</button>
-            <button type="button" class="web-onboarding-next" data-onboard-start ${picked ? "" : "disabled"}><span data-onboard-start-label>${startLabelFor(picked)}</span>${arrow}</button>
-          </div>
-        </div>`;
-    }
-    return `
-      <div class="web-onboarding-slide ob-cta">
-        <p class="web-onboarding-eyebrow">Welcome to Cogni</p>
-        <h2 class="web-onboarding-title">You're in.</h2>
-        <p class="web-onboarding-body">The IQ test is being calibrated and opens soon. Until then every exercise is open — free, at every difficulty.</p>
-      </div>
-      <div class="web-onboarding-footer">
-        <div class="web-onboarding-actions">
-          <button type="button" class="web-onboarding-next" data-onboard-finish>Open Exercises${arrow}</button>
-        </div>
-      </div>`;
-  };
-
-
-  let shownAt = 0;
-  const render = () => {
-    clearTimer();
-    const onPicker = index >= pickerAt;
-    if (skip) skip.hidden = onPicker;
-    if (onPicker) {
-      stage.innerHTML = pickerHtml();
-      placeThumb(false);
-      const group = stage.querySelector(".ob-battery");
-      if (group && thumbWatcher) thumbWatcher.observe(group);
-      return;
-    }
-    const beat = beats[index - firstBeat];
-    const { html, slots } = webOnboardingBeatHtml(beat);
-    // The thought on screen fades out while the new one rises in: a crossfade,
-    // not a cut. Anything that is not a thought (the picker) is cleared.
-    for (const node of [...stage.children]) {
-      if (!node.classList.contains("ob-beat")) { node.remove(); continue; }
-      if (node.classList.contains("is-out")) continue;
-      node.classList.add("is-out");
-      window.setTimeout(() => node.remove(), 700);
-    }
-    const next = document.createElement("div");
-    next.className = `ob-beat${beat.brand ? " is-brand" : ""}`;
-    next.innerHTML = `<p>${html}</p>`;
-    stage.appendChild(next);
-    shownAt = Date.now();
-    const enterMs = WEB_ONBOARDING_LEAD_MS + slots * WEB_ONBOARDING_WORD_MS + 900;
-    timer = window.setTimeout(() => go(index + 1), enterMs + (beat.hold ?? 1600));
-  };
-  const go = (next) => { index = Math.max(0, Math.min(total - 1, next)); render(); };
-  // A tap in the first moments of a thought is ignored, so a double click
-  // cannot skip two at once.
-  const leave = (next) => {
-    if (Date.now() - shownAt < 350) return;
-    go(next);
-  };
-  // Timers stop while the tab is hidden, so nothing plays to an empty room.
-  const onVisibility = () => {
-    if (document.hidden) { clearTimer(); return; }
-    if (onBeat() && !timer) timer = window.setTimeout(() => leave(index + 1), 1200);
-  };
-  const finish = (result = {}) => {
-    clearTimer();
-    thumbWatcher?.disconnect();
-    markWebOnboardingSeen();
-    document.documentElement.classList.remove("web-onboarding-open");
-    document.removeEventListener("keydown", onKey);
-    document.removeEventListener("visibilitychange", onVisibility);
-    onDone(result);
-    overlay.classList.add("is-leaving");
-    window.setTimeout(() => overlay.remove(), 220);
-  };
-  overlay.addEventListener("click", (event) => {
-    if (event.target.closest("[data-onboard-skip]")) { go(pickerAt); return; }
-    if (onBeat()) { leave(index + 1); return; }
-    const battery = event.target.closest("[data-battery]");
-    if (battery) {
-      picked = battery.dataset.battery;
-      setMeasureBatteryChoice(picked);
-      // Switched in place: nothing re-renders, only the selection box moves.
-      for (const button of stage.querySelectorAll("[data-battery]")) {
-        const on = button === battery;
-        button.classList.toggle("active", on);
-        button.setAttribute("aria-pressed", String(on));
-      }
-      const start = stage.querySelector("[data-onboard-start]");
-      if (start) {
-        start.disabled = false;
-        const label = start.querySelector("[data-onboard-start-label]");
-        if (label) label.textContent = startLabelFor(picked);
-      }
-      placeThumb(true);
-      return;
-    }
-    if (event.target.closest("[data-onboard-start]")) { if (picked) finish({ start: true }); return; }
-    // "Look around first" opens Exercises: somewhere to be useful right away.
-    if (event.target.closest("[data-onboard-finish]")) { finish({ start: false, explore: true }); }
-  });
-  // Keys work wherever focus is. Enter on a focused button is left to the
-  // button's own click.
-  const onKey = (event) => {
-    if (!overlay.isConnected || !document.querySelector("#web-onboarding")) { document.removeEventListener("keydown", onKey); return; }
-    if (event.target.closest?.("input, textarea")) return;
-    if (event.key === "ArrowLeft" && index > 0) { event.preventDefault(); go(index - 1); return; }
-    if ((event.key === "Enter" || event.key === " ") && event.target.closest?.("button")) return;
-    if (event.key === "ArrowRight" || event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      if (onBeat()) { leave(index + 1); return; }
-      const next = stage.querySelector("[data-ob-continue], [data-onboard-start], [data-onboard-finish]");
-      if (next && !next.disabled) next.click();
-    }
-  };
-  document.addEventListener("keydown", onKey);
-  document.addEventListener("visibilitychange", onVisibility);
-  render();
-  document.documentElement.classList.add("web-onboarding-open");
-  document.body.appendChild(overlay);
 }
 
 // Blur a whole page and lay an upgrade card over it for free-tier users, reusing
@@ -5289,7 +5061,7 @@ function renderBrainPromo() {
       ? "Your next measurement asks your age once, then reveals it."
       : `A ${miniMinutes}-minute adaptive test of reasoning, memory and speed.`;
     age = `<strong class="bm-age is-blurred" aria-hidden="true">${reel(-3.5)}${reel(-8.9)}</strong>`;
-    cta = tested ? "Measure again" : "Take the measurement";
+    cta = "Reveal my brain age";
   }
   return `
     <section class="brain-measure" aria-label="Cognitive measurement">
@@ -5304,7 +5076,7 @@ function renderBrainPromo() {
           <h2>${title}</h2>
           <p class="bm-copy">${copy}</p>
         </div>
-        <button class="bm-cta" data-profile-take-test type="button">${cta}</button>
+        <button class="bm-cta" data-profile-take-test type="button">${cta}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
       </div>
     </section>
   `;
@@ -6392,7 +6164,6 @@ function showLanding() {
 
 function enterApp() {
   document.documentElement.classList.remove("landing-active");
-  syncWebFunnel();
 }
 
 // Set when the gate is opened from a landing-page button, so onAuthenticated
@@ -6793,7 +6564,15 @@ Storage.prototype.setItem = function setItemWithSyncFlag(key, value) {
 
 function startSyncLoop() {
   window.setInterval(() => { if (authSyncDirty) pushSyncState(); }, 6000);
-  document.addEventListener("visibilitychange", () => { if (document.hidden && authSyncDirty) pushSyncState(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { if (authSyncDirty) pushSyncState(); return; }
+    // A tab left open (a phone browser resumes without reloading) would otherwise
+    // push its old snapshot over a newer one written elsewhere, e.g. an account
+    // reset. Coming back into view with nothing unsynced, it pulls first; never
+    // in the middle of an exercise or a test.
+    const shell = elements.appShell;
+    if (!authSyncDirty && !authSyncing && !shell?.classList.contains("game-active") && !shell?.classList.contains("cat-immersive")) pullSyncState();
+  });
   // Best-effort final flush. sendBeacon can't carry the Supabase auth header,
   // so this is a normal request that may not finish; the 6s interval and the
   // visibilitychange flush above are what actually keep state current.
@@ -6907,20 +6686,6 @@ function bootWebIntoSignIn() {
   finalizeBootAsLanding();
 }
 
-// The web onboarding funnel: a signed-in visitor who has answered the onboarding
-// questions but not yet taken a test is funnelled straight to it — no rail, no
-// switch, no other navigation — until the first sitting exists. Once they have a
-// result the funnel lifts and the full dashboard (rail included) appears.
-function webFunnelActive() {
-  return cogniUiMode === "pro"
-    && !!authUser && (!guestMode || testerMode())
-    && hasSeenWebOnboarding()
-    && loadCatSessions().length === 0;
-}
-function syncWebFunnel() {
-  document.documentElement.classList.toggle("web-funnel", webFunnelActive());
-}
-
 function onAuthenticated() {
   hideAuthGate();
   hideSignInFirst();
@@ -6943,27 +6708,6 @@ function onAuthenticated() {
   // First launch on mobile: the story onboarding runs before the app.
   if (needsOnboarding()) {
     showOnboarding();
-    return;
-  }
-  // First launch on web: Google sign-in is done, so now the onboarding questions,
-  // then the test funnel. Nothing else is reachable until the first test is taken.
-  const replayOnboarding = takeOnboardingReplay();
-  if (cogniUiMode === "pro" && (!guestMode || testerMode()) && (!hasSeenWebOnboarding() || replayOnboarding)) {
-    renderAccountMenu();
-    enterApp();
-    applyingRoute = true;
-    showAssessments();
-    applyingRoute = false;
-    if (window.location.pathname !== routeTabToPath.assessments) {
-      history.replaceState({ tab: "assessments" }, "", routeTabToPath.assessments);
-    }
-    routerReady = true;
-    showWebOnboarding(({ start, explore } = {}) => {
-      syncWebFunnel();
-      if (explore) showExerciseHub(); else landFrontDoor();
-      if (start) window.setTimeout(beginFirstMeasurement, 80);
-    });
-    handleCheckoutReturn();
     return;
   }
   renderAccountMenu();
@@ -6999,14 +6743,9 @@ function onAuthenticated() {
   if (justSignedIn && cogniUiMode === "pro") {
     // A brand-new sign-in / sign-up always lands on Home, which surfaces the
     // big "take the IQ test" nudge, rather than dropping into a deep-linked tab.
-    // First-timers see a short "why cognition matters" intro over Home first.
     pendingLandingDestination = null;
     landFrontDoor();
     landedPath = iqTestAvailable() ? routeTabToPath.assessments : routeTabToPath.exercises;
-    // Never let the intro blank the app: the front door is already rendered underneath.
-    try {
-      if (!hasSeenWebOnboarding()) showWebOnboarding(({ start, explore } = {}) => { syncWebFunnel(); if (explore) showExerciseHub(); if (start) window.setTimeout(beginFirstMeasurement, 80); });
-    } catch { markWebOnboardingSeen(); }
   } else if (pendingLandingDestination === "assessments") {
     pendingLandingDestination = null;
     showAssessments();
@@ -8840,7 +8579,7 @@ async function persistSurveyResponse(answers, run) {
 
 initSurvey({
   escapeHtml,
-  reduceMotion: webOnboardingReduceMotion,
+  reduceMotion: uiReduceMotion,
   persist: persistSurveyResponse,
   // The email field is prefilled from the account; a guest tester types one.
   accountEmail: () => (guestMode || authUser?.provider === "guest") ? "" : (authUser?.email || ""),
@@ -8859,7 +8598,6 @@ initReferral({
 });
 captureReferralCode();
 captureLobbyCode();
-captureOnboardingFlag();
 captureTesterFlag();
 syncTesterBadge();
 
@@ -9676,7 +9414,6 @@ function renderMeasurementSales() {
   const host = document.querySelector("#measure-offers");
   if (!host) return;
   const battery = batteryById(measureBatteryChoice);
-  const total = battery.subtests.length;
   const minutes = batteryMinutes(battery.id);
   const miniMinutes = batteryMinutes("mini");
   const available = iqTestAvailable();
@@ -9687,19 +9424,8 @@ function renderMeasurementSales() {
   const step = (n, title, body) =>
     `<li class="iq-step"><span class="iq-step-n">${n}</span><h3>${escapeHtml(title)}</h3><p>${escapeHtml(body)}</p></li>`;
 
-  // In the onboarding funnel the hero is the "you're all set, now take it" screen
-  // (no rail, no nav). Personalise it with the name from the onboarding questions.
-  const funnel = webFunnelActive();
-  let firstName = (onboardingAnswers.name || "").trim().split(/\s+/)[0];
-  if (!firstName) {
-    try { firstName = (JSON.parse(localStorage.getItem(onboardingAnswersKey))?.name || "").trim().split(/\s+/)[0]; } catch { /* ignore */ }
-  }
-  const title = funnel
-    ? (firstName ? `You're all set, ${escapeHtml(firstName)}.` : "You're all set.")
-    : "Your mind.<br>Improved.";
-  const lede = funnel
-    ? `One sitting sets your baseline — ${total} short subtests across the six core abilities. Take them now; you'll get a composite score and a full breakdown at the end.`
-    : `Nine short subtests across six abilities — or the Mini, the same six abilities in about ${miniMinutes} minutes. Get your IQ, the score behind every ability, and see how it changes over time.`;
+  const title = "Your mind.<br>Improved.";
+  const lede = `Nine short subtests across six abilities — or the Mini, the same six abilities in about ${miniMinutes} minutes. Get your IQ, the score behind every ability, and see how it changes over time.`;
   const ctaLabel = !available ? "Not open yet" : locked ? "Unlock the IQ test" : "Take the IQ test";
   const note = !available
     ? "The IQ test is being calibrated and opens to everyone soon."
@@ -9714,14 +9440,14 @@ function renderMeasurementSales() {
       <div class="seg-sliding iq-battery" id="sales-battery" role="radiogroup" aria-label="Which test">${measureBatteryChoiceHtml(battery.id)}</div>
       <div class="iq-hero-actions">
         <button class="sales-cta" id="sales-start" type="button" ${available ? "" : "disabled"}>${ctaLabel}${available ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>' : ""}</button>
-        ${funnel ? "" : `<button class="iq-link" id="sales-how" type="button">See how it works</button>`}
+        <button class="iq-link" id="sales-how" type="button">See how it works</button>
       </div>
       <p class="sales-note">${note}</p>
       ${locked ? `<div data-referral-host="compact">${referralPanelHtml({ compact: true })}</div>` : ""}
       ${iqCompareHtml()}
     </div>
 
-    ${funnel ? "" : iqPreviewHtml()}
+    ${iqPreviewHtml()}
 
     <section class="sales-section" id="sales-how-section">
       <h3 class="sales-section-title">How it works</h3>
@@ -9917,9 +9643,6 @@ function renderMeasureCats() {
 }
 
 function renderMeasurePicker(selectedId) {
-  // The funnel lifts the instant a result exists, so re-evaluate it on every
-  // measure render (this is the path the first completed sitting flows through).
-  syncWebFunnel();
   const attempt = loadMeasureAttempt();
   // A visitor with nothing measured and nothing started gets the sales page.
   // Pressing "Take the IQ test" starts the attempt, and from then on the
@@ -11437,17 +11160,6 @@ function webPlanUnlocked() {
 // Preview hook: ?onboarding=1 replays the post-sign-in walk once on the next
 // authenticated boot, without touching the seen flag — for checking copy and
 // visuals on a real account.
-function captureOnboardingFlag() {
-  if (new URLSearchParams(window.location.search).get("onboarding") !== "1") return;
-  try { sessionStorage.setItem("cogni.replayOnboarding", "1"); } catch { /* no sessionStorage */ }
-}
-function takeOnboardingReplay() {
-  try {
-    const want = sessionStorage.getItem("cogni.replayOnboarding") === "1";
-    if (want) sessionStorage.removeItem("cogni.replayOnboarding");
-    return want;
-  } catch { return false; }
-}
 // Tester hook: ?tester=1 makes the sign-in buttons work without an account.
 // Kept in localStorage, so it holds for every tab of the window (a private
 // window forgets it when it closes); a chip shows while it is on. "Continue with Google" and the email form enter as a local guest who
@@ -11647,9 +11359,7 @@ function enterAsTester({ resume = false } = {}) {
   if (resume) { enterAsGuest(); return; }
   let synced = false;
   try { synced = Boolean(localStorage.getItem(authSyncedAtKey)); } catch { /* private mode */ }
-  if (synced) {
-    try { sessionStorage.setItem("cogni.replayOnboarding", "1"); } catch { /* no sessionStorage */ }
-  } else {
+  if (!synced) {
     try {
       // Only the account-synced keys: the one-time reset marker and the other
       // device-local tokens stay, or reset-local-data.js would clear the tab
@@ -11742,15 +11452,15 @@ function iqSittingThisMonth() {
 // The IQ tab carries a light sweep while the month has no sitting yet; CSS hides
 // it on the IQ page itself.
 function syncIqDue() {
-  const due = cogniUiMode === "pro" && !!authUser && iqTestAvailable() && !iqSittingThisMonth();
+  const due = cogniUiMode === "pro" && !!authUser && iqTestAvailable() && loadCatSessions().length > 0 && !iqSittingThisMonth();
   document.documentElement.classList.toggle("iq-due", due);
 }
 
 // The due-test card (2026-11-27). A member with a sitting on record but none
 // this month, anywhere but the IQ page, gets one card a day in the test's own
 // teal-to-blue: "Take the test" opens the IQ page, "Not now" waits for
-// tomorrow. (A member with no sitting at all is already funnelled to the
-// test, so the card never shows over nothing.) ?iqdue=1 previews it.
+// tomorrow. A member with no sitting at all never gets it (owner, 2026-12-15:
+// the My brain measurement box invites the first test). ?iqdue=1 previews it.
 const IQ_DUE_NUDGE_KEY = "cogni.iqDueNudge.v1";
 let iqDueTimer = 0;
 function scheduleIqDueOverlay(delay = 1400) {
@@ -11777,14 +11487,11 @@ function iqDueOverlayAllowed() {
 function maybeShowIqDueOverlay() {
   if (!iqDueOverlayAllowed()) return;
   const dialog = ensureIqDueDialog();
-  const sittings = loadCatSessions().length;
   const month = new Date().toLocaleString("en", { month: "long" });
   const minutes = batteryMinutes("mini");
-  dialog.querySelector(".iq-due-eyebrow").textContent = sittings ? `${month} sitting` : "Your first sitting";
-  dialog.querySelector("#iq-due-title").textContent = sittings ? `Your ${month} IQ test is due` : "You haven't taken your IQ test yet";
-  dialog.querySelector(".iq-due-sub").textContent = sittings
-    ? `One sitting a month keeps your score and your plan honest. The Mini takes about ${minutes} minutes.`
-    : `Six abilities, one score, and a report that shows what to train. The Mini takes about ${minutes} minutes.`;
+  dialog.querySelector(".iq-due-eyebrow").textContent = `${month} sitting`;
+  dialog.querySelector("#iq-due-title").textContent = `Your ${month} IQ test is due`;
+  dialog.querySelector(".iq-due-sub").textContent = `One sitting a month keeps your score and your plan honest. The Mini takes about ${minutes} minutes.`;
   if (!iqDuePreview()) {
     try { localStorage.setItem(IQ_DUE_NUDGE_KEY, new Date().toISOString().slice(0, 10)); } catch { /* private mode */ }
   }
