@@ -630,7 +630,7 @@ html.mode-pro .summary-pass h3 {
 html.mode-pro .summary-pass p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--text-2); }
 html.mode-pro .summary-pass-cta { margin-top: 6px; padding: 11px 18px !important; font-size: 14px !important; justify-self: start; }
 
-/* Pricing → Cogni Pass. One short list, the price, the button, a footer row. */
+/* Pricing → Cogni Pro. One short list, the price, the button, a footer row. */
 html.mode-pro .pricing-dialog .paywall-hero,
 html.mode-pro .pricing-dialog .paywall-timeline,
 html.mode-pro .pricing-dialog .pricing-billing,

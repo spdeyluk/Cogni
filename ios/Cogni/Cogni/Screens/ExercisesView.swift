@@ -148,14 +148,14 @@ private struct ExerciseSheet: View {
                 .cogniCard(padding: 14)
                 Spacer()
                 if locked {
-                    Label("Part of Cogni Pass. Four exercises stay free.", systemImage: "lock.fill")
+                    Label("Part of Cogni Pro. Four exercises stay free.", systemImage: "lock.fill")
                         .font(.footnote)
                         .foregroundStyle(.muted)
                 }
                 Button {
                     if locked { model.requestPass(afterDismiss: true); dismiss() } else { showResult = true }
                 } label: {
-                    Label(locked ? "Get Cogni Pass" : "Start", systemImage: locked ? "lock.fill" : "arrow.right")
+                    Label(locked ? "Get Cogni Pro" : "Start", systemImage: locked ? "lock.fill" : "arrow.right")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.cogniPill)
@@ -291,7 +291,7 @@ private struct CreateRoutineRow: View {
                     .background(.primary.opacity(0.05), in: .rect(cornerRadius: 13, style: .continuous))
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Create a routine").font(.labHeading)
-                    Text(locked ? "Your own training stacks, with Cogni Pass." : "Your own training stack, block by block.")
+                    Text(locked ? "Your own training stacks, with Cogni Pro." : "Your own training stack, block by block.")
                         .font(.subheadline)
                         .foregroundStyle(.muted)
                 }
@@ -358,7 +358,7 @@ private struct RoutineSheet: View {
                     }
                     .cogniCard(padding: 14)
                     if locked {
-                        Label("This routine is part of Cogni Pass. The Daily detox is free.", systemImage: "lock.fill")
+                        Label("This routine is part of Cogni Pro. The Daily detox is free.", systemImage: "lock.fill")
                             .font(.footnote)
                             .foregroundStyle(.muted)
                     }
@@ -366,7 +366,7 @@ private struct RoutineSheet: View {
                         if locked { model.requestPass(afterDismiss: true) }
                         dismiss()
                     } label: {
-                        Label(locked ? "Get Cogni Pass" : "Start routine", systemImage: locked ? "lock.fill" : "arrow.right")
+                        Label(locked ? "Get Cogni Pro" : "Start routine", systemImage: locked ? "lock.fill" : "arrow.right")
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.cogniPill)

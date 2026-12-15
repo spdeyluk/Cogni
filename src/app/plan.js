@@ -589,7 +589,7 @@ function ctaHtml(plan, current) {
   if (!step) return "";
   const needsPass = stepNeedsPass(current) && !step.done;
   const action = needsPass ? "data-plan-pass" : `data-plan-start="${current}"`;
-  const text = needsPass ? "Get Cogni Pass" : step.kind === "train" ? `Start · ${esc(step.title)}` : step.kind === "iq" ? "Take the IQ test" : "Retake the IQ test";
+  const text = needsPass ? "Get Cogni Pro" : step.kind === "train" ? `Start · ${esc(step.title)}` : step.kind === "iq" ? "Take the IQ test" : "Retake the IQ test";
   return `
     <div class="plan-cta">
       <button class="plan-cta-locate" data-plan-locate type="button" aria-label="Scroll to the current step">${locateSvg()}</button>
@@ -707,7 +707,7 @@ function stepHtml(plan, step, index, current, pos) {
     <li class="${cls.join(" ")}" data-week="${step.week}" data-kind="${step.kind}" style="--k:${k}">
       <div class="plan-node-wrap">
         ${here}
-        <button class="plan-node" data-plan-step="${index}" type="button" aria-label="Step ${index + 1}: ${esc(step.title)}${needsPass ? " (Cogni Pass)" : ""}" aria-expanded="${open}">
+        <button class="plan-node" data-plan-step="${index}" type="button" aria-label="Step ${index + 1}: ${esc(step.title)}${needsPass ? " (Cogni Pro)" : ""}" aria-expanded="${open}">
           ${hexSvg()}
           <span class="plan-node-icon">${face}</span>
         </button>
@@ -725,8 +725,8 @@ function popHtml(plan, step, index, current, s) {
   const meta = step.kind === "train"
     ? `${step.blocks.length} exercises · ~${step.minutes} min`
     : step.kind === "iq"
-      ? (s.isDone && plan.baseline ? (d.planUnlocked() ? `IQ ${plan.baseline.score}` : "Taken · score with Cogni Pass") : "About 15 minutes")
-      : (s.isDone && plan.retest ? (d.planUnlocked() ? `IQ ${plan.retest.score}` : "Taken · score with Cogni Pass") : "Same test, four weeks on");
+      ? (s.isDone && plan.baseline ? (d.planUnlocked() ? `IQ ${plan.baseline.score}` : "Taken · score with Cogni Pro") : "About 15 minutes")
+      : (s.isDone && plan.retest ? (d.planUnlocked() ? `IQ ${plan.retest.score}` : "Taken · score with Cogni Pro") : "Same test, four weeks on");
   const chips = step.kind === "train"
     ? `<ul class="plan-chips">${step.blocks.map((b) => `<li>${esc(EXERCISE_NAMES[b.exerciseId] ?? b.exerciseId)}${b.timeMinutes ? ` <i>${b.timeMinutes} min</i>` : ""}</li>`).join("")}</ul>`
     : "";
@@ -735,7 +735,7 @@ function popHtml(plan, step, index, current, s) {
   let body = "";
   if (s.needsPass) {
     tone = "is-current is-pass";
-    body = `<p class="plan-pop-note">${esc(step.blurb)}</p>${chips}<p class="plan-pop-note">${PLAN_NAME} is part of Cogni Pass: every training step and the retest, ${total - FREE_STEPS} steps in all.</p><button class="plan-pop-btn" data-plan-pass type="button">Get Cogni Pass</button>`;
+    body = `<p class="plan-pop-note">${esc(step.blurb)}</p>${chips}<p class="plan-pop-note">${PLAN_NAME} is part of Cogni Pro: every training step and the retest, ${total - FREE_STEPS} steps in all.</p><button class="plan-pop-btn" data-plan-pass type="button">Get Cogni Pro</button>`;
   } else if (s.locked) {
     tone = "is-locked";
     body = `${chips}<p class="plan-pop-note">Finish step ${current + 1} first.</p>`;
@@ -783,7 +783,7 @@ function chestHtml(plan, w, pos) {
 }
 
 function gateHtml() {
-  return `<li class="plan-gate" aria-label="Cogni Pass from here"><button data-plan-pass type="button">${lockSvg()}<span>Cogni Pass from here</span></button></li>`;
+  return `<li class="plan-gate" aria-label="Cogni Pro from here"><button data-plan-pass type="button">${lockSvg()}<span>Cogni Pro from here</span></button></li>`;
 }
 
 function finishedHtml(plan) {

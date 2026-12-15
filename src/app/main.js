@@ -1598,10 +1598,10 @@ function openPricingModal() {
     const sub = dialog?.querySelector(".paywall-sub");
     const title = dialog?.querySelector(".paywall-includes-title");
     const cta = dialog?.querySelector("#pricing-upgrade");
-    if (h2) h2.textContent = "Cogni Pass";
-    if (sub) sub.textContent = "Training and the measurement stay free. Pass unlocks:";
-    if (title) title.textContent = "What Pass includes";
-    if (cta && !cta.disabled) cta.textContent = "Get Cogni Pass";
+    if (h2) h2.textContent = "Cogni Pro";
+    if (sub) sub.textContent = "Training and the measurement stay free. Pro unlocks:";
+    if (title) title.textContent = "What Pro includes";
+    if (cta && !cta.disabled) cta.textContent = "Get Cogni Pro";
   }
   if (cogniUiMode === "play") loadApplePaywallPrices();
   renderPaywallCta();
@@ -1630,9 +1630,9 @@ function applyPagePaywall(page, { title, body } = {}) {
     <div class="page-paywall">
       <div class="page-paywall-card">
         <div class="page-paywall-lock" aria-hidden="true">🔒</div>
-        <h2>${escapeHtml(title || "Cogni Pass")}</h2>
-        <p>${escapeHtml(body || "Your stats and history are saved and shown with Cogni Pass.")}</p>
-        <button class="page-paywall-btn" type="button" data-open-pricing>Get Cogni Pass</button>
+        <h2>${escapeHtml(title || "Cogni Pro")}</h2>
+        <p>${escapeHtml(body || "Your stats and history are saved and shown with Cogni Pro.")}</p>
+        <button class="page-paywall-btn" type="button" data-open-pricing>Get Cogni Pro</button>
       </div>
     </div>`;
 }
@@ -2061,7 +2061,7 @@ function wirePricingModal() {
   document.querySelector("#paywall-restore")?.addEventListener("click", restoreApplePurchases);
 }
 
-// The web sells Cogni Pass through a Stripe Payment Link (live account, price
+// The web sells Cogni Pro through a Stripe Payment Link (live account, price
 // price_1UfdP09XSnaDI8InrSkyK8Hu, USD 15.99 a month). client_reference_id carries
 // the Supabase user id so stripe-webhook can grant the entitlement on
 // checkout.session.completed; the create-checkout function is off the web path.
@@ -2088,7 +2088,7 @@ async function startCheckout() {
     if (!member && !testerMode()) {
       closePricingModal();
       wireAuthGate();
-      showAuthGate("login", "Sign in to get Cogni Pass.");
+      showAuthGate("login", "Sign in to get Cogni Pro.");
       return;
     }
     const url = new URL(PASS_PAYMENT_LINK);
@@ -2111,7 +2111,7 @@ async function startCheckout() {
     if (note) note.textContent = "Payments aren't available right now.";
     return;
   }
-  // The web sells exactly one thing, Cogni Pass, billed monthly. The dialog
+  // The web sells exactly one thing, Cogni Pro, billed monthly. The dialog
   // also holds the native Basic/Pro cards and a billing toggle (hidden on web),
   // and whichever of those carries is-selected must not pick the product: that
   // sent pro:annual, or measurement:annual, both wrong for the web.
@@ -5053,17 +5053,17 @@ function renderProfile() {
     `}
   `;
   // Web: Data is locked for free members (owner, 2026-12-15); the record sits
-  // blurred and inert behind the Cogni Pass card.
+  // blurred and inert behind the Cogni Pro card.
   if (brainProgress && !dataTabUnlocked()) {
     elements.profilePage.innerHTML = `<div class="data-locked"><div class="data-locked-preview" aria-hidden="true" inert>${elements.profilePage.innerHTML}</div>${dataLockCardHtml()}</div>`;
   }
   // Web: the profile itself (identity, shape, friends) is free and social; the
-  // Data view is the saved record, which is what Pass buys.
+  // Data view is the saved record, which is what Pro buys.
   if (cogniUiMode === "pro") { /* the whole profile is free on web */ } else
   applyPagePaywall(elements.profilePage, {
     title: cogniUiMode === "pro" ? "Your record, kept" : "Upgrade to access your statistics",
     body: cogniUiMode === "pro"
-      ? "Every session saved, trends by ability and per-exercise breakdowns in one place. Included with Cogni Pass."
+      ? "Every session saved, trends by ability and per-exercise breakdowns in one place. Included with Cogni Pro."
       : "Your full cognition profile, trends and per-exercise breakdowns — included with Basic and Pro."
   });
   if (elements.profilePage.classList.contains("page-locked")) {
@@ -8784,7 +8784,7 @@ function syncRailAccount() {
     if (image) avatar.innerHTML = `<img src="${escapeHtml(image)}" alt="" referrerpolicy="no-referrer" draggable="false">`;
     else avatar.textContent = label.slice(0, 1).toUpperCase();
   }
-  if (plan) { plan.textContent = unlocked ? "PASS" : "FREE"; plan.classList.toggle("is-pass", unlocked); }
+  if (plan) { plan.textContent = unlocked ? "PRO" : "FREE"; plan.classList.toggle("is-pass", unlocked); }
   // Guests get a Log in button and no upgrade CTA (sign in first); signed-in
   // free users get the upgrade CTA.
   const guest = (guestMode || authUser?.provider === "guest") && !testerMode();
@@ -9543,7 +9543,7 @@ function iqCompareHtml() {
   const caption = score != null
     ? "Public figures are reported estimates, not Cogni results. Your point is the measured one."
     : measured
-      ? "Public figures are reported estimates, not Cogni results. Cogni Pass puts your point on the curve."
+      ? "Public figures are reported estimates, not Cogni results. Cogni Pro puts your point on the curve."
       : "Public figures are reported estimates, not Cogni results. Take the test to put yourself on the curve.";
   return `<figure class="iq-compare">${iqCompareSvg(score)}<figcaption>${caption}</figcaption></figure>`;
 }
@@ -11083,7 +11083,7 @@ function handleCheckoutReturn() {
     const tick = async () => {
       const tier = await refreshEntitlement();
       if (tier === "basic" || tier === "pro") {
-        showToast("Cogni Pass is active.");
+        showToast("Cogni Pro is active.");
         window.setTimeout(() => window.location.replace("/"), 900);
         return;
       }
@@ -11238,7 +11238,7 @@ function renderCatIndices(sessionRecord, unlocked) {
 // gate at web would lock training features that are meant to be open.
 // ---------------------------------------------------------------------------
 // My brain › Data is the one locked surface (owner, 2026-12-15): free members
-// see it blurred behind a Cogni Pass card. A tester walk is a brand-new free
+// see it blurred behind a Cogni Pro card. A tester walk is a brand-new free
 // member; the owner's own accounts always see it.
 function dataTabUnlocked() {
   if (cogniUiMode !== "pro") return hasPaidPlan();
@@ -11249,12 +11249,12 @@ function dataTabUnlocked() {
 function dataLockCardHtml() {
   const lock = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   return `
-    <div class="data-lock-card" role="region" aria-label="Data is part of Cogni Pass">
+    <div class="data-lock-card" role="region" aria-label="Data is part of Cogni Pro">
       <span class="data-lock-icon">${lock}</span>
       <p class="exercise-type">Data</p>
       <h2>Every number behind your training</h2>
-      <p class="data-lock-copy">Your full record: every exercise and session, time trained, accuracy and difficulty over the day, week, month or all time. Part of Cogni Pass.</p>
-      <button class="data-lock-cta" data-data-unlock type="button">Unlock with Cogni Pass</button>
+      <p class="data-lock-copy">Your full record: every exercise and session, time trained, accuracy and difficulty over the day, week, month or all time. Part of Cogni Pro.</p>
+      <button class="data-lock-cta" data-data-unlock type="button">Unlock with Cogni Pro</button>
     </div>`;
 }
 
@@ -11269,7 +11269,7 @@ function webPlanUnlocked() {
   return accessCodeActive() || currentTier() === "basic" || currentTier() === "pro";
 }
 
-// On web the IQ test is free to sit; the numbers in its report are Cogni Pass
+// On web the IQ test is free to sit; the numbers in its report are Cogni Pro
 // (blurred, rolling decoys without it — see lockedValue), the same Pass that
 // opens the plan. Native keeps its own Pro tier.
 // Preview hook: ?onboarding=1 replays the post-sign-in walk once on the next
@@ -11511,7 +11511,7 @@ async function resetIqData() {
 }
 
 // Sitting the test is the one gated thing on web: three referred sign-ups or
-// Cogni Pass. Reports already earned stay readable either way.
+// Cogni Pro. Reports already earned stay readable either way.
 function iqTestUnlocked() {
   if (cogniUiMode !== "pro") return isProUser();
   // Web: taking the test is free. Referrals and Pass no longer gate it.
@@ -16350,7 +16350,7 @@ function showSessionSummary(summary) {
     coinsCell.hidden = coins <= 0;
   }
   // Web: the free recap is the score and three numbers for this session. The
-  // full breakdown and the saved history are what Cogni Pass buys.
+  // full breakdown and the saved history are what Cogni Pro buys.
   const passLocked = cogniUiMode === "pro" && !webPlanUnlocked();
   elements.sessionSummaryDialog.classList.toggle("is-free", passLocked);
   const passCard = document.querySelector("#summary-pass");

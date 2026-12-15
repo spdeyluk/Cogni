@@ -20,8 +20,8 @@ Newest first inside each section. Dates are absolute.
   a floating card in the bottom-right corner (`.bm-float`, same ring). Brain age = `brainAgeEstimate()` in main.js.
   Measure = the cognitive measurement: About you (4 questions, first time) + the IQ test, one
   6-subtest battery, no Mini / Full choice (2026-12-15). Data (`/data`, old `/progress` redirects)
-  = the training record per exercise, **locked for free members** (`dataTabUnlocked()`: Pass /
-  access code / owner; a tester walk is free) behind a Cogni Pass card; the only paid surface.
+  = the training record per exercise, **locked for free members** (`dataTabUnlocked()`: Pro /
+  access code / owner; a tester walk is free) behind a Cogni Pro card; the only paid surface.
 - **Exercises** (`/exercises`): kled "opportunities" grid. Domain chips filter; the "+ Playlists"
   button (outlined, reads as create, 2026-12-15)
   opens the Playlists dialog (cards in the same grammar, own playlists get Edit, a "Create new
@@ -77,7 +77,7 @@ Newest first inside each section. Dates are absolute.
 6. Offered, unanswered: show headline effect sizes on study cards; a search box on Studies; a
    calmer landing wave; fix the inverted "top 90%" IQ percentile copy on My brain; year-grid
    greens by minutes instead of sessions; align iOS with the web decisions (My brain merge,
-   playlists naming); rename the Stripe product "Cogni Premium" → "Cogni Pass"; delete the unused
+   playlists naming); rename the Stripe product "Cogni Premium" → "Cogni Pro"; delete the unused
    August Stripe secret key.
 
 ## Known issues
@@ -101,6 +101,9 @@ Newest first inside each section. Dates are absolute.
 
 ## Decision log
 
+- **2026-12-15** The subscription is called **Cogni Pro** (was Cogni Pass) in every web and iOS
+  string; the Stripe scripts keep their old object names. The Stripe product shown on the
+  checkout page is renamed by the owner in the Stripe dashboard.
 - **2026-12-15** One cognitive measurement (owner): Mini / Full choice removed; the IQ part is the
   6-subtest battery, the About-you questions are part 1. Progress renamed **Data** and locked for
   free members (Cogni Pass), reversing "everything free" for that one tab; the beta banner now

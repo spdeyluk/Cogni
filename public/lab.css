@@ -1288,7 +1288,7 @@ html.mode-pro .iq-hero .iq-part > span:last-child { font-size: 14px; color: #969
 
 /* ---------------------------------------------------------------------------
    My brain › Data, locked for free members (owner, 2026-12-15): the record
-   blurred and inert, fading out downward, with the Cogni Pass card over it.
+   blurred and inert, fading out downward, with the Cogni Pro card over it.
    --------------------------------------------------------------------------- */
 html.mode-pro .app-shell.profile-open .profile-page .data-locked { position: relative; min-height: 560px; }
 html.mode-pro .app-shell.profile-open .profile-page .data-locked-preview { max-height: 720px; overflow: hidden; filter: blur(6px); opacity: 0.45; pointer-events: none; user-select: none; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }

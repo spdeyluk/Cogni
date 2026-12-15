@@ -23,7 +23,7 @@ A cognitive lab, live at **https://getcogni.app**: a validated IQ-style measurem
 bank, adaptive), evidence-based training exercises (N-Back, relational reasoning, cognitive and
 inhibitory control, UFOV, multiple object tracking, mental math, memory games, more), playlists of
 exercises, a "My brain" page (overview, measure, progress) and a Studies library of real papers.
-Training and the measurement are free; the one paid surface is My brain › Data (Cogni Pass, since 2026-12-15). Battles were removed for good. The visual grammar copies kled.ai.
+Training and the measurement are free; the one paid surface is My brain › Data (Cogni Pro, since 2026-12-15; called Cogni Pass before). Battles were removed for good. The visual grammar copies kled.ai.
 
 Three products share the repo:
 

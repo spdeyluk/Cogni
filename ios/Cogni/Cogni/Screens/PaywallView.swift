@@ -92,7 +92,7 @@ struct PaywallView: View {
                     .cogniCard()
 
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("Everything in Cogni Pass").font(.labHeading)
+                        Text("Everything in Cogni Pro").font(.labHeading)
                         ForEach(Self.includes, id: \.self) { feature in
                             HStack(spacing: 10) {
                                 Image(systemName: "checkmark")

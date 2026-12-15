@@ -3,7 +3,7 @@
 // Everyone gets a code. A link like getcogni.app/?ref=CODE is remembered in
 // localStorage until the visitor signs up, then claimed once through the
 // referral_claim RPC (which only counts brand-new accounts). Three sign-ups
-// unlock the IQ test for good; Cogni Pass unlocks it immediately.
+// unlock the IQ test for good; Cogni Pro unlocks it immediately.
 
 export const REFERRALS_NEEDED = 3;
 const STORAGE_KEY = "cogni.referral.v1";
@@ -97,7 +97,7 @@ export function referralPanelHtml({ compact = false } = {}) {
       ${linkRow}
       <div class="referral-actions">
         ${signedIn && link && typeof navigator.share === "function" ? `<button type="button" class="battle-secondary" data-referral-share>Share link</button>` : ""}
-        <button type="button" class="battle-secondary" data-referral-pass>Or get Cogni Pass</button>
+        <button type="button" class="battle-secondary" data-referral-pass>Or get Cogni Pro</button>
       </div>
     </div>`;
 }

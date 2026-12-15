@@ -225,7 +225,7 @@ private struct GatePill: View {
     var body: some View {
         HStack(spacing: 12) {
             Rectangle().fill(.primary.opacity(0.12)).frame(height: 1)
-            Label("Cogni Pass from here", systemImage: "lock.fill")
+            Label("Cogni Pro from here", systemImage: "lock.fill")
                 .font(.caption.weight(.medium))
                 .kerning(0.6)
                 .textCase(.uppercase)
@@ -261,7 +261,7 @@ private struct StopRow: View {
                     }
                     .buttonStyle(.plain)
                     .position(x: x, y: cy)
-                    .accessibilityLabel("Step \(stop.stepIndex.map { $0 + 1 } ?? 0): \(step.title)\(needsPass ? ", Cogni Pass" : "")")
+                    .accessibilityLabel("Step \(stop.stepIndex.map { $0 + 1 } ?? 0): \(step.title)\(needsPass ? ", Cogni Pro" : "")")
 
                     if isCurrent {
                         Text("You're here")
@@ -418,7 +418,7 @@ private struct StepSheet: View {
                     }
                 }
                 if needsPass {
-                    Text("\(AppModel.planName) is part of Cogni Pass: every training step and the retest.")
+                    Text("\(AppModel.planName) is part of Cogni Pro: every training step and the retest.")
                         .font(.subheadline)
                         .foregroundStyle(.muted)
                 }
@@ -439,7 +439,7 @@ private struct StepSheet: View {
                         if needsPass { model.requestPass(afterDismiss: true) } else { model.startCurrentStep(battery: Battery(rawValue: UserDefaults.standard.string(forKey: "iqBattery") ?? "") ?? .full) }
                         dismiss()
                     } label: {
-                        Label(needsPass ? "Get Cogni Pass" : step.kind == .iq ? "Take the IQ test" : step.kind == .retest ? "Retake the IQ test" : "Start",
+                        Label(needsPass ? "Get Cogni Pro" : step.kind == .iq ? "Take the IQ test" : step.kind == .retest ? "Retake the IQ test" : "Start",
                               systemImage: needsPass ? "lock.fill" : "arrow.right")
                             .frame(maxWidth: .infinity)
                     }
@@ -464,7 +464,7 @@ struct PlanStartBar: View {
         let step = model.currentStep
         let needsPass = model.stepNeedsPass(step)
         let title = model.finished ? "Plan complete"
-            : needsPass ? "Get Cogni Pass"
+            : needsPass ? "Get Cogni Pro"
             : step.kind == .iq ? "Take the IQ test"
             : step.kind == .retest ? "Retake the IQ test"
             : "Start · \(step.title)"
