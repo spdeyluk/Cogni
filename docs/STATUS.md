@@ -1,6 +1,6 @@
 # Cogni — status, open decisions, decision log
 
-Last updated: **2026-12-11**. Append to this file at the end of every working session.
+Last updated: **2026-12-15**. Append to this file at the end of every working session.
 Newest first inside each section. Dates are absolute.
 
 ## Live now (web, https://getcogni.app)
@@ -14,6 +14,9 @@ Newest first inside each section. Dates are absolute.
 - **My brain** (`/brain`, `/measure`, `/progress`): one page, segmented sub-tabs Overview /
   Measure / Progress. Overview = rotating ASCII brain (`public/ascii-brain.js`, one turn per 28 s),
   name, a "take the measurement" card when untested, GitHub-style year grid of sessions, stats.
+  Between Edit profile and Activity sits the **measurement box** (three fifths of the Activity
+  width, turning gradient border): a blurred, rolling "Brain age" that a sitting reveals, with a
+  Take the measurement / Measure again button. Brain age = `brainAgeEstimate()` in main.js.
   Measure = the adaptive IQ test (unchanged inside). Progress = training record per exercise.
 - **Exercises** (`/exercises`): kled "opportunities" grid. Domain chips filter; the Playlists chip
   opens the Playlists dialog (cards in the same grammar, own playlists get Edit, a "Create new
@@ -59,7 +62,10 @@ Newest first inside each section. Dates are absolute.
 2. iOS: dark only like the web, or keep light?
 3. PP Neue Montreal: buy Book + Medium and drop the woff2 files into `public/fonts/` and the iOS
    target, or keep Inter / SF Pro?
-4. Offered, unanswered: show headline effect sizes on study cards; a search box on Studies; a
+4. Brain age formula: currently the mean of the fluid, visual-spatial, working-memory and speed
+   index scores, read against the age-band midpoint, 6 years per 15 points, capped at ±10 years.
+   A product choice, not a validated scale. Keep, retune, or anchor to published age curves?
+5. Offered, unanswered: show headline effect sizes on study cards; a search box on Studies; a
    calmer landing wave; fix the inverted "top 90%" IQ percentile copy on My brain; year-grid
    greens by minutes instead of sessions; align iOS with the web decisions (My brain merge,
    playlists naming); rename the Stripe product "Cogni Premium" → "Cogni Pass"; delete the unused
@@ -84,6 +90,10 @@ Newest first inside each section. Dates are absolute.
 
 ## Decision log
 
+- **2026-12-15** My brain gets a measurement box between Edit profile and Activity with a flashy
+  border and a blurred brain age as the selling point (owner). It replaces the old untested-only
+  promo card. Brain age stays blurred until a sitting plus the survey's age band exist, then shows
+  the estimate; never a permanently hidden number.
 - **2026-12-10** Studies tab added (62 papers, then 79 after verifying a pasted list; one paper
   dropped for garbled author data). Landing skyline tuned: less opacity, vignette further out, more
   movement. ASCII brain slowed to one turn per 28 s.

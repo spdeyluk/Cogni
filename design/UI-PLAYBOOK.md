@@ -6,7 +6,7 @@ getComputedStyle and screenshots on 2026-12-09/10. When something is not covered
 kled again rather than inventing.
 
 Everything below lives in `public/lab.css`, which loads **last** and wins. Behaviour hooks are in
-`src/app/main.js`. Cache-bust versions as of 2026-12-11: `lab.css?v=20261210-lab15`,
+`src/app/main.js`. Cache-bust versions as of 2026-12-11: `lab.css?v=20261215-lab16`,
 `landing-dots.js?v=20261210-dots7`, `ascii-brain.js?v=20261209-brain3`.
 
 ## Tokens
@@ -89,6 +89,19 @@ exercise sheet `min(640px, 100vw - 32px)` with `margin: max(16px, 6vh) auto auto
 
 **Scope rule (owner, 2026-12-09):** in-play exercise screens (N-Back grid, RRT trial, MOT field,
 etc.) are not restyled. Only settings sheets, dialogs, pickers, summaries and pages are.
+
+## The one flashy element
+
+**Measurement box** (`section.brain-measure` on My brain › Overview, owner 2026-12-15): the only
+place that breaks the no-gradient, no-glow rule, on purpose. Width 60% of the Activity card,
+centred (100% under 900px). 1.5px border = `conic-gradient(from var(--bm-angle), #6ea8ff,
+#a78bfa, #f472b6, #fbbf24, #34d399, #6ea8ff)` turning once per 6 s via the registered property
+`--bm-angle`; the same gradient blurred 18px at 30% opacity behind it as a halo (`.bm-glow`).
+Body `#1c1c1c` r14.5, padding 28, grid text | figure. Text: eyebrow "Cognitive measurement",
+22px/500 title, 15px copy, 40px light pill. Figure: `#222` r12 tile, "Brain age" label, 64px
+number; untested it is two digit reels blurred 9px that rest then snap every 1.4 s (offset
+delays), with "Revealed after the test". Reduced motion stops both animations. Do not reuse the
+ring elsewhere.
 
 ## Page grammars
 

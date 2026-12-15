@@ -46,7 +46,7 @@ import { buildLanrt, buildDomino, LANRT_FAMILIES } from "../core/assessments/lan
 import { initBattle, showBattle, renderRanksPage, syncPublicStatus, myStatus as battleStatus, resetBattleState, captureLobbyCode, claimPendingLobby } from "./battle.js";
 import { initReferral, captureReferralCode, claimPendingReferral, referralUnlocked, referralPanelHtml, refreshReferralPanels, openReferralDialog } from "./referral.js";
 import { initPlan, showPlan, renderPlan, notifyIqSitting, setPlanPrefs, loadPlanPrefs } from "./plan.js";
-import { initSurvey, runProfileSurvey, profileSurveyDone, runPlanSurvey, planSurveyDone } from "./survey.js";
+import { initSurvey, loadSurvey, runProfileSurvey, profileSurveyDone, runPlanSurvey, planSurveyDone } from "./survey.js";
 import { OCD_QUESTIONS, OCD_RATING_LABELS, OCD_SUBSCALE_LABELS, scoreOcdScreening } from "../core/assessments/ocdScreening.js";
 import {
   createSustainedAttentionAssessmentConfig,
@@ -5240,17 +5240,72 @@ function renderBrainStats(stats) {
   return `<div class="brain-stats" aria-label="Profile stats">${cells.join("")}</div>`;
 }
 
-// Until the test has been taken, a card in the light pill colour points at it.
+// Brain age: an estimate shown on My brain once a measurement and the age band
+// from the about-you survey both exist. Product choice, not a clinical scale:
+// the age-sensitive indices (fluid reasoning, visual-spatial, working memory,
+// speed) are read as an IQ-scale score where 100 is typical for the person's
+// age band, and every 15 points (one SD) moves the estimate 6 years, capped at
+// 10 years either way. Falls back to the full-scale score when no index exists.
+const BRAIN_AGE_BAND_MID = { u18: 16, "18-24": 21, "25-34": 30, "35-44": 40, "45-54": 50, "55-64": 60, "65+": 70 };
+const BRAIN_AGE_BAND_LABEL = { u18: "under 18", "18-24": "18–24", "25-34": "25–34", "35-44": "35–44", "45-54": "45–54", "55-64": "55–64", "65+": "65+" };
+function brainAgeEstimate() {
+  const latest = loadCatSessions()[0] ?? null;
+  const band = loadSurvey()?.age ?? null;
+  const mid = BRAIN_AGE_BAND_MID[band];
+  if (!latest || !mid) return null;
+  const fluid = ["fri", "vsi", "wmi", "psi"]
+    .map((key) => latest.indices?.[key]?.score)
+    .filter((score) => Number.isFinite(score));
+  const score = fluid.length ? fluid.reduce((sum, value) => sum + value, 0) / fluid.length : Number(latest.score);
+  if (!Number.isFinite(score)) return null;
+  const shift = Math.max(-10, Math.min(10, -((score - 100) / 15) * 6));
+  return { age: Math.max(10, Math.round(mid + shift)), band, mid, takenAt: latest.completedAt ?? null };
+}
+
+// Between Edit profile and Activity: the measurement, sold by one number. The
+// brain age stays blurred (digits rolling under the blur) until a sitting and
+// an age band exist; after that it shows the estimate and offers a retake.
 function renderBrainPromo() {
-  if (brainIqSummary().iq || !iqTestAvailable()) return "";
+  if (!iqTestAvailable()) return "";
+  const tested = Boolean(brainIqSummary().iq);
+  const estimate = tested ? brainAgeEstimate() : null;
+  const miniMinutes = batteryMinutes("mini");
+  const reel = (offset) => `<span class="bm-reel" style="--bm-delay:${offset}s"><span>0 1 2 3 4 5 6 7 8 9 0</span></span>`;
+  let title;
+  let copy;
+  let figure;
+  let cta;
+  if (estimate) {
+    const diff = estimate.age - estimate.mid;
+    const versus = Math.abs(diff) < 1 ? "in line with your age group" : `${Math.abs(diff)} year${Math.abs(diff) === 1 ? "" : "s"} ${diff < 0 ? "younger" : "older"} than your age group`;
+    const when = estimate.takenAt ? new Date(estimate.takenAt).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : "";
+    title = "Your brain age";
+    copy = `Estimated from your reasoning, memory and speed scores${when ? ` on ${escapeHtml(when)}` : ""}. Train for a few weeks, then measure again to see it move.`;
+    figure = `<strong class="bm-age">${estimate.age}</strong><span class="bm-note">${escapeHtml(versus)} (${escapeHtml(BRAIN_AGE_BAND_LABEL[estimate.band] ?? "")})</span>`;
+    cta = "Measure again";
+  } else {
+    title = tested ? "Unlock your brain age" : "Find out your brain age";
+    copy = tested
+      ? "Your next measurement asks your age once, then shows how old your brain performs next to it."
+      : `One adaptive test measures reasoning, memory and speed, then estimates how old your brain performs. The Mini takes about ${miniMinutes} minutes.`;
+    figure = `<strong class="bm-age is-blurred" aria-hidden="true">${reel(-3.5)}${reel(-8.9)}</strong><span class="bm-note">Revealed after the test</span>`;
+    cta = tested ? "Measure again" : "Take the measurement";
+  }
   return `
-    <section class="brain-promo" aria-label="Measure your brain">
-      <div>
-        <p class="exercise-type">Measure</p>
-        <h2>Your brain hasn't been measured yet</h2>
-        <p class="brain-promo-copy">Take the test once to get your IQ estimate and your ability profile. Everything on this page builds on it.</p>
+    <section class="brain-measure" aria-label="Cognitive measurement">
+      <div class="bm-glow" aria-hidden="true"></div>
+      <div class="bm-body">
+        <div class="bm-text">
+          <p class="exercise-type">Cognitive measurement</p>
+          <h2>${title}</h2>
+          <p class="bm-copy">${copy}</p>
+          <button class="bm-cta" data-profile-take-test type="button">${cta}</button>
+        </div>
+        <div class="bm-figure"${estimate ? "" : ` aria-label="Brain age, revealed after the test"`}>
+          <span class="bm-label">Brain age</span>
+          ${figure}
+        </div>
       </div>
-      <button class="brain-promo-cta" data-profile-take-test type="button">Start measuring</button>
     </section>
   `;
 }

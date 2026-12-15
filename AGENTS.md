@@ -84,7 +84,8 @@ flag makes the session a fresh guest that never syncs; `?tester=0` clears it.
    cards, no gradients, glows, shadows or 999px pills. The teal and the FaceIQ skin are retired.
 3. **Scope rule:** in-play exercise screens (the N-Back grid, an RRT trial, etc.) stay as they are.
    Settings sheets, dialogs, pickers, summaries and pages follow the playbook.
-4. No paywall pressure, no fake or blurred numbers, no urgency copy, no battles.
+4. No paywall pressure, no fake numbers, no urgency copy, no battles. The one blurred element is
+   the brain age teaser on My brain, which a measurement reveals (owner's call, 2026-12-15).
 5. PP Neue Montreal is a commercial font. Never copy kled's font files. Inter (Google Fonts) stands
    in until the owner buys a licence; `@font-face` in lab.css already points at
    `public/fonts/PPNeueMontreal-{Book,Medium}.woff2`.
