@@ -321,7 +321,7 @@ const routeTabToPath = {
   exercises: "/exercises",
   community: "/community",
   statistics: "/brain",
-  progress: "/progress",
+  progress: "/data",
   studies: "/studies"
 };
 // Paths that used to exist, kept so old links and bookmarks still land somewhere.
@@ -333,6 +333,7 @@ const legacyRoutePaths = {
   "/profile": "statistics",
   "/brain/measure": "assessments",
   "/brain/progress": "progress",
+  "/progress": "progress",
   "/screen-time": "exercises"
 };
 const routePathToTab = {
@@ -1598,7 +1599,7 @@ function openPricingModal() {
     const title = dialog?.querySelector(".paywall-includes-title");
     const cta = dialog?.querySelector("#pricing-upgrade");
     if (h2) h2.textContent = "Cogni Pass";
-    if (sub) sub.textContent = "Training, battles and the test stay free. Pass unlocks:";
+    if (sub) sub.textContent = "Training and the measurement stay free. Pass unlocks:";
     if (title) title.textContent = "What Pass includes";
     if (cta && !cta.disabled) cta.textContent = "Get Cogni Pass";
   }
@@ -1898,13 +1899,14 @@ const paywallTestimonials = [];
 // the "Try for free" copy turns itself on.
 const paywallTrialDays = 0;
 
-// What the subscription actually unlocks. Each line maps to a real gate:
-// the Profile page and its history (applyPagePaywall), the IQ test and custom
-// routines (isProUser), and the advanced settings <details> (hasPaidPlan).
+// What the subscription actually unlocks. Each line maps to a real gate. Web
+// (2026-12-15): the only locked surface is My brain › Data (dataTabUnlocked);
+// native: the Profile page and its history (applyPagePaywall), the IQ test and
+// custom routines (isProUser), and the advanced settings <details> (hasPaidPlan).
 const paywallProFeatures = cogniUiMode === "pro" ? [
-  "Your IQ score and the full report",
-  "Every step of your plan to reverse brainrot",
-  "Your retest, scored and compared"
+  "My brain › Data: your full training record",
+  "Time trained, sessions and accuracy by day, week, month or all time",
+  "How hard each session was, setting by setting"
 ] : [
   "All stats and history",
   "Full Cogni Measurement report",
@@ -4759,6 +4761,7 @@ function handleProfilePageClick(event) {
   const editButton = event.target.closest("[data-profile-edit]");
   const cancelEditButton = event.target.closest("[data-profile-edit-cancel]");
   if (event.target.closest("[data-profile-take-test]")) { showAssessments(); return; }
+  if (event.target.closest("[data-data-unlock]")) { openPricingModal(); return; }
   if (event.target.closest("[data-profile-avatar-pick]")) { elements.profilePage.querySelector("[data-profile-avatar-file]")?.click(); return; }
   if (event.target.closest("[data-profile-avatar-remove]")) {
     const existing = loadUserProfile();
@@ -5049,6 +5052,11 @@ function renderProfile() {
       </section>
     `}
   `;
+  // Web: Data is locked for free members (owner, 2026-12-15); the record sits
+  // blurred and inert behind the Cogni Pass card.
+  if (brainProgress && !dataTabUnlocked()) {
+    elements.profilePage.innerHTML = `<div class="data-locked"><div class="data-locked-preview" aria-hidden="true" inert>${elements.profilePage.innerHTML}</div>${dataLockCardHtml()}</div>`;
+  }
   // Web: the profile itself (identity, shape, friends) is free and social; the
   // Data view is the saved record, which is what Pass buys.
   if (cogniUiMode === "pro") { /* the whole profile is free on web */ } else
@@ -5154,7 +5162,7 @@ function syncBrainChip(railTab) {
   const reel = (offset) => `<span class="bm-reel" style="--bm-delay:${offset}s"><span>0 1 2 3 4 5 6 7 8 9 0</span></span>`;
   const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>';
   chip.dataset.state = state;
-  chip.setAttribute("aria-label", estimate ? `Brain age ${estimate.age}. Open My brain` : "Reveal your brain age: take the measurement");
+  chip.setAttribute("aria-label", estimate ? `Brain age ${estimate.age}. Open My brain` : "Find out your brain age: take the measurement");
   const age = estimate
     ? `<strong class="bm-float-age">${estimate.age}</strong>`
     : `<strong class="bm-float-age is-blurred" aria-hidden="true">${reel(-3.5)}${reel(-8.9)}</strong>`;
@@ -5164,7 +5172,7 @@ function syncBrainChip(railTab) {
       <span class="bm-float-tile">${age}</span>
       <span class="bm-float-text">
         <span class="bm-float-label">Brain age</span>
-        <span class="bm-float-cta">${estimate ? "Open My brain" : "Reveal yours"}${arrow}</span>
+        <span class="bm-float-cta">${estimate ? "Open My brain" : "Find out yours"}${arrow}</span>
       </span>
     </span>`;
 }
@@ -8140,7 +8148,7 @@ function showAssessments() {
   elements.appShell.classList.add("assessments-open");
   setActiveTab("assessments");
   elements.pageTitle.textContent = "My brain";
-  elements.pageLede.textContent = `Six abilities, one score. The full test, or the Mini in about ${batteryMinutes("mini")} minutes.`;
+  elements.pageLede.textContent = `Your IQ, six abilities and your brain age in one measurement, about ${batteryMinutes(measureBatteryChoice)} minutes.`;
   showAssessmentList();
 }
 
@@ -8268,30 +8276,22 @@ function catResponsesWithItems() {
 // ---------------------------------------------------------------------------
 const MEASURE_ATTEMPT_KEY = "cogni.measurementAttempt.v1";
 
-// Which test the next attempt will be: the full battery or the Mini. Chosen on
-// the card (or the sales hero) before anything is answered; once a subtest has
-// been banked the attempt's own battery is fixed and the choice is moot.
-const MEASURE_BATTERY_KEY = "cogni.iqBattery.v1";
-let measureBatteryChoice = "full";
-try { measureBatteryChoice = MEASUREMENT_BATTERIES[localStorage.getItem(MEASURE_BATTERY_KEY)] ? localStorage.getItem(MEASURE_BATTERY_KEY) : "full"; } catch { /* default */ }
-function setMeasureBatteryChoice(id) {
-  measureBatteryChoice = batteryById(id).id;
-  try { localStorage.setItem(MEASURE_BATTERY_KEY, measureBatteryChoice); } catch { /* private mode */ }
-  // An attempt that exists but has nothing banked yet simply becomes the other test.
-  if (measureAttemptStarted()) {
-    const attempt = loadMeasureAttempt();
-    if (measureCompletedCount(attempt) === 0 && attempt.battery !== measureBatteryChoice) {
-      attempt.battery = measureBatteryChoice;
-      saveMeasureAttempt(attempt);
-    }
-  }
-}
+// One measurement, no Mini / Full choice (owner, 2026-12-15): the IQ part is
+// the six-subtest battery (all six abilities). The cognitive measurement is the
+// about-you questions plus this test; more parts join it later. Full-length
+// attempts already underway keep their own battery until they finish.
+const measureBatteryChoice = "mini";
 
 function loadMeasureAttempt() {
   try {
     const saved = JSON.parse(localStorage.getItem(MEASURE_ATTEMPT_KEY));
-    // Attempts saved before the Mini existed are full-length ones.
-    if (saved && typeof saved === "object" && saved.subtests) return { battery: "full", ...saved };
+    // Attempts saved before the Mini existed are full-length ones; one with
+    // nothing banked yet simply becomes the single measurement.
+    if (saved && typeof saved === "object" && saved.subtests) {
+      const attempt = { battery: "full", ...saved };
+      if (!Object.keys(attempt.subtests).length) attempt.battery = measureBatteryChoice;
+      return attempt;
+    }
   } catch { /* fall through */ }
   return { startedAt: Date.now(), battery: measureBatteryChoice, subtests: {} };
 }
@@ -8539,7 +8539,7 @@ function renderRailHistory() {
     return `<button class="site-rail-hist${active ? " is-active" : ""}" type="button" data-rail-session="${index}">
       <span class="site-rail-hist-tile">${shown ?? "·"}</span>
       <span class="site-rail-hist-body">
-        <span class="site-rail-hist-name">IQ ${shown ?? "—"}${record.battery === "mini" ? '<em class="site-rail-hist-tag">Mini</em>' : ""}</span>
+        <span class="site-rail-hist-name">IQ ${shown ?? "—"}</span>
         <span class="site-rail-hist-sub">${measured ? `${measured} of ${MEASUREMENT_INDEX_ORDER.length} abilities` : "Sitting"}</span>
       </span>
       <span class="site-rail-hist-when">${railTimeAgo(when)}</span>
@@ -9210,7 +9210,7 @@ function measureOverallPanel(record, ranked, margin, percentile, rarity, unlocke
       <header class="mdash-overall-head">
         ${indexGlyph(focus ? MEASUREMENT_INDEX_ORDER.indexOf(focus.key) : -1)}
         <h3>${focus ? escapeHtml(focus.name) : "Overall score"}</h3>
-        <span class="mdash-overall-meta">${battery.id === "mini" ? "Mini test · " : ""}${ranked.length} of ${MEASUREMENT_INDEX_ORDER.length} indices
+        <span class="mdash-overall-meta">${ranked.length} of ${MEASUREMENT_INDEX_ORDER.length} indices
           · ${taken} of ${battery.subtests.length} subtests · ${minutes} min</span>
       </header>
 
@@ -9553,7 +9553,6 @@ function renderMeasurementSales() {
   if (!host) return;
   const battery = batteryById(measureBatteryChoice);
   const minutes = batteryMinutes(battery.id);
-  const miniMinutes = batteryMinutes("mini");
   const available = iqTestAvailable();
   const locked = cogniUiMode === "pro" && available && !iqTestUnlocked();
 
@@ -9562,9 +9561,15 @@ function renderMeasurementSales() {
   const step = (n, title, body) =>
     `<li class="iq-step"><span class="iq-step-n">${n}</span><h3>${escapeHtml(title)}</h3><p>${escapeHtml(body)}</p></li>`;
 
-  const title = "Your mind.<br>Improved.";
-  const lede = `Nine short subtests across six abilities — or the Mini, the same six abilities in about ${miniMinutes} minutes. Get your IQ, the score behind every ability, and see how it changes over time.`;
-  const ctaLabel = !available ? "Not open yet" : locked ? "Unlock the IQ test" : "Take the IQ test";
+  const title = "The cognitive<br>measurement.";
+  const lede = `One sitting that measures how your mind works today. You get your IQ, the score behind every ability and your brain age, and every retest shows how it changes.`;
+  const aboutDone = profileSurveyDone();
+  const parts = [
+    ["About you", aboutDone ? "Done" : "4 questions · 1 min"],
+    ["IQ test", `${battery.subtests.length} subtests · ~${minutes} min`]
+  ];
+  const partsHtml = parts.map(([name, meta], i) => `<div class="iq-part"><span class="iq-part-n">${i + 1}</span><b>${name}</b><span>${meta}</span></div>`).join("");
+  const ctaLabel = !available ? "Not open yet" : locked ? "Unlock the measurement" : "Start the measurement";
   const note = !available
     ? "The IQ test is being calibrated and opens to everyone soon."
     : cogniUiMode === "pro"
@@ -9575,7 +9580,7 @@ function renderMeasurementSales() {
     <div class="sales-hero iq-hero">
       <h2 class="sales-title iq-title">${title}</h2>
       <p class="sales-lede">${lede}</p>
-      <div class="seg-sliding iq-battery" id="sales-battery" role="radiogroup" aria-label="Which test">${measureBatteryChoiceHtml(battery.id)}</div>
+      <div class="iq-parts" aria-label="Parts of the measurement">${partsHtml}</div>
       <div class="iq-hero-actions">
         <button class="sales-cta" id="sales-start" type="button" ${available ? "" : "disabled"}>${ctaLabel}${available ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>' : ""}</button>
         <button class="iq-link" id="sales-how" type="button">See how it works</button>
@@ -9590,8 +9595,8 @@ function renderMeasurementSales() {
     <section class="sales-section" id="sales-how-section">
       <h3 class="sales-section-title">How it works</h3>
       <ol class="iq-steps">
-        ${step(1, "Take the test — full or Mini",
-          `Nine short subtests, or six in the Mini: verbal, reasoning, spatial, numerical, memory and speed. Each takes a few minutes, in any order, whenever you like.`)}
+        ${step(1, "Answer a few questions, then take the test",
+          `Four questions about you the first time, then ${battery.countWord.toLowerCase()} short subtests: verbal, reasoning, spatial, numerical, memory and speed. Each takes a few minutes, in any order, whenever you like.`)}
         ${step(2, "Every ability is scored",
           "Each subtest feeds one of six ability indices on the standard IQ scale, with its margin of error shown beside it.")}
         ${step(3, "Get your IQ and the report",
@@ -9633,13 +9638,6 @@ function renderMeasurementSales() {
   host.querySelector("#sales-start")?.addEventListener("click", () => {
     if (!requireAuth("Sign in to take the IQ test.")) return;
     beginFirstMeasurement();
-  });
-  host.querySelectorAll("#sales-battery [data-battery]").forEach((button) => {
-    button.addEventListener("click", () => {
-      if (button.dataset.battery === measureBatteryChoice) return;
-      setMeasureBatteryChoice(button.dataset.battery);
-      keepScroll(renderMeasurementSales);
-    });
   });
   host.querySelector("#sales-how")?.addEventListener("click", () => {
     host.querySelector("#sales-how-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -9904,45 +9902,6 @@ function measureBoardStacked() { return Boolean(window.matchMedia?.(MEASURE_BOAR
 // test measures, the state of your current attempt, the way in, and the scores
 // already earned down the side. The only real difference between "still taking
 // it" and "already finished a sitting" is what the button does.
-// The Full / Mini choice on the card. `locked` is the battery of an attempt
-// already underway, shown as a plain label instead of a control.
-function measureBatteryChoiceHtml(choice) {
-  return MEASUREMENT_BATTERY_ORDER.map((id) => {
-    const battery = MEASUREMENT_BATTERIES[id];
-    const active = id === choice;
-    return `<button type="button" data-battery="${id}" aria-pressed="${active}" class="${active ? "active" : ""}">
-      <b>${escapeHtml(battery.name)}</b>
-      <span>${battery.subtests.length} subtests · ~${batteryMinutes(id)} min</span>
-    </button>`;
-  }).join("");
-}
-
-function renderMeasureBatteryChoice(hub, locked) {
-  let host = hub.querySelector("#measure-battery");
-  if (!host) {
-    host = document.createElement("div");
-    host.id = "measure-battery";
-    hub.querySelector(".measure-hub-actions")?.before(host);
-  }
-  if (locked) {
-    host.className = "measure-battery-lock";
-    host.removeAttribute("role");
-    host.innerHTML = `<b>${escapeHtml(locked.name)}</b><span>${locked.subtests.length} subtests · ~${batteryMinutes(locked.id)} min</span>`;
-    return;
-  }
-  host.className = "measure-battery seg-sliding";
-  host.setAttribute("role", "radiogroup");
-  host.setAttribute("aria-label", "Which test");
-  host.innerHTML = measureBatteryChoiceHtml(measureBatteryChoice);
-  host.querySelectorAll("[data-battery]").forEach((button) => {
-    button.addEventListener("click", () => {
-      if (button.dataset.battery === measureBatteryChoice) return;
-      setMeasureBatteryChoice(button.dataset.battery);
-      renderMeasurePicker();
-    });
-  });
-}
-
 function renderMeasureHub(attempt, done, total, takingTest = true) {
   const hub = document.querySelector("#measure-hub");
   if (!hub) return;
@@ -9954,9 +9913,6 @@ function renderMeasureHub(attempt, done, total, takingTest = true) {
   const remaining = battery.subtests.filter((subtest) => !attempt.subtests[subtest.id]);
   const next = takingTest ? (remaining[0] ?? null) : null;
   const minutesLeft = remaining.reduce((sum, subtest) => sum + subtestMinutes(subtest), 0);
-  // Full or Mini is an open choice until something has been banked in this
-  // attempt; after that the card just says which test is underway.
-  renderMeasureBatteryChoice(hub, takingTest && done > 0 ? battery : null);
 
   const title = document.querySelector("#measure-hub-title");
   if (title) {
@@ -9968,7 +9924,7 @@ function renderMeasureHub(attempt, done, total, takingTest = true) {
   const sub = hub.querySelector(".measure-hub-sub");
   if (sub) {
     sub.textContent = !takingTest
-      ? "Start a fresh sitting whenever you want to measure again — the full test, or the Mini when you have a quarter of an hour."
+      ? `Start a fresh measurement whenever you want to see what has changed. It takes about ${batteryMinutes(measureBatteryChoice)} minutes.`
       : next
         ? `${done === 0 ? `${battery.countWord} short subtests across six abilities, taken` : "The rest can be taken"} in any order — about `
           + `${minutesLeft} minutes${done === 0 ? "" : " left"}. Each is a single sitting: you can stop early, but you can't return to it.`
@@ -10057,7 +10013,7 @@ function renderMeasureReports(total) {
         <span class="measure-report-score">${lockedValue(session.score, unlocked)}</span>
         <span class="measure-report-meta">
           <em>${when.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</em>
-          ${battery.id === "mini" ? "Mini · " : ""}${taken} of ${battery.subtests.length} subtests
+          ${taken} of ${battery.subtests.length} subtests
         </span>
       </button>`;
   }).join("");
@@ -11281,6 +11237,27 @@ function renderCatIndices(sessionRecord, unlocked) {
 // so this is deliberately narrower than hasPaidPlan() — pointing the general
 // gate at web would lock training features that are meant to be open.
 // ---------------------------------------------------------------------------
+// My brain › Data is the one locked surface (owner, 2026-12-15): free members
+// see it blurred behind a Cogni Pass card. A tester walk is a brand-new free
+// member; the owner's own accounts always see it.
+function dataTabUnlocked() {
+  if (cogniUiMode !== "pro") return hasPaidPlan();
+  if (testerSessionActive()) return false;
+  if (iqOwner) return true;
+  return accessCodeActive() || currentTier() === "basic" || currentTier() === "pro";
+}
+function dataLockCardHtml() {
+  const lock = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  return `
+    <div class="data-lock-card" role="region" aria-label="Data is part of Cogni Pass">
+      <span class="data-lock-icon">${lock}</span>
+      <p class="exercise-type">Data</p>
+      <h2>Every number behind your training</h2>
+      <p class="data-lock-copy">Your full record: every exercise and session, time trained, accuracy and difficulty over the day, week, month or all time. Part of Cogni Pass.</p>
+      <button class="data-lock-cta" data-data-unlock type="button">Unlock with Cogni Pass</button>
+    </div>`;
+}
+
 function webPlanUnlocked() {
   if (cogniUiMode !== "pro") return hasPaidPlan();
   // Everything is free for now (2026-12-09): the plan and every report are open.
@@ -11629,7 +11606,7 @@ function maybeShowIqDueOverlay() {
   const minutes = batteryMinutes("mini");
   dialog.querySelector(".iq-due-eyebrow").textContent = `${month} sitting`;
   dialog.querySelector("#iq-due-title").textContent = `Your ${month} IQ test is due`;
-  dialog.querySelector(".iq-due-sub").textContent = `One sitting a month keeps your score and your plan honest. The Mini takes about ${minutes} minutes.`;
+  dialog.querySelector(".iq-due-sub").textContent = `One sitting a month keeps your score and your plan honest. It takes about ${minutes} minutes.`;
   if (!iqDuePreview()) {
     try { localStorage.setItem(IQ_DUE_NUDGE_KEY, new Date().toISOString().slice(0, 10)); } catch { /* private mode */ }
   }

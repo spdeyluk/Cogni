@@ -740,10 +740,12 @@ html.mode-pro :is(.exercise-page, .studies-page) .opp-chips { display: flex; fle
 html.mode-pro :is(.exercise-page, .studies-page) .opp-chip { height: 33px !important; padding: 0 14px !important; border: 0 !important; border-radius: 12px !important; background: #1c1c1c !important; box-shadow: none !important; color: #8a8a8a !important; font-size: 14px !important; font-weight: 500 !important; letter-spacing: 0.03em !important; line-height: 1 !important; cursor: pointer; transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out); }
 html.mode-pro :is(.exercise-page, .studies-page) .opp-chip:hover { color: #dcdee4 !important; }
 html.mode-pro :is(.exercise-page, .studies-page) .opp-chip.is-active { background: #eff0f3 !important; color: #161616 !important; }
-/* Playlists reads as a create button, not a filter (owner, 2026-12-15): hairline
-   outline, ink text, a plus; it opens Playlists, where "Create new" comes first. */
-html.mode-pro :is(.exercise-page, .studies-page) .opp-chip.opp-chip-playlists { display: inline-flex !important; align-items: center; gap: 6px; margin-left: 16px; padding: 0 14px 0 11px !important; background: transparent !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14) !important; color: #dcdee4 !important; }
-html.mode-pro :is(.exercise-page, .studies-page) .opp-chip.opp-chip-playlists:hover { background: #1c1c1c !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22) !important; color: #eff0f3 !important; }
+/* Playlists reads as an action, not a filter (owner, 2026-12-15), in the chip
+   grammar: filled, no outline (an outline matched nothing else), one step
+   lighter than the filters, ink text and a plus; it opens Playlists, where
+   "Create new" comes first. */
+html.mode-pro :is(.exercise-page, .studies-page) .opp-chip.opp-chip-playlists { display: inline-flex !important; align-items: center; gap: 6px; margin-left: 16px; padding: 0 14px 0 11px !important; background: #262626 !important; box-shadow: none !important; color: #eff0f3 !important; }
+html.mode-pro :is(.exercise-page, .studies-page) .opp-chip.opp-chip-playlists:hover { background: #2e2e2e !important; color: #eff0f3 !important; }
 html.mode-pro :is(.exercise-page, .studies-page) .opp-chip.opp-chip-playlists:active { transform: scale(0.97); }
 html.mode-pro :is(.exercise-page, .studies-page) .opp-chip.opp-chip-playlists svg { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 html.mode-pro :is(.exercise-page, .studies-page) .opp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
@@ -1147,7 +1149,7 @@ html.mode-pro .app-shell.profile-open .profile-page .brain-measure .bm-age {
   display: inline-flex; font-size: 40px; font-weight: 500; line-height: 1; letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums; color: var(--text);
 }
-html.mode-pro .app-shell.profile-open .profile-page .brain-measure .bm-age.is-blurred { filter: blur(6px); opacity: 0.9; user-select: none; will-change: filter; transform: translateZ(0); }
+html.mode-pro .app-shell.profile-open .profile-page .brain-measure .bm-age.is-blurred { filter: blur(4px); opacity: 0.9; user-select: none; will-change: filter; transform: translateZ(0); }
 html.mode-pro .app-shell.profile-open .profile-page .brain-measure .bm-reel { display: inline-block; height: 1em; overflow: hidden; }
 html.mode-pro .app-shell.profile-open .profile-page .brain-measure .bm-reel > span {
   display: block; width: 1ch; line-height: 1em; word-break: break-all; white-space: normal;
@@ -1187,7 +1189,7 @@ html.mode-pro .bm-float-age {
   display: inline-flex; font-size: 28px; font-weight: 500; line-height: 1; letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums; color: var(--text);
 }
-html.mode-pro .bm-float-age.is-blurred { filter: blur(5px); opacity: 0.9; will-change: filter; transform: translateZ(0); }
+html.mode-pro .bm-float-age.is-blurred { filter: blur(3.5px); opacity: 0.9; will-change: filter; transform: translateZ(0); }
 html.mode-pro .bm-float .bm-reel { display: inline-block; height: 1em; overflow: hidden; }
 html.mode-pro .bm-float .bm-reel > span {
   display: block; width: 1ch; line-height: 1em; word-break: break-all; white-space: normal;
@@ -1272,3 +1274,30 @@ html.mode-pro dialog.profile-edit-dialog .pe-actions { display: grid; grid-templ
 @media (prefers-reduced-motion: reduce) {
   html.mode-pro dialog.profile-edit-dialog[open], html.mode-pro dialog.profile-edit-dialog::backdrop { animation: none; }
 }
+
+/* ---------------------------------------------------------------------------
+   Measure hero: the parts of the cognitive measurement in place of the old
+   Mini / Full picker (owner, 2026-12-15). One #1c1c1c r16 card, a row per part.
+   --------------------------------------------------------------------------- */
+html.mode-pro .iq-hero .iq-parts { display: grid; gap: 2px; width: min(440px, 100%); margin: 28px auto 24px; padding: 6px; border-radius: 16px; background: #1c1c1c; }
+html.mode-pro .iq-hero .iq-part { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; text-align: left; }
+html.mode-pro .iq-hero .iq-part + .iq-part { background: transparent; }
+html.mode-pro .iq-hero .iq-part-n { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #262626; color: #dcdee4; font-size: 12px; font-weight: 500; }
+html.mode-pro .iq-hero .iq-part b { font-size: 15px; font-weight: 500; color: #eff0f3; }
+html.mode-pro .iq-hero .iq-part > span:last-child { font-size: 14px; color: #969daf; white-space: nowrap; }
+
+/* ---------------------------------------------------------------------------
+   My brain › Data, locked for free members (owner, 2026-12-15): the record
+   blurred and inert, fading out downward, with the Cogni Pass card over it.
+   --------------------------------------------------------------------------- */
+html.mode-pro .app-shell.profile-open .profile-page .data-locked { position: relative; min-height: 560px; }
+html.mode-pro .app-shell.profile-open .profile-page .data-locked-preview { max-height: 720px; overflow: hidden; filter: blur(6px); opacity: 0.45; pointer-events: none; user-select: none; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+html.mode-pro .app-shell.profile-open .profile-page .data-lock-card { position: absolute; top: 88px; left: 50%; transform: translateX(-50%); display: grid; justify-items: center; width: min(460px, calc(100% - 32px)); padding: 28px; border-radius: 16px; background: #1c1c1c; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 24px 64px rgba(0, 0, 0, 0.5); text-align: center; }
+html.mode-pro .app-shell.profile-open .profile-page .data-lock-icon { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 14px; border-radius: 50%; background: #262626; color: #dcdee4; }
+html.mode-pro .app-shell.profile-open .profile-page .data-lock-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+html.mode-pro .app-shell.profile-open .profile-page .data-lock-card .exercise-type { margin: 0 0 6px !important; font-size: 14px !important; font-weight: 500 !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--text-2) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .data-lock-card h2 { margin: 0 !important; font-size: 22px !important; font-weight: 500 !important; line-height: 1.25 !important; letter-spacing: 0 !important; color: #dcdee4 !important; }
+html.mode-pro .app-shell.profile-open .profile-page .data-lock-copy { margin: 10px 0 22px !important; font-size: 15px !important; line-height: 1.5 !important; color: var(--text-2) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .data-lock-cta { height: 40px !important; padding: 0 22px !important; border: 0 !important; border-radius: 10px !important; background: var(--btn-fill) !important; box-shadow: none !important; color: var(--btn-text) !important; font-size: 15px !important; font-weight: 500 !important; cursor: pointer; transition: background-color 150ms ease, transform 120ms ease; }
+html.mode-pro .app-shell.profile-open .profile-page .data-lock-cta:hover { background: var(--btn-fill-hover) !important; }
+html.mode-pro .app-shell.profile-open .profile-page .data-lock-cta:active { transform: scale(0.97); }

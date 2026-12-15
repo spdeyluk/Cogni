@@ -12,13 +12,16 @@ Newest first inside each section. Dates are absolute.
 - **Top bar tabs:** My brain · Exercises · Studies (text only, no icons). Sidebar closed by default
   (key `cogni.rail.v2`), expand button is a plain panel icon with no ring.
 - **My brain** (`/brain`, `/measure`, `/progress`): one page, segmented sub-tabs Overview /
-  Measure / Progress. Overview = rotating ASCII brain (`public/ascii-brain.js`, one turn per 28 s),
+  Measure / Data. Overview = rotating ASCII brain (`public/ascii-brain.js`, one turn per 28 s),
   name, a "take the measurement" card when untested, GitHub-style year grid of sessions, stats.
   Between Edit profile and Activity sits the **measurement box** (a short strip, full Activity
   width, grey border with a travelling light): a blurred, rolling "Brain age" tile that a sitting reveals,
   one line of copy, "Reveal my brain age →" / "Measure again" on the right. Every other page has
   a floating card in the bottom-right corner (`.bm-float`, same ring). Brain age = `brainAgeEstimate()` in main.js.
-  Measure = the adaptive IQ test (unchanged inside). Progress = training record per exercise.
+  Measure = the cognitive measurement: About you (4 questions, first time) + the IQ test, one
+  6-subtest battery, no Mini / Full choice (2026-12-15). Data (`/data`, old `/progress` redirects)
+  = the training record per exercise, **locked for free members** (`dataTabUnlocked()`: Pass /
+  access code / owner; a tester walk is free) behind a Cogni Pass card; the only paid surface.
 - **Exercises** (`/exercises`): kled "opportunities" grid. Domain chips filter; the "+ Playlists"
   button (outlined, reads as create, 2026-12-15)
   opens the Playlists dialog (cards in the same grammar, own playlists get Edit, a "Create new
@@ -67,13 +70,10 @@ Newest first inside each section. Dates are absolute.
 4. Brain age formula: currently the mean of the fluid, visual-spatial, working-memory and speed
    index scores, read against the age-band midpoint, 6 years per 15 points, capped at ±10 years.
    A product choice, not a validated scale. Keep, retune, or anchor to published age curves?
-5. **Owner direction, 2026-12-15, not built yet:** (a) drop the Mini / Full test format; the
-   product becomes one full *cognitive measurement* in which the IQ test and its subtests are
-   only one part. Which other parts go in it is still to be decided. (b) Rename the My brain tab
-   "Progress" to **"Data"**, locked for free members, holding the deepest data Cogni tracks
-   ("we want to track a lot of things"). This reverses "everything is free" (the beta banner
-   says so); payments are dormant, so the lock needs Pass switched back on. Scope both with the
-   owner before building.
+5. **Cognitive measurement, next parts.** Built 2026-12-15: no Mini / Full; the measurement is
+   About you (4 questions, first time) + the IQ test (the 6-subtest battery). Which further parts
+   join it (attention, reaction time, ...) is the owner's call. **Data tab content:** today it is
+   the training record; the owner wants "all the most complicated data", to be scoped.
 6. Offered, unanswered: show headline effect sizes on study cards; a search box on Studies; a
    calmer landing wave; fix the inverted "top 90%" IQ percentile copy on My brain; year-grid
    greens by minutes instead of sessions; align iOS with the web decisions (My brain merge,
@@ -85,8 +85,9 @@ Newest first inside each section. Dates are absolute.
 - `npm test`: 118 tests, 116 pass, **2 fail** in `test/catItemBank.test.js` (item `mx-c01` has
   provisional difficulty b = -2.6, the test's floor is -2.5). Pre-existing; decide whether to
   relax the floor or re-estimate the item.
-- `[data-theme="light"]` CSS rules remain in the stylesheets as dead code, and so do the
-  `.web-onboarding` / `.ob-*` rules (styles.css, iq.css, lab.css) since the web intro was removed.
+- `[data-theme="light"]` CSS rules remain in the stylesheets as dead code. The `.ob-*` beat rules
+  are dead since the web intro was removed; `.web-onboarding` is NOT dead (the about-you and plan
+  survey overlays reuse it).
 - Deep links must be one path segment (`/brain`, not `/brain/progress`): `index.html` loads assets
   by relative URL. Legacy paths `/measurement`, `/profile`, `/brain/measure`, `/brain/progress`
   redirect.
@@ -100,6 +101,11 @@ Newest first inside each section. Dates are absolute.
 
 ## Decision log
 
+- **2026-12-15** One cognitive measurement (owner): Mini / Full choice removed; the IQ part is the
+  6-subtest battery, the About-you questions are part 1. Progress renamed **Data** and locked for
+  free members (Cogni Pass), reversing "everything free" for that one tab; the beta banner now
+  says "Training and the measurement are free"; the Pass dialog lists what Data holds. The
+  brain-age float moved from the top bar to a bottom-right card ("Find out yours →").
 - **2026-12-15** Web onboarding removed (owner): no post-sign-in intro (the kinetic "Machines took
   over our physical work…" beats + test picker), no "You're all set" test funnel, no `?onboarding=1`
   replay. A new member lands in the app; the My brain measurement box invites the first test. The
