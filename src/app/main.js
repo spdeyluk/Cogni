@@ -8673,6 +8673,12 @@ function syncRailAccount() {
   const profile = loadUserProfile();
   const label = !authUser ? "Guest" : (profile.name || displayNameFromEmail(authUser.email));
   if (name) name.textContent = label;
+  const handle = document.querySelector("#site-rail-handle");
+  if (handle) {
+    const text = authUser ? String(profile.handle || "").trim() : "Not signed in";
+    handle.textContent = text;
+    handle.hidden = !text;
+  }
   if (avatar) {
     const image = authUser ? normalizeProfileAvatarImage(profile.avatarImage) : "";
     if (image) avatar.innerHTML = `<img src="${escapeHtml(image)}" alt="" referrerpolicy="no-referrer" draggable="false">`;
