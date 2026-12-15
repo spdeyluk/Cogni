@@ -6,7 +6,7 @@ getComputedStyle and screenshots on 2026-12-09/10. When something is not covered
 kled again rather than inventing.
 
 Everything below lives in `public/lab.css`, which loads **last** and wins. Behaviour hooks are in
-`src/app/main.js`. Cache-bust versions as of 2026-12-11: `lab.css?v=20261215-lab19`,
+`src/app/main.js`. Cache-bust versions as of 2026-12-11: `lab.css?v=20261215-lab20`,
 `landing-dots.js?v=20261210-dots7`, `ascii-brain.js?v=20261209-brain3`.
 
 ## Tokens
@@ -105,7 +105,11 @@ two digit reels blurred 6px (GPU-promoted) that rest 0.42 s then glide 0.98 s wi
 `cubic-bezier(0.45, 0, 0.55, 1)` every 1.4 s (offset delays). Text: eyebrow "Cognitive
 measurement", 20px/500 title, one 15px line of copy. CTA: 40px light pill, label + 16px arrow
 that slides 3px on hover, scale 0.97 on press ("Reveal my brain age" / "Measure again"). Under
-600px the CTA drops to a full-width row. Reduced motion stops both animations. Do not reuse the
+600px the CTA drops to a full-width row. Reduced motion stops both animations.
+Its small sibling, `.bm-chip` in `#site-topbar-right`, shows on every page but My brain: same
+ring at 10px radius with a 10px-blur halo, 33px body, "Brain age" + blurred reels + "Reveal →"
+(opens Measure), or "Brain age 47 →" once revealed (opens My brain); hidden under 600px. The
+ring variable is declared per element (it reads `--bm-angle`, so it cannot sit on :root). Do not reuse the
 ring elsewhere.
 
 ## Page grammars

@@ -5037,6 +5037,38 @@ function brainAgeEstimate() {
 // Between Edit profile and Activity: the measurement, sold by one number. The
 // brain age stays blurred (digits rolling under the blur) until a sitting and
 // an age band exist; after that it shows the estimate and offers a retake.
+// The measurement box's small sibling in the top bar (owner, 2026-12-15): on
+// every page but My brain, the same travelling-light ring around the brain age.
+// Blurred with rolling digits until a sitting and the age band reveal it; then
+// it shows the number and opens My brain.
+function syncBrainChip(railTab) {
+  const host = document.querySelector("#site-topbar-right");
+  if (!host) return;
+  let chip = host.querySelector(".bm-chip");
+  const show = cogniUiMode === "pro" && !!authUser && iqTestAvailable() && railTab !== "brain";
+  if (!show) { chip?.remove(); return; }
+  const estimate = loadCatSessions().length ? brainAgeEstimate() : null;
+  const state = estimate ? `age-${estimate.age}` : "locked";
+  if (chip?.dataset.state === state) return;
+  if (!chip) {
+    chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "bm-chip";
+    chip.addEventListener("click", () => {
+      if (chip.dataset.state === "locked") showAssessments();
+      else document.querySelector('[data-site-tab="brain"]')?.click();
+    });
+    host.prepend(chip);
+  }
+  const reel = (offset) => `<span class="bm-reel" style="--bm-delay:${offset}s"><span>0 1 2 3 4 5 6 7 8 9 0</span></span>`;
+  const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>';
+  chip.dataset.state = state;
+  chip.setAttribute("aria-label", estimate ? `Brain age ${estimate.age}. Open My brain` : "Reveal your brain age: take the measurement");
+  chip.innerHTML = estimate
+    ? `<span class="bm-chip-body"><span class="bm-chip-label">Brain age</span><strong class="bm-chip-age">${estimate.age}</strong>${arrow}</span>`
+    : `<span class="bm-chip-body"><span class="bm-chip-label">Brain age</span><strong class="bm-chip-age is-blurred" aria-hidden="true">${reel(-3.5)}${reel(-8.9)}</strong><span class="bm-chip-go">Reveal${arrow}</span></span>`;
+}
+
 function renderBrainPromo() {
   if (!iqTestAvailable()) return "";
   const tested = Boolean(brainIqSummary().iq);
@@ -12331,6 +12363,7 @@ function setActiveTab(tab) {
   if (loginButton) loginButton.textContent = authUser ? "Account" : "Log in";
   syncRailAccount();
   syncBrainHead();
+  syncBrainChip(railTab);
   const mobileTabOrder = ["home", "exercises", "assessments", "statistics"];
   const activeIndex = Math.max(0, mobileTabOrder.indexOf(tab));
   elements.sideNav?.style.setProperty("--active-nav-shift", `${activeIndex * 100}%`);
