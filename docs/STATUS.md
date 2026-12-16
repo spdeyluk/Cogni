@@ -119,6 +119,8 @@ Newest first inside each section. Dates are absolute.
 
 ## Decision log
 
+- **2026-12-16** Extension rail uses the real site logos in brand colour (owner asked); shapes from
+  Simple Icons (CC0). One-colour versions of the same shapes for the hero badge and watermark.
 - **2026-12-16** Extension group buttons say "Turn all on" / "Turn all off" (owner found "Show all"
   misleading: it read like "show all tools").
 - **2026-12-16** My brain page: the "My brain" heading is visually hidden (kept for screen

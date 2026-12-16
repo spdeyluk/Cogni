@@ -83,7 +83,7 @@ function buildRail() {
     tab.setAttribute("aria-label", site.name);
     tab.title = site.name;
     tab.dataset.site = site.id;
-    tab.append(svg(site.glyph), el("span", "dot"));
+    tab.append(svg(site.logo || site.glyph), el("span", "dot"));
     tab.addEventListener("click", () => {
       siteId = site.id;
       chrome.storage.local.set({ lastSite: site.id });

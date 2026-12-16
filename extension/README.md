@@ -1,9 +1,10 @@
 # Cogni extension (Chrome, Helium and other Chromium browsers)
 
-Version 0.2.3, 2026-12-16. Distraction tools for YouTube, X, TikTok and Instagram, one
+Version 0.2.4, 2026-12-16. Distraction tools for YouTube, X, TikTok and Instagram, one
 switch each, from a NordVPN-style toolbar popup (icon rail per site, search, hero card
 with "Hide every distraction", quick switches, grouped tool list with "Turn all on/off"
-per group, pause button).
+per group, pause button). The site rail shows the real YouTube, X, TikTok and Instagram
+logos in colour (Simple Icons paths, CC0).
 
 | Site | Tools |
 | --- | --- |
