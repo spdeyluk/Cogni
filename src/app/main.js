@@ -5159,13 +5159,12 @@ function syncBrainChip(railTab) {
     });
     document.body.appendChild(chip);
   }
-  const reel = (offset) => `<span class="bm-reel" style="--bm-delay:${offset}s"><span>0 1 2 3 4 5 6 7 8 9 0</span></span>`;
   const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>';
   chip.dataset.state = state;
   chip.setAttribute("aria-label", estimate ? `Brain age ${estimate.age}. Open My brain` : "Find out your brain age: take the measurement");
   const age = estimate
     ? `<strong class="bm-float-age">${estimate.age}</strong>`
-    : `<strong class="bm-float-age is-blurred" aria-hidden="true">${reel(-3.5)}${reel(-8.9)}</strong>`;
+    : `<strong class="bm-float-age is-blurred" aria-hidden="true">${teaserReels(TEASER_AGE, -3.5)}</strong>`;
   chip.innerHTML = `
     <span class="bm-float-glow" aria-hidden="true"></span>
     <span class="bm-float-body">
@@ -5177,11 +5176,22 @@ function syncBrainChip(railTab) {
     </span>`;
 }
 
+// Blurred teaser numbers: odometer columns that roll together through
+// believable values (owner 2026-12-16: free-spinning digits reached IQ 900 and
+// brain age 99; keep IQ in a normal range and brain age between 14 and 65).
+const TEASER_IQ = [112, 97, 124, 105, 119, 101, 128, 92, 116, 108];
+const TEASER_AGE = [27, 41, 19, 56, 33, 48, 22, 61, 36, 15];
+function teaserReels(values, offset = 0) {
+  const width = Math.max(...values.map((value) => String(value).length));
+  const rows = values.concat(values[0]).map((value) => String(value).padStart(width, "\u2007"));
+  // Columns move in lockstep, so even mid-roll the number is never a mix of two.
+  return Array.from({ length: width }, (_, col) => `<span class="bm-reel" style="--bm-delay:${offset}s"><span>${rows.map((row) => `<i>${row[col]}</i>`).join("")}</span></span>`).join("");
+}
+
 function renderBrainPromo() {
   if (!iqTestAvailable()) return "";
   const tested = Boolean(brainIqSummary().iq);
   const estimate = tested ? brainAgeEstimate() : null;
-  const reel = (offset) => `<span class="bm-reel" style="--bm-delay:${offset}s"><span>0 1 2 3 4 5 6 7 8 9 0</span></span>`;
   let title;
   let copy;
   let age;
@@ -5199,7 +5209,7 @@ function renderBrainPromo() {
     copy = tested
       ? "Your next measurement asks your age once, then reveals it."
       : "An adaptive test of reasoning, memory and speed.";
-    age = `<strong class="bm-age is-blurred" aria-hidden="true">${reel(-3.5)}${reel(-8.9)}</strong>`;
+    age = `<strong class="bm-age is-blurred" aria-hidden="true">${teaserReels(TEASER_AGE, -3.5)}</strong>`;
     cta = "Reveal my brain age";
   }
   return `
@@ -9577,7 +9587,6 @@ function renderMeasurementSales() {
   // One screen, no scrolling (owner, 2026-12-16): the copy and the Start button
   // on the left; on the right the IQ curve in a card with the brain age box's
   // travelling-light edge, and blurred tiles for what the report gives you.
-  const reel = (offset) => `<span class="bm-reel" style="--bm-delay:${offset}s"><span>0 1 2 3 4 5 6 7 8 9 0</span></span>`;
   const bars = [0.55, 0.8, 0.45, 0.7, 0.9, 0.6].map((h, i) => `<i style="--h:${h};--d:${(-i * 0.7).toFixed(1)}s"></i>`).join("");
   host.innerHTML = `
     <div class="sales-hero iq-hero mz">
@@ -9597,9 +9606,9 @@ function renderMeasurementSales() {
           <div class="mz-stage-head"><span>Where will you land?</span><span class="mz-stage-meta">IQ scale · average 100</span></div>
           ${iqCompareHtml({ live: true })}
           <div class="mz-results" aria-label="What the measurement gives you">
-            <div class="mz-result"><small>IQ</small><strong class="is-blurred" aria-hidden="true">${reel(-1.2)}${reel(-6.4)}${reel(-3.1)}</strong></div>
-            <div class="mz-result"><small>Brain age</small><strong class="is-blurred" aria-hidden="true">${reel(-3.5)}${reel(-8.9)}</strong></div>
-            <div class="mz-result"><small>Six abilities</small><span class="mz-bars is-blurred" aria-hidden="true">${bars}</span></div>
+            <div class="mz-result"><small>IQ</small><strong class="is-blurred" aria-hidden="true">${teaserReels(TEASER_IQ, -1.2)}</strong></div>
+            <div class="mz-result"><small>Brain age</small><strong class="is-blurred" aria-hidden="true">${teaserReels(TEASER_AGE, -6.4)}</strong></div>
+            <div class="mz-result"><small>Abilities</small><span class="mz-bars is-blurred" aria-hidden="true">${bars}</span></div>
           </div>
         </div>
       </div>

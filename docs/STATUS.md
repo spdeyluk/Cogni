@@ -119,6 +119,13 @@ Newest first inside each section. Dates are absolute.
 
 ## Decision log
 
+- **2026-12-16** My brain tabs: equal-width segments with one grey thumb that glides between them
+  (320 ms, CSS `:has()` on `.is-active`, no JS). The pill moved 5px between tabs because the
+  page scrollbar came and went (Overview scrolls, Measure fits); `html.mode-pro:not(.landing-active)`
+  now always has `overflow-y: scroll` (`scrollbar-gutter` is ignored because the root has
+  `overflow-x: clip`). Blurred teaser numbers (`teaserReels()`, used by the brain age box, the
+  floating chip and Measure) roll in lockstep through fixed believable lists: IQ 92–128, brain
+  age 15–61 (owner: free-spinning digits showed IQ 900s). Measure tile renamed "Abilities".
 - **2026-12-16** Kled pass on buttons, icons and cards, and a one-screen Measure page. Buttons now
   follow kled's measured in-page button: 40px r10, 16px/500, tracking .02em, label set 1px high,
   no arrow icons, no lift; the landing's "Explore services" is kled's outline (1px #b9beca).

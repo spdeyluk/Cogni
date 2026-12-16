@@ -531,10 +531,30 @@ html.mode-pro .lib-filters-head button.is-active { opacity: 1; }
 html.mode-pro .brain-head { display: flex; align-items: center; justify-content: center; gap: 24px; padding: 8px 0 24px; }
 html.mode-pro .brain-head[hidden] { display: none !important; }
 html.mode-pro .brain-title { position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; white-space: nowrap !important; border: 0 !important; }
-html.mode-pro .brain-tabs { display: flex; gap: 4px; height: 44px; padding: 4px; border-radius: 12px; background: var(--surface); }
-html.mode-pro .brain-tab { height: 36px; padding: 0 16px !important; border: 0 !important; border-radius: 9px !important; background: transparent !important; box-shadow: none !important; color: var(--muted) !important; font: inherit; font-size: 14px !important; font-weight: 500; letter-spacing: 0.02em; cursor: pointer; transition: color 150ms, background-color 150ms; }
+/* Segmented switch (owner 2026-12-16: "smooth animation of the grey thing",
+   and it must not shift). Equal-width segments, like a native segmented
+   control, so one grey thumb (::before) can glide between them with a
+   transform; it follows .is-active through :has(), no JS. */
+html.mode-pro .brain-tabs { position: relative; isolation: isolate; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; height: 44px; padding: 4px; border-radius: 12px; background: var(--surface); }
+html.mode-pro .brain-tabs::before {
+  content: ""; position: absolute; z-index: -1; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 16px) / 3);
+  border-radius: 9px; background: var(--surface-2); transform: translateX(0);
+  transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+html.mode-pro .brain-tabs:has(> [data-brain-view="measure"].is-active)::before { transform: translateX(calc(100% + 4px)); }
+html.mode-pro .brain-tabs:has(> [data-brain-view="progress"].is-active)::before { transform: translateX(calc(200% + 8px)); }
+html.mode-pro .brain-tabs:not(:has(> .is-active))::before { opacity: 0; }
+html.mode-pro .brain-tab { height: 36px; padding: 0 16px !important; border: 0 !important; border-radius: 9px !important; background: transparent !important; box-shadow: none !important; color: var(--muted) !important; font: inherit; font-size: 14px !important; font-weight: 500; letter-spacing: 0.02em; cursor: pointer; transition: color 200ms ease; }
 html.mode-pro .brain-tab:hover { color: var(--text) !important; }
-html.mode-pro .brain-tab.is-active { background: var(--surface-2) !important; color: var(--text) !important; }
+html.mode-pro .brain-tab.is-active { background: transparent !important; color: var(--text) !important; }
+html.mode-pro .brain-tab:active { transform: none !important; }
+@media (prefers-reduced-motion: reduce) { html.mode-pro .brain-tabs::before { transition: none; } }
+/* The scrollbar came and went between Overview (scrolls) and Measure (fits),
+   moving everything centred by half its width (5px). Keep it always there.
+   scrollbar-gutter: stable does nothing here because the root has
+   overflow-x: clip; overflow-y: scroll is the reliable fix. With overlay
+   scrollbars (the macOS default) nothing shows. */
+html.mode-pro:not(.landing-active) { overflow-y: scroll; }
 html.mode-pro .brain-tab[hidden] { display: none !important; }
 /* The report and a running subtest take the whole page; the head steps aside. */
 html.mode-pro.mdash-on .app-shell.assessments-open .brain-head, html.mode-pro:not(.report-chrome) .app-shell.assessments-open .brain-head { display: none !important; }
@@ -1111,6 +1131,8 @@ html.mode-pro .studies-open .hero { display: none !important; }
 @property --bm-angle { syntax: "<angle>"; initial-value: 0deg; inherits: true; }
 @keyframes bm-spin { to { --bm-angle: 360deg; } }
 @keyframes bm-roll { 0%, 3% { transform: translate3d(0, -0em, 0); } 10%, 13% { transform: translate3d(0, -1em, 0); } 20%, 23% { transform: translate3d(0, -2em, 0); } 30%, 33% { transform: translate3d(0, -3em, 0); } 40%, 43% { transform: translate3d(0, -4em, 0); } 50%, 53% { transform: translate3d(0, -5em, 0); } 60%, 63% { transform: translate3d(0, -6em, 0); } 70%, 73% { transform: translate3d(0, -7em, 0); } 80%, 83% { transform: translate3d(0, -8em, 0); } 90%, 93% { transform: translate3d(0, -9em, 0); } 100% { transform: translate3d(0, -10em, 0); } }
+/* Each reel row is one <i> (teaserReels), so a column can hold a blank. */
+html.mode-pro .bm-reel > span > i { display: block; height: 1em; line-height: 1em; font-style: normal; text-align: center; }
 /* The ring is declared on each element that turns it: a custom property that
    reads --bm-angle resolves where it is declared, so it cannot live on :root. */
 html.mode-pro .app-shell.profile-open .profile-page .brain-measure,

@@ -56,6 +56,11 @@ Google Fonts (PP Neue Montreal `@font-face` ready, files absent); mono for tags 
 - **Title** 24px/500 `#dcdee4` (dialogs, page heads); section 28px/400; hero 48px/400.
 - **Back link** (`.back-button .quit-button .mini-ex-back .auth-back`) text 14px/500 `#969daf`
   with a masked chevron `::before`. No box, no border, no arrow glyph in the markup.
+- **Segmented switch** (`.brain-tabs`): `--surface` r12 track, 4px padding, equal-width segments
+  (grid `1fr`), one `--surface-2` r9 thumb (`::before`) that slides 320ms
+  `cubic-bezier(.32,.72,0,1)`; text only changes colour. Never give the active tab its own fill.
+- **Teaser numbers** (blurred, untested): `teaserReels(values, offset)`; columns roll together
+  through `TEASER_IQ` (92–128) or `TEASER_AGE` (15–61). Never free-spinning 0–9 digits.
 - **Close** 32px square, r10, `#1c1c1c` (`.modal-close-x`, `.dialog-close-button`).
 - **Sidebar expand** (`.site-rail-expand`) icon only, no ring in any state; keyboard focus turns
   the icon white.
