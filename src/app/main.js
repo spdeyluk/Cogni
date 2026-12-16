@@ -9585,21 +9585,52 @@ function iqCompareSvg(youScore, { live = false } = {}) {
   const marks = IQ_COMPARE_MARKS.map((m) => ({ ...m }));
   if (known) marks.push({ label: "You", iq: Math.round(youScore), kind: "you" });
   marks.sort((a, b) => a.iq - b.iq);
-  // Labels hang under the baseline. Each takes the first row where its text
-  // (width estimated from its length) clears everything already placed.
+  // Labels hang under the baseline, one row if at all possible (owner,
+  // 2026-12-16: "why does the text have to stack"). Each label may sit centred
+  // on its line or read off to the left or right of it; every arrangement is
+  // tried and the one with the fewest dropped rows, then the fewest off-centre
+  // labels, wins. A lower row is only used when nothing fits, and its line may
+  // not cut through a label above it.
+  // "You" is labelled at its own dot above the curve instead, so it never
+  // competes with the public figures for room under the axis.
   const rowGap = 19;
-  const rows = [[], [], [], []];
+  const you = marks.find((m) => m.kind === "you");
+  if (you) marks.splice(marks.indexOf(you), 1);
   for (const m of marks) {
     m.value = `${m.kind === "estimate" ? "~" : ""}${m.iq}`;
-    const width = m.label.length * 6.3 + m.value.length * 7.2 + 12;
-    const mx = x(m.iq);
-    m.anchor = mx - width / 2 < 4 ? "start" : mx + width / 2 > W - 4 ? "end" : "middle";
-    const span = m.anchor === "start" ? [mx, mx + width] : m.anchor === "end" ? [mx - width, mx] : [mx - width / 2, mx + width / 2];
-    m.row = rows.findIndex((row) => row.every(([a, b]) => span[1] + 8 < a || span[0] - 8 > b));
-    if (m.row < 0) m.row = rows.length - 1;
-    rows[m.row].push(span);
+    m.width = m.label.length * 6.3 + m.value.length * 7.2 + 12;
+    m.mx = x(m.iq);
   }
-  const rowsUsed = Math.max(...marks.map((m) => m.row)) + 1;
+  const spanOf = (m, anchor) => anchor === "start" ? [m.mx, m.mx + m.width]
+    : anchor === "end" ? [m.mx - m.width, m.mx] : [m.mx - m.width / 2, m.mx + m.width / 2];
+  const options = [];
+  for (let row = 0; row < 3; row += 1) for (const anchor of ["middle", "end", "start"]) options.push({ row, anchor });
+  let best = null;
+  const pick = (i, chosen, cost) => {
+    if (best && cost >= best.cost) return;
+    if (i === marks.length) { best = { cost, chosen: chosen.slice() }; return; }
+    const m = marks[i];
+    for (const option of options) {
+      const span = spanOf(m, option.anchor);
+      if (span[0] < 4 || span[1] > W - 4) continue;
+      const clash = chosen.some((other, j) => {
+        if (other.row === option.row) return span[1] + 10 > other.span[0] && span[0] - 10 < other.span[1];
+        // A line dropping past a higher row must miss that row's labels.
+        const [low, high] = other.row < option.row ? [m, other] : [marks[j], { span }];
+        return low.mx > high.span[0] - 6 && low.mx < high.span[1] + 6;
+      });
+      if (clash) continue;
+      chosen.push({ ...option, span });
+      pick(i + 1, chosen, cost + option.row * 10 + (option.anchor === "middle" ? 0 : 1));
+      chosen.pop();
+    }
+  };
+  pick(0, [], 0);
+  marks.forEach((m, i) => {
+    const slot = best?.chosen[i] ?? { row: Math.min(i, 2), anchor: "middle" };
+    m.row = slot.row; m.anchor = slot.anchor;
+  });
+  const rowsUsed = Math.max(0, ...marks.map((m) => m.row)) + 1;
   const markSvg = marks.map((m) => {
     const mx = x(m.iq); const my = y(m.iq);
     const isYou = m.kind === "you";
@@ -9609,7 +9640,24 @@ function iqCompareSvg(youScore, { live = false } = {}) {
       <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="${isYou ? 5 : 3.5}"></circle>
       <text x="${mx.toFixed(1)}" y="${stem + 12}" text-anchor="${m.anchor}"><tspan class="iq-cmp-name">${escapeHtml(m.label)}</tspan><tspan class="iq-cmp-val" dx="5">${m.value}</tspan></text>
     </g>`;
-  }).join("");
+  }).join("") + (you ? youMarkSvg(you) : "");
+  // Your point: the line runs down to the axis; the label sits beside the dot
+  // on the open side of the curve (up-left on the low side, up-right on the
+  // high side, straight up at the peak), turned inward at the chart's edges.
+  function youMarkSvg(m) {
+    const mx = x(m.iq); const my = y(m.iq);
+    const width = 3 * 6.3 + String(m.iq).length * 7.2 + 12;
+    let anchor = m.iq > 102 ? "start" : m.iq < 98 ? "end" : "middle";
+    if (anchor === "start" && mx + 9 + width > W - 4) anchor = "end";
+    if (anchor === "end" && mx - 9 - width < 4) anchor = "start";
+    const tx = anchor === "start" ? mx + 9 : anchor === "end" ? mx - 9 : mx;
+    const ty = anchor === "middle" ? my - 13 : my - 7;
+    return `<g class="iq-cmp-mark is-you">
+      <line x1="${mx.toFixed(1)}" y1="${my.toFixed(1)}" x2="${mx.toFixed(1)}" y2="${base}"></line>
+      <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="5"></circle>
+      <text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${anchor}"><tspan class="iq-cmp-name">You</tspan><tspan class="iq-cmp-val" dx="5">${m.iq}</tspan></text>
+    </g>`;
+  }
   // Nothing measured yet: a ghost hovers over the peak, waiting to land.
   const ghost = known ? "" : `<g class="iq-cmp-mark is-you is-pending">
       <text x="${x(100).toFixed(1)}" y="${top - 24}" text-anchor="middle"><tspan class="iq-cmp-name">You</tspan><tspan class="iq-cmp-val" dx="5">?</tspan></text>
