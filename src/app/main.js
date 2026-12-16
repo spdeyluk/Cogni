@@ -9486,10 +9486,9 @@ function beginFirstMeasurement() {
 // this test), so the caption says so; the only measured point is yours.
 const IQ_COMPARE_MARKS = [
   { label: "Average adult", iq: 100, kind: "fact" },
-  { label: "Mensa cut-off", iq: 130, kind: "fact" },
-  { label: "Garry Kasparov", iq: 135, kind: "tested" },
-  { label: "Elon Musk", iq: 155, kind: "estimate" },
-  { label: "Albert Einstein", iq: 160, kind: "estimate" }
+  // No published score; guesses online mostly sit between 95 and 119.
+  { label: "Kim Kardashian", iq: 105, kind: "estimate" },
+  { label: "Elon Musk", iq: 155, kind: "estimate" }
 ];
 
 function iqCompareSvg(youScore, { live = false } = {}) {
@@ -9818,7 +9817,7 @@ function renderMeasurePicker(selectedId) {
   const nextUndone = attemptSubtests(attempt).find((subtest) => !attempt.subtests[subtest.id]) ?? null;
   const boardHead = cogniUiMode !== "pro" ? "" : `
     <header class="measure-board-head">
-      <p class="measure-board-eyebrow">Cogni IQ test · ${escapeHtml(battery.name)}</p>
+      <p class="measure-board-eyebrow">Cogni IQ test</p>
       <h2 class="measure-board-title">${done === 0 ? "Pick your first subtest." : done >= total ? "Every subtest done." : `${done} of ${total} subtests done.`}</h2>
       <p class="measure-board-sub">${done >= total ? "Your score is ready on the right." : "Take them in any order. Each is one sitting: you can stop early, but you can't come back to it."}</p>
     </header>`;
@@ -10218,8 +10217,10 @@ function renderSubtestDetail(subtestId) {
     </div>
     ${allDone ? `<button class="measure-board-results" data-board-results type="button">Get results</button>` : ""}
     ${cardHtml}
-    ${testerMode() || iqOwner ? `<button class="measure-board-browse" data-board-browse type="button">Browse the questions</button>` : ""}
-    ${allDone ? "" : `<button class="measure-board-end" data-board-end type="button">End test</button>`}`;
+    ${(testerMode() || iqOwner) || !allDone ? `<div class="measure-board-more">
+      ${testerMode() || iqOwner ? `<button class="measure-board-browse" data-board-browse type="button">Browse the questions</button>` : ""}
+      ${allDone ? "" : `<button class="measure-board-end" data-board-end type="button">End test</button>`}
+    </div>` : ""}`;
   panel.querySelector("[data-start-subtest]")?.addEventListener("click", () => startSubtest(subtest.id));
   panel.querySelector("[data-board-browse]")?.addEventListener("click", () => openQuestionBrowser(subtest.id));
   panel.querySelector("[data-board-results]")?.addEventListener("click", () => {

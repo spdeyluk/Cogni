@@ -1509,3 +1509,31 @@ html.mode-pro .site-google { font-weight: 400 !important; }
 
 /* Secondary (outline): on hover kled adds a 6% white fill and lights the text. */
 html.mode-pro #landing-how:hover { background: rgba(255, 255, 255, 0.06) !important; box-shadow: inset 0 0 0 1px #b9beca !important; color: #eff0f3 !important; transition: none !important; }
+
+/* ===========================================================================
+   Mid-test board, 2026-12-16 (owner: "things are a bit unnecessarily wide";
+   "i dont like the button design of these" on Browse the questions / End test).
+   The subtest list was a full-width table with the minutes 800px from the name.
+   It is now a 560px column beside a 340px panel, centred as one block. The
+   panel's Start and Get results join the kled buttons (they were 54px pills
+   with a drop shadow). The two quiet actions are one row of ghost buttons:
+   no box at rest, kled's 6% white fill on hover.
+   =========================================================================== */
+html.mode-pro .measure-picker.is-subtests .measure-picker-body { grid-template-columns: minmax(0, 560px) 340px !important; gap: 56px !important; justify-content: center !important; }
+@media (max-width: 960px) {
+  html.mode-pro .measure-picker.is-subtests .measure-picker-body { grid-template-columns: minmax(0, 560px) !important; gap: 32px !important; }
+}
+html.mode-pro :is(.measure-detail-card .measure-start, .measure-board-results, #cogni-specificity.cs.cs.cs) {
+  height: 40px !important; min-height: 40px !important; padding: 0 22px 2px !important; border: 0 !important; border-radius: 10px !important;
+  background: #dcdee4 !important; color: #161616 !important; box-shadow: none !important; transform: none !important; transition: none !important;
+  font-family: var(--font-button) !important; font-size: 16px !important; font-weight: 500 !important; letter-spacing: 0.02em !important; line-height: 1 !important;
+}
+html.mode-pro :is(.measure-detail-card .measure-start, .measure-board-results, #cogni-specificity.cs.cs.cs):is(:hover, :focus-visible) { background: #eff0f3 !important; }
+html.mode-pro :is(.measure-detail-card .measure-start, .measure-board-results, #cogni-specificity.cs.cs.cs):active { transform: scale(0.98) !important; }
+html.mode-pro .measure-board-more { display: flex; gap: 4px; margin-top: -4px; }
+html.mode-pro :is(.measure-board-browse, .measure-board-end, #cogni-specificity.cs.cs.cs) {
+  flex: 1 1 0; height: 36px !important; min-height: 0 !important; padding: 0 14px 1px !important; border: 0 !important; border-radius: 10px !important;
+  background: transparent !important; box-shadow: none !important; color: #8a909c !important; transition: none !important;
+  font-family: var(--font-button) !important; font-size: 14px !important; font-weight: 500 !important; letter-spacing: 0.02em !important; line-height: 1 !important;
+}
+html.mode-pro :is(.measure-board-browse, .measure-board-end, #cogni-specificity.cs.cs.cs):is(:hover, :focus-visible) { background: rgba(255, 255, 255, 0.06) !important; color: #eff0f3 !important; }
