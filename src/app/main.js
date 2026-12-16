@@ -5176,6 +5176,67 @@ function syncBrainChip(railTab) {
     </span>`;
 }
 
+// The extension's promo (owner, 2026-12-16): the brain-age card's quieter
+// sibling, stacked above it in the corner. Plain hairline, no travelling ring:
+// the ring belongs to the measurement. Chromium only (the extension runs
+// nowhere else); the x hides it for good on this browser. It opens a short
+// sheet, because the extension is not on the Chrome Web Store yet.
+const EXT_PROMO_HIDDEN_KEY = "cogni-ext-promo-hidden";
+const CHROME_LOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#ea4335" d="M24 4a20 20 0 0 0-17.32 10l8.66 15A10 10 0 0 1 24 14h19.32A20 20 0 0 0 24 4z"/><path fill="#34a853" d="M6.68 14A20 20 0 0 0 24 44l8.66-15A10 10 0 0 1 15.34 24z"/><path fill="#fbbc05" d="M43.32 14H24a10 10 0 0 1 8.66 15L24 44a20 20 0 0 0 19.32-30z"/><circle fill="#fff" cx="24" cy="24" r="10"/><circle fill="#4285f4" cx="24" cy="24" r="8"/></svg>';
+function extensionPromoHidden() {
+  try { return localStorage.getItem(EXT_PROMO_HIDDEN_KEY) === "1"; } catch { return false; }
+}
+function syncExtensionChip() {
+  let chip = document.querySelector(".ext-float");
+  const chromium = Boolean(navigator.userAgentData?.brands?.length);
+  const show = cogniUiMode === "pro" && !!authUser && chromium && !extensionPromoHidden();
+  if (!show) { chip?.remove(); return; }
+  if (chip) return;
+  chip = document.createElement("div");
+  chip.className = "ext-float";
+  chip.innerHTML = `
+    <button class="ext-float-open" type="button" aria-label="Cogni for Chrome: focus better on YouTube, X, TikTok and Instagram">
+      <span class="ext-float-tile">${CHROME_LOGO}</span>
+      <span class="ext-float-text">
+        <span class="ext-float-label">Cogni for Chrome</span>
+        <span class="ext-float-cta">Focus better<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>
+      </span>
+    </button>
+    <button class="ext-float-close" type="button" aria-label="Hide this">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>`;
+  chip.querySelector(".ext-float-open").addEventListener("click", openExtensionDialog);
+  chip.querySelector(".ext-float-close").addEventListener("click", () => {
+    try { localStorage.setItem(EXT_PROMO_HIDDEN_KEY, "1"); } catch { /* private mode: hide for this visit */ }
+    chip.remove();
+  });
+  document.body.appendChild(chip);
+}
+function openExtensionDialog() {
+  let dialog = document.querySelector("#ext-dialog");
+  if (!dialog) {
+    dialog = document.createElement("dialog");
+    dialog.id = "ext-dialog";
+    dialog.className = "measure-quit-dialog ext-dialog";
+    dialog.innerHTML = `
+      <form method="dialog">
+        <span class="ext-dialog-tile">${CHROME_LOGO}</span>
+        <h2>Cogni for Chrome</h2>
+        <p>Focus better: switch off the parts of these sites built to keep you scrolling. Nothing leaves your browser.</p>
+        <ul class="ext-dialog-list">
+          <li><b>YouTube</b><span>Shorts, recommendations, view counts</span></li>
+          <li><b>X</b><span>The feed, trends, badges</span></li>
+          <li><b>TikTok</b><span>The For You feed, counts</span></li>
+          <li><b>Instagram</b><span>Reels, Explore, suggested posts</span></li>
+        </ul>
+        <p class="ext-dialog-note">Coming to the Chrome Web Store soon.</p>
+        <div class="measure-quit-actions"><button type="submit">Got it</button></div>
+      </form>`;
+    document.body.appendChild(dialog);
+  }
+  if (!dialog.open) dialog.showModal();
+}
+
 // Blurred teaser numbers: odometer columns that roll together through
 // believable values (owner 2026-12-16: free-spinning digits reached IQ 900 and
 // brain age 99; keep IQ in a normal range and brain age between 14 and 65).
@@ -6524,19 +6585,23 @@ function wireSidebarToggle() {
     if (event.key === "Escape" && root.classList.contains("sidebar-open")) closeDrawer();
   });
 
-  // Sidebar footer: See Pricing hands off to the landing pricing. The other
-  // three (Web Extension / Tutorials / Help) have no content yet, so they
-  // surface a toast instead of doing nothing.
+  // Sidebar footer: See Pricing hands off to the landing pricing, Web
+  // Extension opens the extension sheet, Help opens the docs. Tutorials has no
+  // content yet, so it surfaces a toast instead of doing nothing.
   document.querySelector("#sidebar-see-pricing")?.addEventListener("click", () => {
     if (isMobile()) closeDrawer();
     openPricingModal();
   });
-  // Help opens the docs site; the other two have no content yet.
+  // Help opens the docs site.
   document.querySelector("#link-help")?.addEventListener("click", () => {
     if (isMobile()) closeDrawer();
     window.open("/docs", "_blank", "noopener");
   });
-  for (const id of ["#link-web-extension", "#link-tutorials"]) {
+  document.querySelector("#link-web-extension")?.addEventListener("click", () => {
+    if (isMobile()) closeDrawer();
+    openExtensionDialog();
+  });
+  for (const id of ["#link-tutorials"]) {
     document.querySelector(id)?.addEventListener("click", () => {
       if (isMobile()) closeDrawer();
       showToast("Page not available currently");
@@ -12424,6 +12489,7 @@ function setActiveTab(tab) {
   syncRailAccount();
   syncBrainHead();
   syncBrainChip(railTab);
+  syncExtensionChip();
   const mobileTabOrder = ["home", "exercises", "assessments", "statistics"];
   const activeIndex = Math.max(0, mobileTabOrder.indexOf(tab));
   elements.sideNav?.style.setProperty("--active-nav-shift", `${activeIndex * 100}%`);
