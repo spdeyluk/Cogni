@@ -1569,7 +1569,11 @@ html.mode-pro .ext-float-text { display: grid; gap: 2px; }
 html.mode-pro .ext-float-label { font-size: 12px; font-weight: 500; line-height: 1.2; color: var(--text-2); }
 html.mode-pro .ext-float-cta { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 500; line-height: 1.2; color: #eff0f3; white-space: nowrap; }
 html.mode-pro .ext-float-cta svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 200ms cubic-bezier(0.2, 0, 0, 1); }
-html.mode-pro .ext-float:hover .ext-float-cta svg { transform: translateY(2px); }
+/* The card lifts 2px on hover, so a plain 2px drop cancelled out and the icon
+   looked stuck. It rides up with the card, then dips once like a download. */
+@keyframes ext-dl-dip { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(3px); } }
+html.mode-pro .ext-float:hover .ext-float-cta svg { animation: ext-dl-dip 520ms cubic-bezier(0.3, 0, 0.2, 1); }
+@media (prefers-reduced-motion: reduce) { html.mode-pro .ext-float:hover .ext-float-cta svg { animation: none; } }
 /* A generic button rule boxes every bare button (hairline, #161616, radius 16);
    the id-weighted :is() lifts the x and the open area above it. */
 html.mode-pro :is(.ext-float-close, .bm-float-close, #cogni-specificity.cs.cs.cs) {
