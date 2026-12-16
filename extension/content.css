@@ -97,7 +97,15 @@ html[data-cogni~="x.homefeed"][data-cogni-path="home"] [data-testid="primaryColu
 
 html[data-cogni~="x.sidebar"] aside:not(main aside) section,
 html[data-cogni~="x.sidebar"] [data-testid="sidebarColumn"] :is(section, aside, [data-testid="trend"]),
-html[data-cogni~="x.sidebar"] [data-testid="sidebarColumn"] div:has(> [data-testid="super-upsell-UpsellCardRenderWrapper"]) { display: none !important; }
+html[data-cogni~="x.sidebar"] [data-testid="sidebarColumn"] div:has(> [data-testid="super-upsell-UpsellCardRenderWrapper"]),
+/* Old layout, checked 2026-12-16: the boxes (Live on X, Today's News, Who to follow,
+   the footer) are plain divs beside the search box, not sections. Hide every
+   sibling of the search box in that column; the search box and its dropdown stay. */
+html[data-cogni~="x.sidebar"] [data-testid="sidebarColumn"] div:has(> div form[role="search"]):has(> div :is(h2, [role="heading"])) > div:not(:has(form[role="search"])):not(:empty) { display: none !important; }
+
+/* Other extensions draw boxes into the same column. Frontrun's "Trending Now"
+   panel forces display from its own shadow root, so collapse it instead. */
+html[data-cogni~="x.sidebar"] .frontrun-trending-panel { height: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; visibility: hidden !important; position: absolute !important; pointer-events: none !important; }
 
 html[data-cogni~="x.explore"] :is(
   a[href="/explore"], a[data-testid="AppTabBar_Explore_Link"],
