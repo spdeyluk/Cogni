@@ -12,7 +12,13 @@
   function sectionOf(pathname) {
     const p = pathname.toLowerCase();
     if (site.id === "x") return p === "/home" ? "home" : p.startsWith("/explore") ? "explore" : "other";
-    if (site.id === "tiktok") return p === "/" || p.startsWith("/foryou") ? "foryou" : p.startsWith("/explore") ? "explore" : p.startsWith("/live") ? "live" : "other";
+    if (site.id === "tiktok") {
+      if (p === "/" || p.startsWith("/foryou")) return "foryou";
+      for (const [prefix, section] of [["/explore", "explore"], ["/live", "live"], ["/shortdrama", "dramas"], ["/friends", "friends"]]) {
+        if (p.startsWith(prefix)) return section;
+      }
+      return "other";
+    }
     if (site.id === "instagram") return p === "/" ? "home" : p.startsWith("/reels") ? "reels" : p.startsWith("/explore") ? "explore" : "other";
     return "other";
   }

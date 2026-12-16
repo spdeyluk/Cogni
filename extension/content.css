@@ -5,9 +5,6 @@
 html[data-cogni~="youtube.homefeed"] ytd-browse[page-subtype="home"]::before,
 html[data-cogni~="x.homefeed"][data-cogni-path="home"] main > div::after,
 html[data-cogni~="x.explore"][data-cogni-path="explore"] main > div::after,
-html[data-cogni~="tiktok.foryou"][data-cogni-path="foryou"] main::before,
-html[data-cogni~="tiktok.explore"][data-cogni-path="explore"] main::before,
-html[data-cogni~="tiktok.explore"][data-cogni-path="live"] main::before,
 html[data-cogni~="instagram.reels"][data-cogni-path="reels"] main::before,
 html[data-cogni~="instagram.explore"][data-cogni-path="explore"] main::before {
   content: var(--cogni-note);
@@ -22,9 +19,6 @@ html[data-cogni~="instagram.explore"][data-cogni-path="explore"] main::before {
 html[data-cogni~="youtube.homefeed"] ytd-browse[page-subtype="home"] { --cogni-note: "Home feed hidden by Cogni. Search for what you came for."; }
 html[data-cogni~="x.homefeed"][data-cogni-path="home"] main > div { --cogni-note: "Timeline hidden by Cogni. Search or open a profile."; }
 html[data-cogni~="x.explore"][data-cogni-path="explore"] main > div { --cogni-note: "Explore hidden by Cogni. Search still works."; }
-html[data-cogni~="tiktok.foryou"] main { --cogni-note: "For You hidden by Cogni. Search for what you came for."; }
-html[data-cogni~="tiktok.explore"][data-cogni-path="explore"] main,
-html[data-cogni~="tiktok.explore"][data-cogni-path="live"] main { --cogni-note: "Hidden by Cogni."; }
 html[data-cogni~="instagram.reels"][data-cogni-path="reels"] main { --cogni-note: "Reels hidden by Cogni."; }
 html[data-cogni~="instagram.explore"][data-cogni-path="explore"] main { --cogni-note: "Explore hidden by Cogni."; }
 
@@ -149,11 +143,37 @@ html[data-cogni~="x.badge"] [data-slot="xds-dock-launcher"] > span > span[aria-h
 html[data-cogni~="x.badge"] a[data-testid^="AppTabBar_"] :is([aria-label*="unread" i], [aria-live="polite"]) { display: none !important; }
 
 /* ----- TikTok ------------------------------------------------------------ */
-html[data-cogni~="tiktok.foryou"][data-cogni-path="foryou"] main > *,
-html[data-cogni~="tiktok.foryou"][data-cogni-path="foryou"] :is([data-e2e="recommend-list-item-container"], #column-list-container) { display: none !important; }
+/* Pages, checked 2026-12-17 (logged in). TikTok dropped <main>: For You,
+   Explore, Short dramas and Friends are the column beside the side menu,
+   the element right after the side-menu placeholder in #app >
+   BaseBodyContainer (other children are fixed bars). LIVE is its own full-screen
+   app in main#tiktok-live-main-container-id. A hidden page keeps its column
+   and shows a short note instead. */
+html[data-cogni~="tiktok.foryou"][data-cogni-path="foryou"] #app > [class*="BaseBodyContainer"] > [class*="SideNav"] + * > *,
+html[data-cogni~="tiktok.foryou"][data-cogni-path="foryou"] :is([data-e2e="recommend-list-item-container"], #column-list-container),
+html[data-cogni~="tiktok.explore"][data-cogni-path="explore"] #app > [class*="BaseBodyContainer"] > [class*="SideNav"] + * > *,
+html[data-cogni~="tiktok.dramas"][data-cogni-path="dramas"] #app > [class*="BaseBodyContainer"] > [class*="SideNav"] + * > *,
+html[data-cogni~="tiktok.friends"][data-cogni-path="friends"] #app > [class*="BaseBodyContainer"] > [class*="SideNav"] + * > *,
+html[data-cogni~="tiktok.live"][data-cogni-path="live"] main#tiktok-live-main-container-id > * { display: none !important; }
+html[data-cogni~="tiktok.foryou"][data-cogni-path="foryou"] #app > [class*="BaseBodyContainer"] > [class*="SideNav"] + *::before,
+html[data-cogni~="tiktok.explore"][data-cogni-path="explore"] #app > [class*="BaseBodyContainer"] > [class*="SideNav"] + *::before,
+html[data-cogni~="tiktok.dramas"][data-cogni-path="dramas"] #app > [class*="BaseBodyContainer"] > [class*="SideNav"] + *::before,
+html[data-cogni~="tiktok.friends"][data-cogni-path="friends"] #app > [class*="BaseBodyContainer"] > [class*="SideNav"] + *::before,
+html[data-cogni~="tiktok.live"][data-cogni-path="live"] main#tiktok-live-main-container-id::before {
+  content: var(--cogni-note); display: block; box-sizing: border-box; width: 100%; padding: 120px 24px; text-align: center;
+  font: 400 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #8c8f99;
+}
+html[data-cogni~="tiktok.foryou"][data-cogni-path="foryou"] { --cogni-note: "For You hidden by Cogni. Search for what you came for."; }
+html[data-cogni~="tiktok.explore"][data-cogni-path="explore"] { --cogni-note: "Explore hidden by Cogni. Search still works."; }
+html[data-cogni~="tiktok.dramas"][data-cogni-path="dramas"] { --cogni-note: "Short dramas hidden by Cogni."; }
+html[data-cogni~="tiktok.friends"][data-cogni-path="friends"] { --cogni-note: "Friends feed hidden by Cogni. Messages still work."; }
+html[data-cogni~="tiktok.live"][data-cogni-path="live"] { --cogni-note: "LIVE hidden by Cogni."; }
 
-html[data-cogni~="tiktok.explore"] :is(a[data-e2e="nav-explore"], a[data-e2e="nav-live"], a[href="/explore"], a[href="/live"]),
-html[data-cogni~="tiktok.explore"]:is([data-cogni-path="explore"], [data-cogni-path="live"]) main > * { display: none !important; }
+/* Their side-menu links: each sits in its own <h2> row. */
+html[data-cogni~="tiktok.explore"] :is(h2:has(a[data-e2e="nav-explore"]), a[data-e2e="nav-explore"], a[href="/explore"]),
+html[data-cogni~="tiktok.live"] :is(h2:has(a[data-e2e="nav-live"]), a[data-e2e="nav-live"], a[href="/live"]),
+html[data-cogni~="tiktok.dramas"] :is(h2:has(a[data-e2e="nav-short-drama"]), a[data-e2e="nav-short-drama"], a[href="/shortdrama"]),
+html[data-cogni~="tiktok.friends"] :is(h2:has(a[data-e2e="nav-friends"]), a[data-e2e="nav-friends"], a[href="/friends"]) { display: none !important; }
 
 /* Side menu, checked 2026-12-16 (logged in). The Following tab swaps its icon
    for a ringed face when someone you follow posts; draw a plain people icon in

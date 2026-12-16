@@ -55,7 +55,7 @@ Newest first inside each section. Dates are absolute.
   `ios/reference-capacitor-app`), StoreKit 2 (parked), App Store Connect submission.
 - Build and screenshot recipe: `docs/OPERATIONS.md`.
 
-## Chrome extension (extension/, v0.2.8)
+## Chrome extension (extension/, v0.2.9)
 
 - Distraction tools, rebuilt 2026-12-16 on the owner's brief ("disabling thumbnails on youtube,
   or youtube shorts ... removing colour from thumbnails ... removing views or comments ... just
@@ -124,6 +124,15 @@ Newest first inside each section. Dates are absolute.
 4. StoreKit 2 (parked), App Store Connect.
 
 ## Decision log
+
+- **2026-12-17** Extension 0.2.9, TikTok (owner: "explore page on tiktok", "also live page and
+  what not"). Separate switches: Explore (on), LIVE (on), Short dramas (on), Friends feed (off);
+  each hides its side-menu row (`h2:has(a[data-e2e="nav-…"])`) and blanks its page with a note.
+  TikTok dropped `<main>`: pages are the element right after the side-menu placeholder in
+  `#app > BaseBodyContainer` (other children are fixed bars); LIVE is its own app in
+  `main#tiktok-live-main-container-id`. For You moved to the same selector. Verified on the
+  owner's logged-in TikTok by injecting the rules under a test attribute (the installed build is
+  older and still needs its one manual reload).
 
 - **2026-12-17** Lifestyle is a part of the measurement (owner: "i want the lifestyle things in
   the measurement", then "choose which one to answer first"). A "Lifestyle questions" row heads
