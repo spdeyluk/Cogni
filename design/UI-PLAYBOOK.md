@@ -21,12 +21,16 @@ Everything below lives in `public/lab.css`, which loads **last** and wins. Behav
 | Dim copy, counts, notes | `#5c5c5c` |
 | Inactive chip text | `#8a8a8a` |
 | Hairline | `rgba(255,255,255,.08)` on dialogs; cards get kled's `::after` 1px `rgba(255,255,255,.05)` (hover `.07`) |
-| Light pill (the one action) | fill `#eff0f3`, text `#161616`, hover `#dcdee4` |
+| Light pill (the one action) | fill `#dcdee4`, text `#161616`, hover `#eff0f3`, no transition (kled; it was the other way round before 2026-12-16). Selected chips/toggles and the nav pill stay `#eff0f3` |
 | Quiet button | `#1c1c1c` or `#222` fill, `#eff0f3` text |
 | Dialog backdrop | `rgba(0,0,0,.6)`, no blur |
 | Radii | buttons and fields **10px**, chips **12px**, cards and dialogs **16px**, sidebar expand 8px |
 | `--luxe-pill` | `10px` on `html.mode-pro` (no 999px pills anywhere) |
 
+Button labels (actions, chips, tabs, toggles) use `--font-button` = PP Neue Montreal → **Inter
+Tight** → Inter, tracking 0.02em (study 2026-12-16: kled's face is 7.5% narrower than Inter with
+a lower x-height and a tighter word space; Inter Tight matched its width within 1%). One block
+at the end of lab.css owns button colour, type and size; add new action buttons to its lists.
 No gradients, glows, drop shadows or inverted white cards on the dark app. Fonts: Inter via
 Google Fonts (PP Neue Montreal `@font-face` ready, files absent); mono for tags and counters.
 

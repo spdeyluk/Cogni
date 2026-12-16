@@ -33,8 +33,8 @@ const COGNI_SITES = [
     glyph: '<path transform="translate(1.2 1.2) scale(.9)" fill="currentColor" stroke="none" d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/>',
     logo: '<path fill="#fff" stroke="none" transform="translate(1.2 1.2) scale(.9)" d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/>',
     tools: [
-      { id: "homefeed", group: "Feed", name: "Hide the home timeline", short: "Timeline", desc: "For you and Following on the home page. Posting still works.", quick: true },
-      { id: "sidebar", group: "Feed", name: "Hide trends and suggestions", short: "Trends", desc: "What's happening, news, who to follow and promos in the side column.", quick: true, on: true },
+      { id: "homefeed", group: "Feed", name: "Hide the whole home feed", short: "Feed", desc: "Every post and the For you / Following tabs on the home page. Posting still works.", quick: true },
+      { id: "sidebar", group: "Feed", name: "Hide trends and suggestions", short: "Trends", desc: "Live on X, what's happening, news, who to follow and promos in the side column.", quick: true, on: true },
       { id: "explore", group: "Feed", name: "Hide Explore, Grok and Premium", short: "Explore", desc: "Their links and buttons, and the Explore page under the search box." },
       { id: "media", group: "Media", name: "Hide images and videos", short: "Media", desc: "Photos, videos and link previews in posts." },
       { id: "gray", group: "Media", name: "Black and white media", short: "No colour", desc: "Photos and videos without colour." },

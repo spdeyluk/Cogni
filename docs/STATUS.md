@@ -55,7 +55,7 @@ Newest first inside each section. Dates are absolute.
   `ios/reference-capacitor-app`), StoreKit 2 (parked), App Store Connect submission.
 - Build and screenshot recipe: `docs/OPERATIONS.md`.
 
-## Chrome extension (extension/, v0.2.2)
+## Chrome extension (extension/, v0.2.5)
 
 - Distraction tools, rebuilt 2026-12-16 on the owner's brief ("disabling thumbnails on youtube,
   or youtube shorts ... removing colour from thumbnails ... removing views or comments ... just
@@ -119,6 +119,19 @@ Newest first inside each section. Dates are absolute.
 
 ## Decision log
 
+- **2026-12-16** Buttons, studied against kled with measurements. Differences: (1) face: PP Neue
+  Montreal Medium is 7.5% narrower than Inter, x-height 0.51 vs 0.55 em, word space 0.21 vs 0.28
+  em; of 30 free faces Inter Tight came closest (width +1%), so button labels use
+  `--font-button` (PP Neue Montreal → Inter Tight → Inter), loaded from Google Fonts. (2) colour:
+  kled rests at #dcdee4 and brightens to #eff0f3 on hover with no transition; ours was reversed.
+  Selected chips keep #eff0f3. (3) sheet Start buttons 44 → 40px. Fixed: hover set the text to
+  #dcdee4 on a #dcdee4 fill on sign-in / onboarding / notification buttons. The exact kled look
+  needs a paid PP Neue Montreal web licence; drop PPNeueMontreal-Book.woff2 and -Medium.woff2 into
+  public/fonts/ and the existing @font-face picks them up (owner decides).
+- **2026-12-16** Extension 0.2.5: X feed switch renamed "Hide the whole home feed" (short "Feed"),
+  sidebar description names Live on X. The owner's browser was still running a pre-0.2.1 build (no
+  marks, old X rules), which is why Live on X, the feed and the Chat badge still showed; it needs
+  one manual reload, with Developer mode on so later versions arrive by themselves.
 - **2026-12-16** My brain tabs: equal-width segments with one grey thumb that glides between them
   (320 ms, CSS `:has()` on `.is-active`, no JS). The pill moved 5px between tabs because the
   page scrollbar came and went (Overview scrolls, Measure fits); `html.mode-pro:not(.landing-active)`
