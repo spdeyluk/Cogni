@@ -35,6 +35,7 @@ const COGNI_SITES = [
     tools: [
       { id: "homefeed", group: "Feed", name: "Hide the whole home feed", short: "Feed", desc: "Every post and the For you / Following tabs on the home page. Posting still works.", quick: true },
       { id: "sidebar", group: "Feed", name: "Hide trends and suggestions", short: "Trends", desc: "Live on X, what's happening, news, who to follow and promos in the side column.", quick: true, on: true },
+      { id: "newposts", group: "Feed", name: "Hide the new posts pill", short: "New posts", desc: "The blue \u2191 button with faces that pops up when people you follow post.", on: true },
       { id: "explore", group: "Feed", name: "Hide Explore, Grok and Premium", short: "Explore", desc: "Their links and buttons, and the Explore page under the search box." },
       { id: "media", group: "Media", name: "Hide images and videos", short: "Media", desc: "Photos, videos and link previews in posts." },
       { id: "gray", group: "Media", name: "Black and white media", short: "No colour", desc: "Photos and videos without colour." },

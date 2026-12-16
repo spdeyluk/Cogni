@@ -103,6 +103,9 @@ html[data-cogni~="x.sidebar"] [data-testid="sidebarColumn"] div:has(> [data-test
    sibling of the search box in that column; the search box and its dropdown stay. */
 html[data-cogni~="x.sidebar"] [data-testid="sidebarColumn"] div:has(> div form[role="search"]):has(> div :is(h2, [role="heading"])) > div:not(:has(form[role="search"])):not(:empty) { display: none !important; }
 
+/* The "New posts are available" pill (arrow, faces, "posted") over the timeline. */
+html[data-cogni~="x.newposts"] :is([role="status"]:has([data-testid="pillLabel"]), button[aria-label^="New posts are available"], [data-testid="pillLabel"]) { display: none !important; }
+
 /* Other extensions draw boxes into the same column. Frontrun's "Trending Now"
    panel forces display from its own shadow root, so collapse it instead. */
 html[data-cogni~="x.sidebar"] .frontrun-trending-panel { height: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; visibility: hidden !important; position: absolute !important; pointer-events: none !important; }
