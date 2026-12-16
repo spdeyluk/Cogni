@@ -55,11 +55,11 @@ Newest first inside each section. Dates are absolute.
   `ios/reference-capacitor-app`), StoreKit 2 (parked), App Store Connect submission.
 - Build and screenshot recipe: `docs/OPERATIONS.md`.
 
-## Chrome extension (extension/, v0.2.5)
+## Chrome extension (extension/, v0.2.8)
 
 - Distraction tools, rebuilt 2026-12-16 on the owner's brief ("disabling thumbnails on youtube,
   or youtube shorts ... removing colour from thumbnails ... removing views or comments ... just
-  distractions", then X, TikTok, Instagram). YouTube 12 tools, X 8, TikTok 5, Instagram 6; the
+  distractions", then X, TikTok, Instagram). YouTube 15 tools, X 9, TikTok 7, Instagram 6; the
   list is in `extension/README.md`. The v0.1 site shield is gone (owner didn't want it).
 - Popup modelled on the NordVPN extension popup (owner's reference): icon rail per site, search,
   pause, hero card with "Hide every distraction", quick switches, grouped lists. Kled palette.
@@ -67,7 +67,13 @@ Newest first inside each section. Dates are absolute.
 - YouTube verified live in a throwaway headless Helium. X verified logged in on 2026-12-16 after
   the owner reported "the twitter features dont really work at all": X had shipped a rebuilt web
   app with no data-testid markers, so every X rule was rewritten (v0.2.1). Instagram and
-  logged-in TikTok selectors are still unverified.
+  logged-in TikTok selectors are still unverified, except TikTok's side menu (following list,
+  Following avatar, badges), verified logged in on 2026-12-16.
+- X serves two layouts: the rebuilt app (aside / section cards) and the old one
+  (data-testid="sidebarColumn", plain div cards). Rules cover both since 0.2.6.
+- The owner's Helium still ran a pre-0.2.2 build on 2026-12-16 (no self-update worker): it
+  needs one manual reload on chrome://extensions. Claude can't do it (extension tools are
+  blocked on chrome:// pages).
 - Owner: X notification badges matter most to them, so X badges are on by default (0.2.2),
   including the account-button dot. Self-update added the same day: the unpacked install
   reloads itself and the site tabs when files in `extension/` change (needs Developer mode).
@@ -119,6 +125,28 @@ Newest first inside each section. Dates are absolute.
 
 ## Decision log
 
+- **2026-12-16** Extension promo card (owner: "above this box have a similar promo box but for
+  the extension"; "add a X to hide"). Stacked above the brain-age card, same size, plain hairline
+  instead of the moving ring (the ring stays the measurement's signature). Chromium only; the x
+  hides it for good on that browser (localStorage `cogni-ext-promo-hidden`). Opens a short sheet,
+  since the extension isn't on the Chrome Web Store; the sidebar's Web Extension link opens it too.
+  When the store listing exists, the sheet's button should become "Add to Chrome".
+- **2026-12-16** Extension 0.2.6-0.2.8. X: old-layout side column hidden; Frontrun's "Trending
+  Now" box (another extension's panel, forced visible from a shadow root) collapsed; a switch for
+  the new posts pill (on). YouTube: side menu switches for Subscriptions, You, Explore / More from
+  YouTube (off). TikTok: following list and ringed Following avatar (on), badges (on).
+- **2026-12-16** IQ chart: Average adult, Kim Kardashian (~105) and Elon Musk (owner removed
+  Mensa cut-off, Kasparov and Einstein). Kim Kardashian has no published score; online guesses
+  mostly run 95-119, so ~105 is marked as an estimate. Celebrity names on a paid product's page
+  carry right-of-publicity risk; the owner was told.
+- **2026-12-16** Mid-test board (owner: "things are a bit unnecessarily wide"; didn't like the
+  Browse the questions / End test buttons): 560px list beside a 340px panel, centred. Start and
+  Get results are the 40px kled button; Browse / End are one row of ghost buttons. Eyebrow no
+  longer names Mini/Full test.
+- **2026-12-16** Owner idea, not built: compare your score with your country's or ethnicity's
+  average, shown on a kled-style dotted globe. Claude advised against ethnicity outright and
+  against published national-IQ tables; suggested comparing with Cogni users in your country
+  once there are enough of them. Waiting on the owner.
 - **2026-12-16** Buttons, studied against kled with measurements. Differences: (1) face: PP Neue
   Montreal Medium is 7.5% narrower than Inter, x-height 0.51 vs 0.55 em, word space 0.21 vs 0.28
   em; of 30 free faces Inter Tight came closest (width +1%), so button labels use
