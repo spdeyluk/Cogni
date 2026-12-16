@@ -1302,3 +1302,130 @@ html.mode-pro .app-shell.profile-open .profile-page .data-lock-copy { margin: 10
 html.mode-pro .app-shell.profile-open .profile-page .data-lock-cta { height: 40px !important; padding: 0 22px !important; border: 0 !important; border-radius: 10px !important; background: var(--btn-fill) !important; box-shadow: none !important; color: var(--btn-text) !important; font-size: 15px !important; font-weight: 500 !important; cursor: pointer; transition: background-color 150ms ease, transform 120ms ease; }
 html.mode-pro .app-shell.profile-open .profile-page .data-lock-cta:hover { background: var(--btn-fill-hover) !important; }
 html.mode-pro .app-shell.profile-open .profile-page .data-lock-cta:active { transform: scale(0.97); }
+
+/* ===========================================================================
+   Kled pass, 2026-12-16 (owner: "why do the kled buttons look so much better",
+   "the boxes look so much better ... the colours and the styling of the icons").
+   Values measured on kled.ai (dark) with getComputedStyle.
+   =========================================================================== */
+
+/* Buttons. Kled's in-page button: 16px Medium, tracking 0.02em, radius 8-10,
+   no icon, optically centred (text sits 1px high: padding 7px top / 9px bottom
+   at 32px). Light fill with near-black text; the secondary is an outline in
+   #b9beca. Ours were taller with smaller text and a trailing arrow. */
+html.mode-pro :is(.iq-hero .sales-cta, .iq-hero .sales-cta:hover, .brain-measure .bm-cta, .landing-cta, .data-lock-cta) {
+  height: 40px !important; min-height: 40px !important; padding: 0 22px 2px !important; gap: 0 !important;
+  border-radius: 10px !important; box-shadow: none !important; transform: none !important;
+  font-size: 16px !important; font-weight: 500 !important; letter-spacing: 0.02em !important; line-height: 1 !important;
+}
+html.mode-pro :is(.iq-hero .sales-cta, .brain-measure .bm-cta) svg { display: none !important; }
+html.mode-pro :is(.iq-hero .sales-cta, .brain-measure .bm-cta, .landing-cta, .data-lock-cta):active { transform: scale(0.98) !important; }
+html.mode-pro .site-google { height: 36px !important; padding: 0 22px 1px !important; border-radius: 10px !important; font-size: 14px !important; font-weight: 500 !important; letter-spacing: 0.01em !important; }
+html.mode-pro #landing-how {
+  height: 40px !important; padding: 0 22px 2px !important; border: 0 !important; border-radius: 10px !important;
+  background: transparent !important; box-shadow: inset 0 0 0 1px #b9beca !important; color: #b9beca !important;
+  font-size: 16px !important; font-weight: 500 !important; letter-spacing: 0.02em !important; line-height: 1 !important;
+  transition: color 150ms ease, box-shadow 150ms ease !important;
+}
+html.mode-pro #landing-how:hover { box-shadow: inset 0 0 0 1px #eff0f3 !important; color: #eff0f3 !important; }
+html.mode-pro #landing-how svg, html.mode-pro #landing-how::after { display: none !important; }
+
+/* Icon tiles. Kled's 16px tile is the colour darkened to about a third, with
+   the glyph in the bright colour, a soft drop, a faint top highlight and a
+   0.5px inner ring (e.g. #162456 tile, #2d80ff glyph). Same recipe for every
+   .lib-ic, so tags, playlists and sheets all change together. */
+html.mode-pro .lib-ic, html.mode-pro[data-theme="dark"] .lib-ic {
+  background: color-mix(in srgb, var(--ic) 30%, #07070a) !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15), inset 0 1px 2.5px rgba(255, 255, 255, 0.1), inset 0 0 0 0.5px rgba(255, 255, 255, 0.07) !important;
+}
+html.mode-pro .lib-ic::before, html.mode-pro[data-theme="dark"] .lib-ic::before { background: color-mix(in srgb, var(--ic) 88%, #fff) !important; }
+
+/* Cards: kled draws a 5% white hairline inside the edge (7% on hover) and
+   separates tags with a 2px rounded bar. */
+html.mode-pro :is(.exercise-page, .studies-page) .opp-grid :is(.exercise-card, .study-card),
+html.mode-pro .routine-load-dialog .opp-card { position: relative; }
+html.mode-pro :is(.exercise-page, .studies-page) .opp-grid :is(.exercise-card, .study-card)::after,
+html.mode-pro .routine-load-dialog .opp-card:not(.opp-card-create)::after {
+  content: ""; position: absolute; inset: 0; border: 1px solid rgba(255, 255, 255, 0.05); border-radius: inherit; pointer-events: none; transition: border-color 150ms ease;
+}
+html.mode-pro :is(.exercise-page, .studies-page) .opp-grid :is(.exercise-card, .study-card):hover::after,
+html.mode-pro .routine-load-dialog .opp-card:not(.opp-card-create):hover::after { border-color: rgba(255, 255, 255, 0.07); }
+html.mode-pro :is(.exercise-page, .studies-page, .routine-load-dialog) .opp-sep { width: 2px !important; height: 16px !important; border-radius: 2px; background: #2e2e2e !important; }
+
+/* ---------------------------------------------------------------------------
+   My brain › Measure, untested: everything on one screen (owner: "I dont want
+   anything to be hidden under a scroll"). Copy and Start on the left; on the
+   right the IQ curve in a card with the brain age box's travelling-light edge,
+   the line drawing itself in, one light scanning along it, and blurred tiles
+   for what the report gives. Sizes follow the window height.
+   --------------------------------------------------------------------------- */
+html.mode-pro:not(.landing-active) .app-shell.assessments-open .app-content:has(.iq-hero.mz) { padding-bottom: 24px !important; }
+html.mode-pro #measure-offers:has(.iq-hero.mz) { margin-bottom: 0 !important; }
+html.mode-pro .iq-hero.mz {
+  display: grid !important; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.1fr); align-items: center; gap: clamp(32px, 4.5vw, 72px);
+  width: 100%; max-width: 1180px !important; min-height: calc(100dvh - 184px); margin: 0 auto !important; padding: 0 0 8px !important; text-align: left !important;
+}
+html.mode-pro .iq-hero.mz .mz-copy { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+html.mode-pro .iq-hero.mz .iq-title { margin: 0 0 clamp(12px, 2.2vh, 20px) !important; font-size: clamp(36px, min(4.6vw, 7.4vh), 64px) !important; line-height: 1.04 !important; text-align: left !important; }
+html.mode-pro .iq-hero.mz .sales-lede { max-width: 480px !important; margin: 0 !important; font-size: clamp(15px, 2.1vh, 17px) !important; line-height: 1.5 !important; text-align: left !important; }
+html.mode-pro .iq-hero.mz .iq-parts { width: min(440px, 100%); margin: clamp(16px, 3.2vh, 28px) 0 clamp(16px, 3vh, 26px) !important; }
+html.mode-pro .iq-hero.mz .iq-part { padding: clamp(8px, 1.4vh, 12px) 14px; }
+html.mode-pro .iq-hero.mz .iq-hero-actions { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 12px; }
+html.mode-pro .iq-hero.mz .sales-note { margin: 0 !important; max-width: none !important; text-align: left !important; }
+html.mode-pro .iq-hero.mz [data-referral-host] { margin-top: 16px; }
+
+html.mode-pro .iq-hero.mz .mz-stage {
+  --bm-ring: conic-gradient(from var(--bm-angle), #32353c 0deg, #32353c 100deg, #566079 160deg, #a3aecb 215deg, #eff0f3 255deg, #b8aee8 290deg, #5e5880 330deg, #32353c 360deg);
+  position: relative; isolation: isolate; min-width: 0; padding: 1.5px; border-radius: 18px; background: var(--bm-ring);
+  animation: bm-spin 8s linear infinite;
+}
+html.mode-pro .iq-hero.mz .mz-glow { position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--bm-ring); filter: blur(22px); opacity: 0.22; pointer-events: none; }
+html.mode-pro .iq-hero.mz .mz-stage-body { display: flex; flex-direction: column; gap: clamp(10px, 1.8vh, 16px); padding: clamp(16px, 2.6vh, 24px) 24px clamp(16px, 2.6vh, 22px); border-radius: 16.5px; background: #1a1a1a; }
+html.mode-pro .iq-hero.mz .mz-stage-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+html.mode-pro .iq-hero.mz .mz-stage-head > span:first-child { font-size: 18px; font-weight: 500; letter-spacing: 0.01em; color: #eff0f3; }
+html.mode-pro .iq-hero.mz .mz-stage-meta { font-size: 13px; font-weight: 500; letter-spacing: 0.02em; color: #5c5c5c; white-space: nowrap; }
+html.mode-pro .iq-hero.mz .iq-compare { max-width: none; margin: 0 !important; }
+html.mode-pro .iq-hero.mz .iq-cmp-svg { max-height: 31vh; }
+html.mode-pro .iq-hero.mz .iq-compare figcaption { margin: 6px 0 0 !important; max-width: none; text-align: left; font-size: 11.5px; color: #5c5c5c; }
+
+/* The curve comes alive: line draws in, area and marks fade up after it, the
+   "You ?" ghost floats over the peak, and one light scans the line. */
+@keyframes mz-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes mz-fade { from { opacity: 0; } }
+@keyframes mz-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+html.mode-pro .iq-hero.mz .iq-cmp-line { stroke-dasharray: 1; stroke-dashoffset: 0; opacity: 0.8; animation: mz-draw 1.6s cubic-bezier(0.3, 0, 0.2, 1) both; }
+html.mode-pro .iq-hero.mz .iq-cmp-area { animation: mz-fade 1.2s ease 0.6s both; }
+html.mode-pro .iq-hero.mz .iq-cmp-mark:not(.is-pending) { animation: mz-fade 600ms ease both; }
+html.mode-pro .iq-hero.mz .iq-cmp-mark:nth-of-type(1) { animation-delay: 0.9s; }
+html.mode-pro .iq-hero.mz .iq-cmp-mark:nth-of-type(2) { animation-delay: 1.05s; }
+html.mode-pro .iq-hero.mz .iq-cmp-mark:nth-of-type(3) { animation-delay: 1.2s; }
+html.mode-pro .iq-hero.mz .iq-cmp-mark:nth-of-type(4) { animation-delay: 1.35s; }
+html.mode-pro .iq-hero.mz .iq-cmp-mark:nth-of-type(5) { animation-delay: 1.5s; }
+html.mode-pro .iq-hero.mz .iq-cmp-mark:nth-of-type(6) { animation-delay: 1.65s; }
+html.mode-pro .iq-hero.mz .iq-cmp-mark.is-pending { animation: mz-fade 600ms ease 1.4s both, mz-bob 3.2s ease-in-out 2s infinite; }
+html.mode-pro .iq-hero.mz .iq-cmp-scan { animation: mz-fade 800ms ease 1.6s both; }
+html.mode-pro .iq-hero.mz .iq-cmp-scan-dot { fill: #eff0f3; }
+html.mode-pro .iq-hero.mz .iq-cmp-scan-halo { fill: #a3aecb; opacity: 0.35; filter: blur(4px); }
+
+/* What you get: three blurred tiles, digits rolling under the blur. */
+html.mode-pro .iq-hero.mz .mz-results { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+html.mode-pro .iq-hero.mz .mz-result { display: grid; gap: 6px; padding: clamp(10px, 1.6vh, 14px) 14px; border-radius: 12px; background: #222; }
+html.mode-pro .iq-hero.mz .mz-result small { font-size: 13px; font-weight: 500; letter-spacing: 0.02em; color: #969daf; }
+html.mode-pro .iq-hero.mz .mz-result strong { display: inline-flex; font-size: clamp(22px, 3.4vh, 28px); font-weight: 500; line-height: 1; color: #eff0f3; font-variant-numeric: tabular-nums; }
+html.mode-pro .iq-hero.mz .is-blurred { filter: blur(4px); opacity: 0.9; user-select: none; will-change: filter; transform: translateZ(0); }
+html.mode-pro .iq-hero.mz .bm-reel { display: inline-block; height: 1em; overflow: hidden; }
+html.mode-pro .iq-hero.mz .bm-reel > span { display: block; width: 1ch; line-height: 1em; word-break: break-all; white-space: normal; animation: bm-roll 14s cubic-bezier(0.45, 0, 0.55, 1) infinite; animation-delay: var(--bm-delay, 0s); will-change: transform; }
+html.mode-pro .iq-hero.mz .mz-bars { display: inline-flex; align-items: flex-end; gap: 4px; height: clamp(22px, 3.4vh, 28px); }
+@keyframes mz-bar { 0%, 100% { transform: scaleY(var(--h)); } 50% { transform: scaleY(calc(1.15 - var(--h))); } }
+html.mode-pro .iq-hero.mz .mz-bars i { display: block; width: 6px; height: 100%; border-radius: 3px; background: #dcdee4; transform-origin: bottom; transform: scaleY(var(--h)); animation: mz-bar 4.2s ease-in-out infinite; animation-delay: var(--d); }
+
+@media (prefers-reduced-motion: reduce) {
+  html.mode-pro .iq-hero.mz :is(.mz-stage, .iq-cmp-line, .iq-cmp-area, .iq-cmp-mark, .bm-reel > span, .mz-bars i) { animation: none !important; }
+  html.mode-pro .iq-hero.mz .iq-cmp-scan { display: none; }
+}
+
+/* Narrow windows: one column; the page may scroll there. */
+@media (max-width: 960px) {
+  html.mode-pro .iq-hero.mz { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: 28px; padding-top: 8px !important; }
+  html.mode-pro .iq-hero.mz .iq-cmp-svg { max-height: none; }
+}

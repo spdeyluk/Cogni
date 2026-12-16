@@ -9482,7 +9482,7 @@ const IQ_COMPARE_MARKS = [
   { label: "Albert Einstein", iq: 160, kind: "estimate" }
 ];
 
-function iqCompareSvg(youScore) {
+function iqCompareSvg(youScore, { live = false } = {}) {
   const W = 680; const left = 26; const right = 26; const base = 136; const top = 40;
   const lo = 55; const hi = 178;
   const x = (iq) => left + ((iq - lo) / (hi - lo)) * (W - left - right);
@@ -9527,15 +9527,19 @@ function iqCompareSvg(youScore) {
       <circle cx="${x(100).toFixed(1)}" cy="${top - 10}" r="5.5"></circle>
     </g>`;
   const H = base + 8 + (rowsUsed - 1) * rowGap + 20;
+  // Live (Measure page): the line draws itself in and one soft light travels
+  // along it, looking for where you land. CSS stops both under reduced motion.
+  const scan = live ? `<g class="iq-cmp-scan" aria-hidden="true"><circle class="iq-cmp-scan-halo" r="9"></circle><circle class="iq-cmp-scan-dot" r="3"></circle>
+      <animateMotion dur="9s" repeatCount="indefinite" calcMode="spline" keyPoints="0.12;0.88;0.12" keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1"><mpath href="#iq-cmp-path"></mpath></animateMotion></g>` : "";
   return `<svg class="iq-cmp-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Where scores sit on the IQ curve">
     <path class="iq-cmp-area" d="${area}"></path>
-    <path class="iq-cmp-line" d="${line}"></path>
+    <path class="iq-cmp-line" d="${line}"${live ? ' id="iq-cmp-path" pathLength="1"' : ""}></path>${scan}
     <line class="iq-cmp-base" x1="${left}" y1="${base}" x2="${W - right}" y2="${base}"></line>
     ${markSvg}${ghost}
   </svg>`;
 }
 
-function iqCompareHtml() {
+function iqCompareHtml({ live = false } = {}) {
   const latest = loadCatSessions()[0] ?? null;
   const measured = Number.isFinite(latest?.score);
   const score = measured && measurementReportUnlocked() ? latest.score : null;
@@ -9544,7 +9548,7 @@ function iqCompareHtml() {
     : measured
       ? "Public figures are reported estimates, not Cogni results. Cogni Pro puts your point on the curve."
       : "Public figures are reported estimates, not Cogni results. Take the test to put yourself on the curve.";
-  return `<figure class="iq-compare">${iqCompareSvg(score)}<figcaption>${caption}</figcaption></figure>`;
+  return `<figure class="iq-compare">${iqCompareSvg(score, { live })}<figcaption>${caption}</figcaption></figure>`;
 }
 
 function renderMeasurementSales() {
@@ -9570,17 +9574,35 @@ function renderMeasurementSales() {
       ? "Free to take. Not a clinical or diagnostic assessment."
       : "Free to start. The detailed report is a paid upgrade — you'll see the price when your results are ready.";
 
+  // One screen, no scrolling (owner, 2026-12-16): the copy and the Start button
+  // on the left; on the right the IQ curve in a card with the brain age box's
+  // travelling-light edge, and blurred tiles for what the report gives you.
+  const reel = (offset) => `<span class="bm-reel" style="--bm-delay:${offset}s"><span>0 1 2 3 4 5 6 7 8 9 0</span></span>`;
+  const bars = [0.55, 0.8, 0.45, 0.7, 0.9, 0.6].map((h, i) => `<i style="--h:${h};--d:${(-i * 0.7).toFixed(1)}s"></i>`).join("");
   host.innerHTML = `
-    <div class="sales-hero iq-hero">
-      <h2 class="sales-title iq-title">${title}</h2>
-      <p class="sales-lede">${lede}</p>
-      <div class="iq-parts" aria-label="Parts of the measurement">${partsHtml}</div>
-      <div class="iq-hero-actions">
-        <button class="sales-cta" id="sales-start" type="button" ${available ? "" : "disabled"}>${ctaLabel}${available ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>' : ""}</button>
+    <div class="sales-hero iq-hero mz">
+      <div class="mz-copy">
+        <h2 class="sales-title iq-title">${title}</h2>
+        <p class="sales-lede">${lede}</p>
+        <div class="iq-parts" aria-label="Parts of the measurement">${partsHtml}</div>
+        <div class="iq-hero-actions">
+          <button class="sales-cta" id="sales-start" type="button" ${available ? "" : "disabled"}>${ctaLabel}</button>
+          <p class="sales-note">${note}</p>
+        </div>
+        ${locked ? `<div data-referral-host="compact">${referralPanelHtml({ compact: true })}</div>` : ""}
       </div>
-      <p class="sales-note">${note}</p>
-      ${locked ? `<div data-referral-host="compact">${referralPanelHtml({ compact: true })}</div>` : ""}
-      ${iqCompareHtml()}
+      <div class="mz-stage">
+        <span class="mz-glow" aria-hidden="true"></span>
+        <div class="mz-stage-body">
+          <div class="mz-stage-head"><span>Where will you land?</span><span class="mz-stage-meta">IQ scale · average 100</span></div>
+          ${iqCompareHtml({ live: true })}
+          <div class="mz-results" aria-label="What the measurement gives you">
+            <div class="mz-result"><small>IQ</small><strong class="is-blurred" aria-hidden="true">${reel(-1.2)}${reel(-6.4)}${reel(-3.1)}</strong></div>
+            <div class="mz-result"><small>Brain age</small><strong class="is-blurred" aria-hidden="true">${reel(-3.5)}${reel(-8.9)}</strong></div>
+            <div class="mz-result"><small>Six abilities</small><span class="mz-bars is-blurred" aria-hidden="true">${bars}</span></div>
+          </div>
+        </div>
+      </div>
     </div>`;
 
   host.querySelector("#sales-start")?.addEventListener("click", () => {

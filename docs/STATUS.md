@@ -1,6 +1,6 @@
 # Cogni — status, open decisions, decision log
 
-Last updated: **2026-12-15**. Append to this file at the end of every working session.
+Last updated: **2026-12-16**. Append to this file at the end of every working session.
 Newest first inside each section. Dates are absolute.
 
 ## Live now (web, https://getcogni.app)
@@ -119,6 +119,14 @@ Newest first inside each section. Dates are absolute.
 
 ## Decision log
 
+- **2026-12-16** Kled pass on buttons, icons and cards, and a one-screen Measure page. Buttons now
+  follow kled's measured in-page button: 40px r10, 16px/500, tracking .02em, label set 1px high,
+  no arrow icons, no lift; the landing's "Explore services" is kled's outline (1px #b9beca).
+  Every `.lib-ic` icon is now a kled tile (deep tint of its colour, bright glyph, layered
+  shadow) and exercise/study/playlist cards gained kled's 5% hairline and 2px tag separators.
+  My brain › Measure (untested) is two columns that fit the window: copy + Start left, the IQ
+  curve in a brain-age-ring card right (curve draws in, a light scans it, blurred IQ / brain age
+  / abilities tiles). Specs in design/UI-PLAYBOOK.md. lab.css v=20261216-lab28.
 - **2026-12-16** Extension rail uses the real site logos in brand colour (owner asked); shapes from
   Simple Icons (CC0). One-colour versions of the same shapes for the hero badge and watermark.
 - **2026-12-16** Extension group buttons say "Turn all on" / "Turn all off" (owner found "Show all"

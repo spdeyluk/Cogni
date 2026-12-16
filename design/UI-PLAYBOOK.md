@@ -20,7 +20,7 @@ Everything below lives in `public/lab.css`, which loads **last** and wins. Behav
 | Secondary text, tags, eyebrows | `#969daf` |
 | Dim copy, counts, notes | `#5c5c5c` |
 | Inactive chip text | `#8a8a8a` |
-| Hairline | `rgba(255,255,255,.08)` (dialog border only; cards have no border) |
+| Hairline | `rgba(255,255,255,.08)` on dialogs; cards get kled's `::after` 1px `rgba(255,255,255,.05)` (hover `.07`) |
 | Light pill (the one action) | fill `#eff0f3`, text `#161616`, hover `#dcdee4` |
 | Quiet button | `#1c1c1c` or `#222` fill, `#eff0f3` text |
 | Dialog backdrop | `rgba(0,0,0,.6)`, no blur |
@@ -32,17 +32,26 @@ Google Fonts (PP Neue Montreal `@font-face` ready, files absent); mono for tags 
 
 ## Components
 
-- **Button** 40px tall, r10, 0 24px, 16px/500. Primary = light pill. Quiet = `#1c1c1c`/`#222`.
-  The single action inside a sheet (Start etc.) is 44px, full width, light.
+- **Button** 40px tall, r10, padding `0 22px 2px` (kled sets the label 1px high: 7px top / 9px
+  bottom at 32px), 16px/500, tracking **0.02em**, line-height 1, **no icon** (kled's in-page
+  buttons have none; arrows read as clutter). Primary = light pill. Outline (secondary on the
+  landing, `#landing-how`) = transparent with a 1px `#b9beca` inset ring and `#b9beca` text,
+  both `#eff0f3` on hover. Quiet = `#1c1c1c`/`#222`. Nav button 36px, 14px/500. Press = scale
+  0.98, never a lift or shadow. The single action inside a sheet (Start etc.) is 44px, full width, light.
 - **Chip** 33px tall, r12, padding 8px 14px, 14px/500, gap 8. Inactive `#1c1c1c` / `#8a8a8a`,
   active `#eff0f3` / `#161616`. Inside the Advanced card chips sit on `#222`.
 - **Field** (number, select, custom duration) 33px, r10, `#222`, inner input `#161616`.
   Checkbox accent `#eff0f3`.
-- **Card** r16, `#1c1c1c`, no hairline, 24px body padding. Outlined variant (create cards):
+- **Card** r16, `#1c1c1c` (= kled's `rgba(34,34,34,.5)` on `#161616`), `::after` hairline 1px
+  `rgba(255,255,255,.05)` → `.07` on hover, 24px body padding. Outlined variant (create cards):
   transparent with an inset 14%-white ring.
-- **Tag** 14px/500 `#969daf` with a 16px coloured icon (`.lib-ic-*` sprites: time, preset star
-  `#19a974`, yours person `#2f7cf6`, stack `#7e8390`, domain icons) and a 1px separator between
-  tags. Icons only on domain tags.
+- **Tag** 14px/500 `#969daf`, tracking 0.02em, with a 16px icon tile (`.lib-ic-*` sprites: time,
+  preset star `#19a974`, yours person `#2f7cf6`, stack `#7e8390`, domain icons) and a 2×16 `#2e2e2e`
+  r2 separator between tags. Icons only on domain tags.
+- **Icon tile** (kled, measured 2026-12-16: Text = `#162456` tile, `#2d80ff` glyph): r4, tile =
+  `color-mix(var(--ic) 30%, #07070a)`, glyph = `color-mix(var(--ic) 88%, #fff)`, shadow
+  `0 1px 4px rgba(0,0,0,.15), inset 0 1px 2.5px rgba(255,255,255,.1), inset 0 0 0 .5px
+  rgba(255,255,255,.07)`. A sprite only sets `--ic` and `--glyph`; never a flat colour square.
 - **Eyebrow / section label** 14px/500 `#969daf`, sentence case.
 - **Title** 24px/500 `#dcdee4` (dialogs, page heads); section 28px/400; hero 48px/400.
 - **Back link** (`.back-button .quit-button .mini-ex-back .auth-back`) text 14px/500 `#969daf`
@@ -109,16 +118,15 @@ behind it as a halo, so the glow follows the light (`.bm-glow`). Body `#1c1c1c` 
 figure | text | CTA. Figure: `#222` r12 tile, 13px "Brain age" label, 40px number; untested it is
 two digit reels blurred 4px (GPU-promoted; owner asked for less blur) that rest 0.42 s then glide 0.98 s with
 `cubic-bezier(0.45, 0, 0.55, 1)` every 1.4 s (offset delays). Text: eyebrow "Cognitive
-measurement", 20px/500 title, one 15px line of copy. CTA: 40px light pill, label + 16px arrow
-that slides 3px on hover, scale 0.97 on press ("Reveal my brain age" / "Measure again"). Under
+measurement", 20px/500 title, one 15px line of copy. CTA: 40px light pill, label only (kled pass 2026-12-16 dropped the arrow), scale 0.98 on press ("Reveal my brain age" / "Measure again"). Under
 600px the CTA drops to a full-width row. Reduced motion stops both animations.
 Its floating sibling, `.bm-float` (fixed, right 24px, bottom 40px), shows on every page but My
 brain and hides on the landing, in exercises and during the test: same ring at r16 with a 14px
 halo and a drop shadow, 60px `#262626` tile with a 28px number (reels blurred 3.5px until revealed),
 "Brain age" over "Find out yours →" (opens Measure) or "Open My brain →"; lifts 2px on hover,
 fades up on arrival; hidden under 600px. The ring variable is declared per element (it reads
-`--bm-angle`, so it cannot sit on :root). Do not reuse the
-ring elsewhere.
+`--bm-angle`, so it cannot sit on :root). Its third use (owner, 2026-12-16) is the curve card on My brain › Measure (`.mz-stage`,
+8 s turn, 22px halo at 22%). Do not reuse the ring anywhere else.
 
 ## Page grammars
 
@@ -147,6 +155,15 @@ ring elsewhere.
   dark greens by sessions/day. Selectors are prefixed `html.mode-pro .app-shell.profile-open
   .profile-page` to beat iq.css `!important` rules; every auto grid inside is clamped with
   `minmax(0,1fr)`.
+- **My brain › Measure, untested** (`.iq-hero.mz` from `renderMeasurementSales()`, owner
+  2026-12-16: nothing under a scroll): two columns (0.95fr / 1.1fr, max 1180, gap clamp 32–72),
+  `min-height: calc(100dvh - 184px)`, sizes clamp on `vh` so it fits a 738px-tall window with
+  no scroll. Left: 36–64px title, lede, parts card, 40px light "Start the measurement", note.
+  Right: `.mz-stage` = the brain-age ring around a `#1a1a1a` card: "Where will you land?" +
+  `#5c5c5c` scale note, the IQ curve (`iqCompareHtml({ live: true })`: line draws in 1.6 s, area and
+  public-figure marks fade up staggered, "You ?" ghost bobs, one light dot scans the curve via
+  SVG `animateMotion` every 9 s), then three `#222` r12 tiles (IQ, Brain age, Six abilities)
+  with blurred rolling digits / bars. Reduced motion stops all of it. Under 960px one column.
 - **Landing** (`.landing`, dark on its own tokens regardless of theme): header = COGNI spaced-caps
   wordmark + muted nav (one active link) + Contact + light pill; 32px announcement bar; hero text
   centred; primary "Start improving" light pill; "Explore services" grey with kled's measured hover
