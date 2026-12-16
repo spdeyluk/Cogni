@@ -3,7 +3,8 @@
 
 /* A calm note where a feed used to be. */
 html[data-cogni~="youtube.homefeed"] ytd-browse[page-subtype="home"]::before,
-html[data-cogni~="x.homefeed"][data-cogni-path="home"] [data-testid="primaryColumn"]::after,
+html[data-cogni~="x.homefeed"][data-cogni-path="home"] main > div::after,
+html[data-cogni~="x.explore"][data-cogni-path="explore"] main > div::after,
 html[data-cogni~="tiktok.foryou"][data-cogni-path="foryou"] main::before,
 html[data-cogni~="tiktok.explore"][data-cogni-path="explore"] main::before,
 html[data-cogni~="tiktok.explore"][data-cogni-path="live"] main::before,
@@ -19,7 +20,8 @@ html[data-cogni~="instagram.explore"][data-cogni-path="explore"] main::before {
   color: #8c8f99;
 }
 html[data-cogni~="youtube.homefeed"] ytd-browse[page-subtype="home"] { --cogni-note: "Home feed hidden by Cogni. Search for what you came for."; }
-html[data-cogni~="x.homefeed"] [data-testid="primaryColumn"] { --cogni-note: "Timeline hidden by Cogni. Search or open a profile."; }
+html[data-cogni~="x.homefeed"][data-cogni-path="home"] main > div { --cogni-note: "Timeline hidden by Cogni. Search or open a profile."; }
+html[data-cogni~="x.explore"][data-cogni-path="explore"] main > div { --cogni-note: "Explore hidden by Cogni. Search still works."; }
 html[data-cogni~="tiktok.foryou"] main { --cogni-note: "For You hidden by Cogni. Search for what you came for."; }
 html[data-cogni~="tiktok.explore"][data-cogni-path="explore"] main,
 html[data-cogni~="tiktok.explore"][data-cogni-path="live"] main { --cogni-note: "Hidden by Cogni."; }
@@ -86,33 +88,44 @@ html[data-cogni~="youtube.likes"] :is(
 
 html[data-cogni~="youtube.badge"] ytd-notification-topbar-button-renderer :is(.yt-spec-icon-badge-shape__badge, .ytSpecIconBadgeShapeBadge, #notification-count) { display: none !important; }
 
-/* ----- X ----------------------------------------------------------------- */
+/* ----- X -----------------------------------------------------------------
+   X rebuilt its web app in December 2026: almost no data-testid left, a plain
+   <main> column, an <aside> side column and <nav aria-label="Primary">. The
+   old test ids stay in as a fallback for accounts still on the old layout. */
+html[data-cogni~="x.homefeed"][data-cogni-path="home"] :is(main section[aria-labelledby], main header [data-orientation="horizontal"]),
 html[data-cogni~="x.homefeed"][data-cogni-path="home"] [data-testid="primaryColumn"] :is(section[role="region"], [role="tablist"]) { display: none !important; }
 
+html[data-cogni~="x.sidebar"] aside:not(main aside) section,
 html[data-cogni~="x.sidebar"] [data-testid="sidebarColumn"] :is(section, aside, [data-testid="trend"]),
-html[data-cogni~="x.sidebar"] [data-testid="sidebarColumn"] div:has(> [data-testid="super-upsell-UpsellCardRenderWrapper"]),
-html[data-cogni~="x.sidebar"] [data-testid="sidebarColumn"] div:has(> div > [aria-label^="Subscribe to Premium" i]) { display: none !important; }
+html[data-cogni~="x.sidebar"] [data-testid="sidebarColumn"] div:has(> [data-testid="super-upsell-UpsellCardRenderWrapper"]) { display: none !important; }
 
 html[data-cogni~="x.explore"] :is(
-  a[data-testid="AppTabBar_Explore_Link"], a[href="/explore"],
-  a[href="/i/grok"], a[aria-label="Grok"],
+  a[href="/explore"], a[data-testid="AppTabBar_Explore_Link"],
+  a[href="/i/grok"], a[aria-label="Grok"], button[aria-label="Grok"], button[aria-label="Explain this post"],
+  [role="region"][aria-label="Grok"], [data-slot="xds-dock-window"]:has(> button[aria-label="Expand Grok"]),
   a[href="/i/premium_sign_up"], a[data-testid="premium-signup-tab"], a[href="/i/verified-choose"]
 ) { display: none !important; }
+html[data-cogni~="x.explore"][data-cogni-path="explore"] :is(main section, main [data-top-chrome]:has(> [data-orientation="horizontal"])) { display: none !important; }
 
-html[data-cogni~="x.media"] article :is([data-testid="tweetPhoto"], [data-testid="videoPlayer"], [data-testid="videoComponent"], [data-testid="card.wrapper"]) { display: none !important; }
+html[data-cogni~="x.media"] [data-cogni-mark~="media"],
+html[data-cogni~="x.media"] article :is([data-testid="tweetPhoto"], [data-testid="videoPlayer"], [data-testid="card.wrapper"]) { display: none !important; }
 
-html[data-cogni~="x.gray"] :is([data-testid="tweetPhoto"], [data-testid="videoPlayer"], [data-testid="videoComponent"], [data-testid="card.wrapper"]) { filter: grayscale(1); }
+html[data-cogni~="x.gray"] article :is(img[src*="pbs.twimg.com"]:not([src*="profile_images"]), video, [data-testid="tweetPhoto"], [data-testid="card.wrapper"]) { filter: grayscale(1); }
 
-html[data-cogni~="x.counts"] :is(
-  article [role="group"] [data-testid="app-text-transition-container"],
-  article a[href$="/analytics"] [data-testid="app-text-transition-container"]
-) { visibility: hidden !important; }
-html[data-cogni~="x.counts"] article :is(a[href$="/retweets"], a[href$="/quotes"], a[href$="/likes"]) { display: none !important; }
+html[data-cogni~="x.counts"] article :is(
+  [data-engagement-action] .x-engagement-pill > span:not([data-engagement-icon]):not(:has(svg)),
+  [data-engagement-action] button > span > span:not([data-engagement-icon]):not(:has(svg)),
+  .x-animated-count-visual,
+  a[href$="/analytics"], span:has(+ a[href$="/analytics"]),
+  [role="group"] [data-testid="app-text-transition-container"],
+  a[href$="/retweets"], a[href$="/quotes"], a[href$="/likes"]
+) { display: none !important; }
 
-html[data-cogni~="x.followers"] [data-testid="primaryColumn"] :is(a[href$="/verified_followers"], a[href$="/followers"], a[href$="/following"]) { display: none !important; }
+html[data-cogni~="x.followers"] :is(a[href$="/verified_followers"], a[href$="/followers"], a[href$="/following"], a[href$="/followers_you_follow"]) { display: none !important; }
 
-html[data-cogni~="x.badge"] a[data-testid^="AppTabBar_"] [aria-label*="unread" i],
-html[data-cogni~="x.badge"] a[data-testid^="AppTabBar_"] [aria-live="polite"] { display: none !important; }
+html[data-cogni~="x.badge"] nav[aria-label="Primary"] a > span > span[aria-hidden="true"] > span:not(:first-child),
+html[data-cogni~="x.badge"] [data-slot="xds-dock-launcher"] > span > span[aria-hidden="true"],
+html[data-cogni~="x.badge"] a[data-testid^="AppTabBar_"] :is([aria-label*="unread" i], [aria-live="polite"]) { display: none !important; }
 
 /* ----- TikTok ------------------------------------------------------------ */
 html[data-cogni~="tiktok.foryou"][data-cogni-path="foryou"] main > *,

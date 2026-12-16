@@ -50,6 +50,25 @@
     if (marks.length) el.setAttribute("data-cogni-mark", marks.join(" "));
     else el.removeAttribute("data-cogni-mark");
   }
+  const X_MEDIA = 'article :is(a[data-engagement-action="media"], [aria-label="Video"], video, img[src*="/media/"], img[src*="video_thumb"], img[src*="card_img"]):not([data-cogni-mark~="media"], [data-cogni-mark~="media"] *)';
+  // True when everything else in the parent is either already-hidden media or an
+  // overlay (absolutely placed badges like ALT, 0:15 or a card's title strip).
+  function aloneExceptMedia(node) {
+    const parent = node.parentElement;
+    for (const child of parent.childNodes) {
+      if (child === node) continue;
+      if (child.nodeType === 3) {
+        if (child.textContent.trim()) return false;
+        continue;
+      }
+      if (child.nodeType !== 1) continue;
+      if ((child.getAttribute("data-cogni-mark") || "").split(" ").includes("media")) continue;
+      const style = getComputedStyle(child);
+      if (style.position === "absolute" || style.position === "fixed" || style.display === "none") continue;
+      return false;
+    }
+    return true;
+  }
   const markers = {
     youtube: () => {
       if (tools.has("shorts")) {
@@ -63,6 +82,21 @@
           const text = span.textContent.trim();
           if (VIEWS.test(text) || BARE_COUNT.test(text)) mark(span, "views");
           else unmark(span, "views");
+        }
+      }
+    },
+    x: () => {
+      if (tools.has("media")) {
+        // Hide the whole media box, not just the picture: climb from each photo or
+        // video while it is the only thing in its wrapper (or its siblings are
+        // already hidden media), so no empty rounded frame is left behind.
+        for (const found of document.querySelectorAll(X_MEDIA)) {
+          const article = found.closest("article");
+          if (!article) continue;
+          // Link previews: hide the whole card, not just its picture.
+          let node = found.closest('[aria-label="Video"], a[data-engagement-action="media"]') || (found.matches('img[src*="card_img"]') && found.closest("a")) || found;
+          while (node.parentElement && node.parentElement !== article && aloneExceptMedia(node)) node = node.parentElement;
+          mark(node, "media");
         }
       }
     },

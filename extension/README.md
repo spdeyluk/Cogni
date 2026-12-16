@@ -1,6 +1,6 @@
 # Cogni extension (Chrome, Helium and other Chromium browsers)
 
-Version 0.2, 2026-12-16. Distraction tools for YouTube, X, TikTok and Instagram, one
+Version 0.2.1, 2026-12-16. Distraction tools for YouTube, X, TikTok and Instagram, one
 switch each, from a NordVPN-style toolbar popup (icon rail per site, search, hero card
 with "Hide every distraction", quick switches, grouped tool list, pause button).
 
@@ -32,9 +32,15 @@ On by default: YouTube Shorts, X trends, TikTok For You, Instagram Reels.
 
 Verified on live YouTube (logged out, 2026-12-16): Shorts shelves/sidebar/chip, Shorts
 redirect, home feed, thumbnails, views, likes, subscribers, comments, related, end screens.
-TikTok For You verified logged out. X, Instagram and the logged-in parts of TikTok use
-the sites' stable markers (data-testid, data-e2e, link targets) and still need checking
-in a logged-in browser; sites change their markup, so expect to retune selectors.
+TikTok For You verified logged out. X verified logged in (2026-12-16, every tool): X
+rebuilt its web app in December 2026 and dropped almost every data-testid, so the X rules
+now key off `<main>`, `<aside>`, `nav[aria-label="Primary"]`, `[data-engagement-action]`,
+`.x-animated-count-visual`, `a[href$="/analytics"]` and profile link targets; the old
+test ids stay as a fallback. Photos and videos are hidden by `content.js`, which climbs
+from each picture to the whole media box (skipping overlays such as ALT) so no empty
+frame is left. X re-adds "(1)" to the tab title as soon as it is removed, so the title is
+left alone. Instagram and the logged-in parts of TikTok still need checking in a
+logged-in browser; sites change their markup, so expect to retune selectors.
 
 ## Install (development)
 

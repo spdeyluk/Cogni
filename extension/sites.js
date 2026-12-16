@@ -30,12 +30,12 @@ const COGNI_SITES = [
     tools: [
       { id: "homefeed", group: "Feed", name: "Hide the home timeline", short: "Timeline", desc: "For you and Following on the home page. Posting still works.", quick: true },
       { id: "sidebar", group: "Feed", name: "Hide trends and suggestions", short: "Trends", desc: "What's happening, news, who to follow and promos in the side column.", quick: true, on: true },
-      { id: "explore", group: "Feed", name: "Hide Explore, Grok and Premium", short: "Explore", desc: "Their links in the side menu." },
+      { id: "explore", group: "Feed", name: "Hide Explore, Grok and Premium", short: "Explore", desc: "Their links and buttons, and the Explore page under the search box." },
       { id: "media", group: "Media", name: "Hide images and videos", short: "Media", desc: "Photos, videos and link previews in posts." },
       { id: "gray", group: "Media", name: "Black and white media", short: "No colour", desc: "Photos and videos without colour." },
       { id: "counts", group: "Numbers", name: "Hide likes, reposts and views", short: "Counts", desc: "Every number under a post.", quick: true },
       { id: "followers", group: "Numbers", name: "Hide follower counts", short: "Followers", desc: "Followers and following on profiles." },
-      { id: "badge", group: "Numbers", name: "Hide notification badges", short: "Badges", desc: "Unread dots and numbers in the side menu." }
+      { id: "badge", group: "Numbers", name: "Hide notification badges", short: "Badges", desc: "Unread numbers in the side menu and on the chat button." }
     ]
   },
   {

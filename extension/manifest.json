@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Cogni",
   "short_name": "Cogni",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Strips the distractions out of YouTube, X, TikTok and Instagram: Shorts, feeds, thumbnails, counts and comments, one switch each.",
   "icons": {
     "16": "icons/16.png",
@@ -13,9 +13,14 @@
   "action": {
     "default_title": "Cogni",
     "default_popup": "popup.html",
-    "default_icon": { "16": "icons/16.png", "32": "icons/32.png" }
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png"
+    }
   },
-  "permissions": ["storage"],
+  "permissions": [
+    "storage"
+  ],
   "host_permissions": [
     "*://*.youtube.com/*",
     "*://*.x.com/*",
@@ -32,8 +37,13 @@
         "*://*.tiktok.com/*",
         "*://*.instagram.com/*"
       ],
-      "js": ["sites.js", "content.js"],
-      "css": ["content.css"],
+      "js": [
+        "sites.js",
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
       "run_at": "document_start"
     }
   ]

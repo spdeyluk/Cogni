@@ -55,7 +55,7 @@ Newest first inside each section. Dates are absolute.
   `ios/reference-capacitor-app`), StoreKit 2 (parked), App Store Connect submission.
 - Build and screenshot recipe: `docs/OPERATIONS.md`.
 
-## Chrome extension (extension/, v0.2)
+## Chrome extension (extension/, v0.2.1)
 
 - Distraction tools, rebuilt 2026-12-16 on the owner's brief ("disabling thumbnails on youtube,
   or youtube shorts ... removing colour from thumbnails ... removing views or comments ... just
@@ -64,8 +64,10 @@ Newest first inside each section. Dates are absolute.
 - Popup modelled on the NordVPN extension popup (owner's reference): icon rail per site, search,
   pause, hero card with "Hide every distraction", quick switches, grouped lists. Kled palette.
 - Icons have rounded corners (owner asked). Loaded unpacked in the owner's Helium.
-- YouTube verified live in a throwaway headless Helium; X / Instagram / logged-in TikTok selectors
-  are unverified until checked in a logged-in browser.
+- YouTube verified live in a throwaway headless Helium. X verified logged in on 2026-12-16 after
+  the owner reported "the twitter features dont really work at all": X had shipped a rebuilt web
+  app with no data-testid markers, so every X rule was rewritten (v0.2.1). Instagram and
+  logged-in TikTok selectors are still unverified.
 
 ## Not started
 
@@ -114,6 +116,8 @@ Newest first inside each section. Dates are absolute.
 
 ## Decision log
 
+- **2026-12-16** X rules rewritten for X's rebuilt web app (v0.2.1); all 8 X tools verified on a
+  logged-in X. Tab-title unread count left alone (X re-adds it instantly).
 - **2026-12-16** Extension rebuilt as distraction tools (owner's brief); site shield removed.
   Popup layout follows the NordVPN popup. Rounded icon corners.
 - **2026-12-15** Chrome extension v0.1 built as the suggested default, a site shield (owner asked
