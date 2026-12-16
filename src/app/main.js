@@ -82,6 +82,7 @@ async function loadThree() {
 }
 import { supabase, supabaseEnabled } from "./supabase.js";
 import { initWorld, worldCardHtml, mountWorldCard, syncCountryScore, forgetCountryScore } from "./world.js";
+import { checkinCardHtml, wireCheckin, insightsHtml } from "./lifestyle.js";
 
 console.info("[Cogni] main.js loaded");
 
@@ -4996,6 +4997,7 @@ function renderProfile() {
         ${renderProfileImprovementSection(allSessions)}
       </section>
     ` : `
+      ${combined ? insightsHtml(allSessions) : ""}
       <section class="profile-board" aria-label="${escapeHtml(timeframeTitle)} stats">
         <div class="profile-board-header">
           <div>
@@ -5202,6 +5204,18 @@ const EXT_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5a2 
 function extensionPromoHidden() {
   try { return localStorage.getItem(EXT_PROMO_HIDDEN_KEY) === "1"; } catch { return false; }
 }
+// The daily check-in sits above the exercise grid on web (src/app/lifestyle.js).
+// It re-renders whenever Exercises shows, so a new day starts a fresh card.
+function syncCheckin(railTab) {
+  const host = document.querySelector("#checkin-host");
+  if (!host) return;
+  const show = cogniUiMode === "pro" && !!authUser && railTab === "exercises";
+  host.hidden = !show;
+  if (!show) return;
+  wireCheckin(host); // saving to a "cogni." key flags the account sync by itself
+  host.innerHTML = checkinCardHtml();
+}
+
 // Like the brain-age card it stays off My brain, where it would sit on the
 // test board's buttons.
 function syncExtensionChip(railTab) {
@@ -11369,7 +11383,7 @@ function dataLockCardHtml() {
       <span class="data-lock-icon">${lock}</span>
       <p class="exercise-type">Data</p>
       <h2>Every number behind your training</h2>
-      <p class="data-lock-copy">Your full record: every exercise and session, time trained, accuracy and difficulty over the day, week, month or all time. Part of Cogni Pro.</p>
+      <p class="data-lock-copy">Your full record: every session, time trained, accuracy and difficulty, plus how your sleep, exercise and screen time line up with your scores. Part of Cogni Pro.</p>
       <button class="data-lock-cta" data-data-unlock type="button">Unlock with Cogni Pro</button>
     </div>`;
 }
@@ -12565,6 +12579,7 @@ function setActiveTab(tab) {
   syncBrainHead();
   syncBrainChip(railTab);
   syncExtensionChip(railTab);
+  syncCheckin(railTab);
   const mobileTabOrder = ["home", "exercises", "assessments", "statistics"];
   const activeIndex = Math.max(0, mobileTabOrder.indexOf(tab));
   elements.sideNav?.style.setProperty("--active-nav-shift", `${activeIndex * 100}%`);

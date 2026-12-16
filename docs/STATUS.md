@@ -125,6 +125,17 @@ Newest first inside each section. Dates are absolute.
 
 ## Decision log
 
+- **2026-12-17** Daily check-in + lifestyle insights (owner pasted a "lifestyle metrics ->
+  cognitive insights" blueprint). Built trimmed, on purpose: four taps (sleep, how rested,
+  exercise, short videos) not twelve fields; check-in card above the Exercises grid (web, signed
+  in), folds to one line once answered; stored in `cogni.lifestyle.v1` so it syncs with the
+  account. Insights at the top of My brain › Data (`src/app/lifestyle.js`): each session is
+  compared with the median of its own exercise's nearby sessions (practice gains removed), days
+  split per factor, shown only at 10+ check-in days and 5+ sessions each side, with counts and a
+  plain verdict (Welch t: 2.5+ clear, 1.5+ leaning). Left out of the paste: supplement dosing
+  (creatine), diet prescriptions, the uncited [1]-[20] claims, week-one "+14%" figures, and the
+  "2-week habit lock before training". Diet/late-meal fields can be added later as optional.
+
 - **2026-12-17** "You and your country" card at the end of My brain › Overview (owner approved
   the honest version of the country idea and asked for kled's globe). Only Cogni's own results:
   no national-IQ tables, no ethnicity. Table `country_scores` (one row per member: country,
