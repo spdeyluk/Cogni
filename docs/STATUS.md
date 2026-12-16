@@ -125,6 +125,17 @@ Newest first inside each section. Dates are absolute.
 
 ## Decision log
 
+- **2026-12-17** Extension corner card: the download icon no longer runs its own dip animation
+  (owner: "synced with the boxes hover animation and not look like a separate element"). The
+  arrow is its own path; on hover it settles 3 units onto the tray line on the card's exact
+  transition (transform 160ms ease) while the whole card lifts 2px.
+
+- **2026-12-17** Daily check-in removed entirely (owner: "just remove the daily check ins
+  ngl"): the card, the My brain tab dot and the Data insights built on it are gone, and
+  `src/app/lifestyle.js` is deleted. The lifestyle questions inside the measurement stay (survey
+  run "lifestyle", report section and retest changes). Any `cogni.lifestyle.v1` key a user saved
+  today is simply unused.
+
 - **2026-12-17** Daily check-in moved from Exercises to My brain › Overview, under the profile
   (owner: "i dont want daily check in there, maybe in mybrain? and a notification bubble there
   daily"). A red dot sits on the My brain tab and the Overview sub-tab until today's four
