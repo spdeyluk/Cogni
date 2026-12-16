@@ -5142,38 +5142,49 @@ function brainAgeEstimate() {
 // ring. The brain age sits blurred with rolling digits until a sitting and the
 // age band reveal it; then it shows the number and opens My brain. CSS hides it
 // on the landing, in exercises and during the test.
+const BRAIN_PROMO_HIDDEN_KEY = "cogni-brain-promo-hidden";
+function brainPromoHidden() {
+  try { return localStorage.getItem(BRAIN_PROMO_HIDDEN_KEY) === "1"; } catch { return false; }
+}
+// The card is a box holding two buttons (open, and the x that hides it for
+// good on this browser; owner 2026-12-16: "have a X on both of the boxes").
 function syncBrainChip(railTab) {
   let chip = document.querySelector(".bm-float");
-  const show = cogniUiMode === "pro" && !!authUser && iqTestAvailable() && railTab !== "brain";
+  const show = cogniUiMode === "pro" && !!authUser && iqTestAvailable() && railTab !== "brain" && !brainPromoHidden();
   if (!show) { chip?.remove(); return; }
   const estimate = loadCatSessions().length ? brainAgeEstimate() : null;
   const state = estimate ? `age-${estimate.age}` : "locked";
   if (chip?.dataset.state === state) return;
   if (!chip) {
-    chip = document.createElement("button");
-    chip.type = "button";
+    chip = document.createElement("div");
     chip.className = "bm-float";
-    chip.addEventListener("click", () => {
-      if (chip.dataset.state === "locked") showAssessments();
-      else document.querySelector('[data-site-tab="brain"]')?.click();
-    });
     document.body.appendChild(chip);
   }
   const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>';
   chip.dataset.state = state;
-  chip.setAttribute("aria-label", estimate ? `Brain age ${estimate.age}. Open My brain` : "Find out your brain age: take the measurement");
   const age = estimate
     ? `<strong class="bm-float-age">${estimate.age}</strong>`
     : `<strong class="bm-float-age is-blurred" aria-hidden="true">${teaserReels(TEASER_AGE, -3.5)}</strong>`;
   chip.innerHTML = `
     <span class="bm-float-glow" aria-hidden="true"></span>
-    <span class="bm-float-body">
+    <button class="bm-float-body" type="button" aria-label="${estimate ? `Brain age ${estimate.age}. Open My brain` : "Find out your brain age: take the measurement"}">
       <span class="bm-float-tile">${age}</span>
       <span class="bm-float-text">
         <span class="bm-float-label">Brain age</span>
         <span class="bm-float-cta">${estimate ? "Open My brain" : "Find out yours"}${arrow}</span>
       </span>
-    </span>`;
+    </button>
+    <button class="bm-float-close" type="button" aria-label="Hide this">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>`;
+  chip.querySelector(".bm-float-body").addEventListener("click", () => {
+    if (chip.dataset.state === "locked") showAssessments();
+    else document.querySelector('[data-site-tab="brain"]')?.click();
+  });
+  chip.querySelector(".bm-float-close").addEventListener("click", () => {
+    try { localStorage.setItem(BRAIN_PROMO_HIDDEN_KEY, "1"); } catch { /* private mode: hide for this visit */ }
+    chip.remove();
+  });
 }
 
 // The extension's promo (owner, 2026-12-16): the brain-age card's quieter
@@ -5182,7 +5193,9 @@ function syncBrainChip(railTab) {
 // nowhere else); the x hides it for good on this browser. It opens a short
 // sheet, because the extension is not on the Chrome Web Store yet.
 const EXT_PROMO_HIDDEN_KEY = "cogni-ext-promo-hidden";
-const CHROME_LOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#ea4335" d="M24 4a20 20 0 0 0-17.32 10l8.66 15A10 10 0 0 1 24 14h19.32A20 20 0 0 0 24 4z"/><path fill="#34a853" d="M6.68 14A20 20 0 0 0 24 44l8.66-15A10 10 0 0 1 15.34 24z"/><path fill="#fbbc05" d="M43.32 14H24a10 10 0 0 1 8.66 15L24 44a20 20 0 0 0 19.32-30z"/><circle fill="#fff" cx="24" cy="24" r="10"/><circle fill="#4285f4" cx="24" cy="24" r="8"/></svg>';
+// The generic extensions mark (a puzzle piece), drawn here rather than any
+// browser's logo (owner: "instead of chrome just have like a extension icon").
+const EXT_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5a2 2 0 0 1 4 0V6h3.5a1 1 0 0 1 1 1v3.5H19a2 2 0 0 1 0 4h-1.5V18a1 1 0 0 1-1 1H13v-1.5a2 2 0 0 0-4 0V19H5.5a1 1 0 0 1-1-1v-3.5H6a2 2 0 0 0 0-4H4.5V7a1 1 0 0 1 1-1H9z"/></svg>';
 function extensionPromoHidden() {
   try { return localStorage.getItem(EXT_PROMO_HIDDEN_KEY) === "1"; } catch { return false; }
 }
@@ -5196,10 +5209,10 @@ function syncExtensionChip() {
   chip.className = "ext-float";
   chip.innerHTML = `
     <button class="ext-float-open" type="button" aria-label="Cogni for Chrome: focus better on YouTube, X, TikTok and Instagram">
-      <span class="ext-float-tile">${CHROME_LOGO}</span>
+      <span class="ext-float-tile">${EXT_ICON}</span>
       <span class="ext-float-text">
         <span class="ext-float-label">Cogni for Chrome</span>
-        <span class="ext-float-cta">Focus better<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>
+        <span class="ext-float-cta">Focus better<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span>
       </span>
     </button>
     <button class="ext-float-close" type="button" aria-label="Hide this">
@@ -5220,7 +5233,7 @@ function openExtensionDialog() {
     dialog.className = "measure-quit-dialog ext-dialog";
     dialog.innerHTML = `
       <form method="dialog">
-        <span class="ext-dialog-tile">${CHROME_LOGO}</span>
+        <span class="ext-dialog-tile">${EXT_ICON}</span>
         <h2>Cogni for Chrome</h2>
         <p>Focus better: switch off the parts of these sites built to keep you scrolling. Nothing leaves your browser.</p>
         <ul class="ext-dialog-list">

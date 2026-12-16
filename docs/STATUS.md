@@ -125,6 +125,10 @@ Newest first inside each section. Dates are absolute.
 
 ## Decision log
 
+- **2026-12-16** Corner cards: both now have an x that hides them for good on that browser
+  (`cogni-brain-promo-hidden`, `cogni-ext-promo-hidden`). The extension card is thinner than the
+  brain-age card (40px tile), shows a puzzle-piece extension icon instead of the Chrome logo, and
+  a download icon instead of the arrow (owner asked). Both cards share one width (264px).
 - **2026-12-16** Extension promo card (owner: "above this box have a similar promo box but for
   the extension"; "add a X to hide"). Stacked above the brain-age card, same size, plain hairline
   instead of the moving ring (the ring stays the measurement's signature). Chromium only; the x
