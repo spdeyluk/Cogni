@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Cogni",
   "short_name": "Cogni",
-  "version": "0.2.7",
+  "version": "0.2.8",
   "description": "Strips the distractions out of YouTube, X, TikTok and Instagram: Shorts, feeds, thumbnails, counts and comments, one switch each.",
   "icons": {
     "16": "icons/16.png",

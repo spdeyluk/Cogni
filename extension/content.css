@@ -88,6 +88,14 @@ html[data-cogni~="youtube.likes"] :is(
 
 html[data-cogni~="youtube.badge"] ytd-notification-topbar-button-renderer :is(.yt-spec-icon-badge-shape__badge, .ytSpecIconBadgeShapeBadge, #notification-count) { display: none !important; }
 
+/* Side menu sections, checked 2026-12-16. Subscriptions and You each sit in
+   their own section under a header link; Explore and More from YouTube are
+   recognised by their links. Older layouts list Subscriptions and You as plain
+   entries in the first section, and the collapsed rail has its own entries. */
+html[data-cogni~="youtube.guidesubs"] :is(ytd-guide-section-renderer:has(#header-entry a[href="/feed/subscriptions"]), ytd-guide-entry-renderer:has(> a[href="/feed/subscriptions"]), ytd-mini-guide-entry-renderer:has(a[href="/feed/subscriptions"])),
+html[data-cogni~="youtube.guideyou"] :is(ytd-guide-section-renderer:has(#header-entry a[href="/feed/you"]), ytd-guide-entry-renderer:has(> a[href="/feed/you"]), ytd-mini-guide-entry-renderer:has(a[href="/feed/you"])),
+html[data-cogni~="youtube.guideexplore"] ytd-guide-section-renderer:has(a[href="/feed/storefront"], a[href="/gaming"], a[href^="/feed/trending"], a[href="/premium"], a[href^="https://music.youtube.com"]) { display: none !important; }
+
 /* ----- X -----------------------------------------------------------------
    X rebuilt its web app in December 2026: almost no data-testid left, a plain
    <main> column, an <aside> side column and <nav aria-label="Primary">. The
@@ -146,6 +154,18 @@ html[data-cogni~="tiktok.foryou"][data-cogni-path="foryou"] :is([data-e2e="recom
 
 html[data-cogni~="tiktok.explore"] :is(a[data-e2e="nav-explore"], a[data-e2e="nav-live"], a[href="/explore"], a[href="/live"]),
 html[data-cogni~="tiktok.explore"]:is([data-cogni-path="explore"], [data-cogni-path="live"]) main > * { display: none !important; }
+
+/* Side menu, checked 2026-12-16 (logged in). The Following tab swaps its icon
+   for a ringed face when someone you follow posts; draw a plain people icon in
+   its place. Red numbers sit in DivRedDotContainer > sup.SupBadge. */
+html[data-cogni~="tiktok.following"] div:has(> p[data-e2e="following-accounts"]),
+html[data-cogni~="tiktok.following"] a[data-e2e="nav-following"] .user-avatar-container { display: none !important; }
+html[data-cogni~="tiktok.following"] a[data-e2e="nav-following"] [class*="DivIconWithRedDotContainer"]:has(> .user-avatar-container)::before {
+  content: ""; position: absolute; inset: 0; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='9' cy='8' r='3.5'/%3E%3Cpath d='M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6'/%3E%3Cpath d='M15.5 4.6a3.5 3.5 0 0 1 0 6.8'/%3E%3Cpath d='M17 14.2c2.4.7 4 2.9 4 5.8'/%3E%3C/svg%3E") center / 24px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='9' cy='8' r='3.5'/%3E%3Cpath d='M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6'/%3E%3Cpath d='M15.5 4.6a3.5 3.5 0 0 1 0 6.8'/%3E%3Cpath d='M17 14.2c2.4.7 4 2.9 4 5.8'/%3E%3C/svg%3E") center / 24px no-repeat;
+}
+html[data-cogni~="tiktok.badge"] :is([class*="DivRedDotContainer"], sup[class*="SupBadge"]) { display: none !important; }
 
 html[data-cogni~="tiktok.comments"] :is([data-e2e="comment-list"], [data-e2e="search-comment-container"], div[class*="DivCommentListContainer"], div[class*="DivCommentContainer"]) { display: none !important; }
 

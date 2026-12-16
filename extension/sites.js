@@ -19,6 +19,9 @@ const COGNI_SITES = [
       { id: "endscreen", group: "Video page", name: "Hide end screen suggestions", short: "End screens", desc: "Video tiles and cards over the player." },
       { id: "comments", group: "Video page", name: "Hide comments", short: "Comments", desc: "Under videos and on Shorts." },
       { id: "chat", group: "Video page", name: "Hide live chat", short: "Live chat", desc: "The chat beside live streams." },
+      { id: "guidesubs", group: "Side menu", name: "Hide Subscriptions", short: "Subs", desc: "The channel list and its blue new-video dots. The Subscriptions page still opens from youtube.com/feed/subscriptions." },
+      { id: "guideyou", group: "Side menu", name: "Hide the You section", short: "You", desc: "Your channel, history, playlists, watch later and liked videos." },
+      { id: "guideexplore", group: "Side menu", name: "Hide Explore and More from YouTube", short: "Explore", desc: "Music, gaming, news, Premium and the other YouTube apps." },
       { id: "thumbs", group: "Thumbnails", name: "Hide thumbnails", short: "Thumbnails", desc: "Plain tiles instead of images. Titles stay." },
       { id: "thumbsgray", group: "Thumbnails", name: "Black and white thumbnails", short: "No colour", desc: "Thumbnails and previews without colour." },
       { id: "views", group: "Numbers", name: "Hide view counts", short: "Views", desc: "In results, beside the video and under it." },
@@ -53,9 +56,11 @@ const COGNI_SITES = [
     tools: [
       { id: "foryou", group: "Feed", name: "Hide the For You feed", short: "For You", desc: "The endless feed on the home page. Search and profiles still work.", quick: true, on: true },
       { id: "explore", group: "Feed", name: "Hide Explore and LIVE", short: "Explore", desc: "Their links and pages.", quick: true },
+      { id: "following", group: "Feed", name: "Hide Following accounts", short: "Following", desc: "The list of accounts you follow in the side menu, and the ringed face that replaces the Following icon.", on: true },
       { id: "comments", group: "Video", name: "Hide comments", short: "Comments", desc: "The comment list beside videos." },
       { id: "gray", group: "Video", name: "Black and white videos", short: "No colour", desc: "Videos and covers without colour." },
-      { id: "counts", group: "Numbers", name: "Hide likes, comments and views", short: "Counts", desc: "Every number on videos and profiles.", quick: true }
+      { id: "counts", group: "Numbers", name: "Hide likes, comments and views", short: "Counts", desc: "Every number on videos and profiles." },
+      { id: "badge", group: "Numbers", name: "Hide notification badges", short: "Badges", desc: "The red numbers on Activity and Messages.", quick: true, on: true }
     ]
   },
   {
