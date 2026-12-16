@@ -119,6 +119,8 @@ Newest first inside each section. Dates are absolute.
 
 ## Decision log
 
+- **2026-12-16** Extension group buttons say "Turn all on" / "Turn all off" (owner found "Show all"
+  misleading: it read like "show all tools").
 - **2026-12-16** My brain page: the "My brain" heading is visually hidden (kept for screen
   readers) because the top bar's active tab already says it; Overview / Measure / Data tabs centred.
 - **2026-12-16** X badges on by default (owner: "something big in twitter for me is the

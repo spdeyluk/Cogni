@@ -195,7 +195,7 @@ function sync() {
   }
   for (const link of document.querySelectorAll(".block-link[data-group]")) {
     const tools = site.tools.filter((t) => t.group === link.dataset.group);
-    link.textContent = tools.every((t) => isOn(site, t)) ? "Show all" : "Hide all";
+    link.textContent = tools.every((t) => isOn(site, t)) ? "Turn all off" : "Turn all on";
   }
 }
 
