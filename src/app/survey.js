@@ -3,6 +3,12 @@
 // Tap-to-answer screens in the onboarding's visual language.
 //   "profile" — the first time a test is started: age, gender, education,
 //               email. All required, four taps and a field.
+//   "lifestyle" — at the start of every measurement (owner, 2026-12-17: "i want
+//               the lifestyle things in the measurement"): sleep, food,
+//               exercise, short videos. Three required, the rest skippable;
+//               a retest starts from the last answers. Each sitting keeps a
+//               copy (sessionRecord.lifestyle) so retests line habits up
+//               with scores.
 //   "plan"    — the moment the first test finishes, before the report opens:
 //               what to improve on and how long each day (required), then
 //               screen time (skippable). The answers rebuild the four-week
@@ -22,6 +28,29 @@ const AGE = [["u18", "Under 18"], ["18-24", "18–24"], ["25-34", "25–34"], ["
 const GENDER = [["woman", "Woman"], ["man", "Man"], ["nonbinary", "Non-binary"], ["na", "Prefer not to say"]];
 const EDUCATION = [["school", "Still in school"], ["highschool", "High school"], ["college", "Some college"], ["bachelor", "Bachelor's"], ["master", "Master's"], ["doctorate", "Doctorate"], ["other", "Other"]];
 const SCREEN = [["lt2", "Under 2 hours"], ["2-4", "2–4 hours"], ["4-6", "4–6 hours"], ["6-8", "6–8 hours"], ["8+", "More than 8 hours"]];
+// Lifestyle answers. Labels are shown back in the report, so they read as
+// phrases ("6–7 hours") rather than buttons only.
+const LIFESTYLE = {
+  sleepHours: [["lt6", "Under 6 hours"], ["6-7", "6–7 hours"], ["7-8", "7–8 hours"], ["8-9", "8–9 hours"], ["9+", "More than 9 hours"]],
+  sleepLatency: [["lt15", "Under 15 minutes"], ["15-30", "15–30 minutes"], ["30+", "Over 30 minutes"]],
+  rested: [["1", "Wrecked"], ["2", "Tired"], ["3", "OK"], ["4", "Good"], ["5", "Sharp"]],
+  lastMeal: [["lt1", "Under an hour"], ["1-2", "1–2 hours"], ["2-3", "2–3 hours"], ["3+", "3 hours or more"]],
+  diet: [["whole", "Mostly whole foods"], ["mix", "A mix"], ["processed", "Mostly processed"]],
+  heavyMeals: [["rarely", "Rarely"], ["weekly", "A few times a week"], ["daily", "Most days"]],
+  brainFoods: [["fish", "Oily fish"], ["berries", "Berries"], ["greens", "Leafy greens"], ["nuts", "Nuts and seeds"], ["cocoa", "Dark chocolate"], ["none", "None of these"]],
+  water: [["lt1", "Under 1 litre"], ["1-2", "1–2 litres"], ["2-3", "2–3 litres"], ["3+", "3 litres or more"]],
+  exerciseFreq: [["rarely", "Rarely"], ["1-2", "1–2 times a week"], ["3-4", "3–4 times a week"], ["5+", "5 or more times a week"]],
+  exerciseKind: [["cardio", "Cardio"], ["hiit", "HIIT or sprints"], ["weights", "Weights"], ["sports", "Sports"], ["walking", "Walking"]],
+  shorts: [["none", "None"], ["lt30", "Under 30 minutes"], ["30-60", "30–60 minutes"], ["1-2", "1–2 hours"], ["2+", "More than 2 hours"]]
+};
+export function lifestyleLabel(key, value) {
+  const list = LIFESTYLE[key];
+  if (!list) return "";
+  if (Array.isArray(value)) return value.map((v) => list.find(([id]) => id === v)?.[1]).filter(Boolean).join(", ");
+  return list.find(([id]) => id === String(value))?.[1] ?? "";
+}
+const LIFESTYLE_FRESH_MS = 24 * 60 * 60 * 1000;
+
 const TIERS = {
   lol: ["Iron", "Bronze", "Silver", "Gold", "Platinum", "Emerald", "Diamond", "Master", "Grandmaster", "Challenger"],
   valorant: ["Iron", "Bronze", "Silver", "Gold", "Platinum", "Diamond", "Ascendant", "Immortal", "Radiant"],
@@ -73,6 +102,18 @@ export function profileSurveyDone() { return Boolean(loadSurvey()?.completedAt);
 // The plan run is done once answered here, or when the plan already has
 // preferences from an earlier version that asked them during onboarding.
 export function planSurveyDone() { return Boolean(loadSurvey()?.planAt) || Boolean(d?.planPrefsExist?.()); }
+// Asked at the start of each measurement; answers from the last day count, so
+// restarting a sitting the same day doesn't ask twice.
+export function lifestyleSurveyFresh() {
+  const at = Date.parse(loadSurvey()?.lifestyleAt ?? "");
+  return Number.isFinite(at) && Date.now() - at < LIFESTYLE_FRESH_MS;
+}
+// The answers as they stand, stamped, for a sitting to keep.
+export function lifestyleSnapshot() {
+  const saved = loadSurvey();
+  if (!saved?.lifestyleAt || !saved.lifestyle) return null;
+  return { ...saved.lifestyle, at: saved.lifestyleAt };
+}
 function save(answers) {
   try { localStorage.setItem(KEY, JSON.stringify({ v: VERSION, ...answers })); } catch { /* private mode */ }
 }
@@ -80,7 +121,8 @@ function blank() {
   return {
     age: null, gender: null, education: null, email: null,
     goals: [], minutes: null, screenTime: null, games: [], ranks: {}, interests: [], skipped: [],
-    startedAt: new Date().toISOString(), completedAt: null, planAt: null
+    lifestyle: {},
+    startedAt: new Date().toISOString(), completedAt: null, planAt: null, lifestyleAt: null
   };
 }
 
@@ -93,6 +135,25 @@ function steps(kind, a) {
       { id: "education", kind: "single", key: "education", required: true, eyebrow: "About you", title: "Your education so far?", body: "The highest level you have finished or are in now.", options: EDUCATION, cols: 2 },
       { id: "email", kind: "email", key: "email", required: true, eyebrow: "About you", title: "Where should your results go?", body: "Your report and plan are tied to this address.", placeholder: "you@example.com" }
     ];
+  }
+  if (kind === "lifestyle") {
+    const L = (key) => ["lifestyle", key];
+    const list = [
+      { id: "sleepHours", kind: "single", key: L("sleepHours"), required: true, eyebrow: "Sleep", title: "How long do you usually sleep?", body: "A normal night, not the best or the worst.", options: LIFESTYLE.sleepHours, cols: 2 },
+      { id: "sleepLatency", kind: "single", key: L("sleepLatency"), eyebrow: "Sleep", title: "How long does it take you to fall asleep?", options: LIFESTYLE.sleepLatency, cols: 1 },
+      { id: "rested", kind: "single", key: L("rested"), eyebrow: "Sleep", title: "How do you usually wake up?", options: LIFESTYLE.rested, cols: 3 },
+      { id: "lastMeal", kind: "single", key: L("lastMeal"), eyebrow: "Food", title: "How long before bed is your last meal?", options: LIFESTYLE.lastMeal, cols: 2 },
+      { id: "diet", kind: "single", key: L("diet"), eyebrow: "Food", title: "What do you mostly eat?", body: "Whole foods: things that were recently a plant or an animal.", options: LIFESTYLE.diet, cols: 1 },
+      { id: "heavyMeals", kind: "single", key: L("heavyMeals"), eyebrow: "Food", title: "How often are your meals heavy or greasy?", options: LIFESTYLE.heavyMeals, cols: 1 },
+      { id: "brainFoods", kind: "multi", key: L("brainFoods"), exclusive: ["none"], eyebrow: "Food", title: "Which of these do you eat most weeks?", body: "Tick any.", options: LIFESTYLE.brainFoods, cols: 2 },
+      { id: "water", kind: "single", key: L("water"), eyebrow: "Food", title: "How much water do you drink a day?", options: LIFESTYLE.water, cols: 2 },
+      { id: "exerciseFreq", kind: "single", key: L("exerciseFreq"), required: true, eyebrow: "Exercise", title: "How often do you exercise?", body: "Anything that gets your heart rate up for 20 minutes or more.", options: LIFESTYLE.exerciseFreq, cols: 2 }
+    ];
+    if (a.lifestyle?.exerciseFreq && a.lifestyle.exerciseFreq !== "rarely") {
+      list.push({ id: "exerciseKind", kind: "multi", key: L("exerciseKind"), eyebrow: "Exercise", title: "What kind, mostly?", body: "Tick any.", options: LIFESTYLE.exerciseKind, cols: 2 });
+    }
+    list.push({ id: "shorts", kind: "single", key: L("shorts"), required: true, eyebrow: "Screens", title: "How much short-form video a day?", body: "TikTok, Reels, Shorts and the like.", options: LIFESTYLE.shorts, cols: 2 });
+    return list;
   }
   const list = [
     { id: "goals", kind: "multi", key: "goals", required: true, max: 2, eyebrow: "Your plan to reverse brainrot", title: "What do you want to improve?", body: "Pick up to two. Your four-week plan is built around it.", options: PLAN_GOALS.map((g) => [g.id, g.label, g.blurb]), cols: 2 },
@@ -134,6 +195,11 @@ export function runProfileSurvey(onDone = () => {}) {
   if (profileSurveyDone()) { onDone(); return; }
   runSurvey("profile", onDone);
 }
+// force: open even when answered today (the board's row reopens the answers).
+export function runLifestyleSurvey(onDone = () => {}, { force = false } = {}) {
+  if (!force && lifestyleSurveyFresh()) { onDone(); return; }
+  runSurvey("lifestyle", onDone);
+}
 export function runPlanSurvey(onDone = () => {}) {
   if (planSurveyDone()) { onDone(); return; }
   runSurvey("plan", onDone);
@@ -145,6 +211,7 @@ function runSurvey(kind, onDone) {
   const esc = (v) => d.escapeHtml(v);
   const answers = { ...blank(), ...(loadSurvey() ?? {}) };
   if (kind === "profile") { answers.completedAt = null; if (!answers.email) answers.email = d.accountEmail?.() || null; }
+  else if (kind === "lifestyle") { answers.lifestyle = { ...(answers.lifestyle ?? {}) }; answers.lifestyleAt = null; }
   else answers.planAt = null;
   let index = 0;
   let timer = null;
@@ -154,7 +221,7 @@ function runSurvey(kind, onDone) {
   overlay.id = "profile-survey";
   overlay.setAttribute("role", "dialog");
   overlay.setAttribute("aria-modal", "true");
-  overlay.setAttribute("aria-label", kind === "profile" ? "About you" : "Your plan");
+  overlay.setAttribute("aria-label", kind === "profile" ? "About you" : kind === "lifestyle" ? "Your lifestyle" : "Your plan");
   overlay.innerHTML = `
     <div class="web-onboarding-inner">
       <header class="web-onboarding-top">
@@ -231,6 +298,7 @@ function runSurvey(kind, onDone) {
     window.clearTimeout(timer);
     const now = new Date().toISOString();
     if (kind === "profile") answers.completedAt = now;
+    else if (kind === "lifestyle") answers.lifestyleAt = now;
     else {
       answers.planAt = now;
       // The plan is rebuilt from the two required answers.
@@ -253,11 +321,12 @@ function runSurvey(kind, onDone) {
       const id = opt.dataset.svOpt;
       if (step.kind === "multi") {
         let picks = [...(getAnswer(answers, step.key) ?? [])];
-        const def = step.key === "games" ? GAMES.find((g) => g.id === id) : null;
+        // "None of these"-style picks stand alone.
+        const exclusive = (x) => (step.exclusive ?? []).includes(x) || (step.key === "games" && GAMES.find((g) => g.id === x)?.exclusive);
         if (picks.includes(id)) picks = picks.filter((p) => p !== id);
-        else if (def?.exclusive) picks = [id];
+        else if (exclusive(id)) picks = [id];
         else if (step.max && picks.length >= step.max) return; // full: unpick one first
-        else picks = [...picks.filter((p) => !(step.key === "games" && GAMES.find((g) => g.id === p)?.exclusive)), id];
+        else picks = [...picks.filter((p) => !exclusive(p)), id];
         setAnswer(answers, step.key, picks);
         answers.skipped = answers.skipped.filter((s) => s !== step.id);
         render();

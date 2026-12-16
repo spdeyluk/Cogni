@@ -1650,7 +1650,7 @@ html.mode-pro .world-stat-icon { grid-row: span 2; margin-top: 2px; display: gri
 html.mode-pro .world-stat-icon svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 html.mode-pro .world-stat b { overflow: hidden; color: #eff0f3; font: 500 15px/20px var(--font-sans); letter-spacing: 0.01em; white-space: nowrap; text-overflow: ellipsis; }
 html.mode-pro .world-stat > span:last-child { color: #8a909c; font-size: 13px; line-height: 18px; text-wrap: pretty; }
-html.mode-pro :is(.world-link, #cogni-specificity.cs.cs.cs) { all: unset; color: #dcdee4 !important; font-size: 13px; text-decoration: underline; text-decoration-color: rgba(220, 222, 228, 0.35); text-underline-offset: 3px; cursor: pointer; }
+html.mode-pro :is(.world-link, #cogni-specificity.cs.cs.cs) { all: unset; height: auto !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; color: #dcdee4 !important; font-size: 13px; text-decoration: underline; text-decoration-color: rgba(220, 222, 228, 0.35); text-underline-offset: 3px; cursor: pointer; }
 html.mode-pro .world-link:hover { text-decoration-color: #dcdee4; }
 html.mode-pro .world-link:focus-visible { outline: 2px solid rgba(239, 240, 243, 0.4); outline-offset: 2px; border-radius: 3px; }
 @media (max-width: 760px) {
@@ -1711,3 +1711,12 @@ html.mode-pro .life-row.is-clear .life-verdict { color: #eff0f3; }
   html.mode-pro .life-row, html.mode-pro .life-row.is-waiting { grid-template-columns: 1fr; gap: 8px; }
   html.mode-pro .life-verdict { text-align: left; }
 }
+
+/* Sidebar "+ New" (History): a kled mini button, not the old generic box
+   (button sweep, 2026-12-17). */
+html.mode-pro :is(.site-rail-mini, #cogni-specificity.cs.cs.cs) {
+  display: inline-flex !important; align-items: center !important; gap: 4px !important; height: 24px !important; min-height: 0 !important;
+  padding: 0 8px 0 6px !important; border: 0 !important; border-radius: 7px !important; background: #262626 !important; box-shadow: none !important;
+  color: #dcdee4 !important; font: 500 12px/1 var(--font-button) !important; letter-spacing: 0.02em;
+}
+html.mode-pro :is(.site-rail-mini:hover, #cogni-specificity.cs.cs.cs) { background: #2e2e2e !important; color: #eff0f3 !important; }

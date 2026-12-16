@@ -57,3 +57,10 @@ create view public.survey_latest with (security_invoker = true) as
   from public.survey_responses
   order by client_id, created_at desc;
 revoke all on public.survey_latest from anon, authenticated;
+
+-- 2026-12-17: the lifestyle run at the start of each measurement (run =
+-- 'lifestyle'): sleep, food, exercise and short-video answers as one object.
+-- Additive; apply with
+--   supabase db query --remote --yes "alter table public.survey_responses add column if not exists lifestyle jsonb; alter table public.survey_responses add column if not exists lifestyle_done_at timestamptz;"
+alter table public.survey_responses add column if not exists lifestyle jsonb;
+alter table public.survey_responses add column if not exists lifestyle_done_at timestamptz;

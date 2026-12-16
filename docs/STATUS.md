@@ -125,6 +125,24 @@ Newest first inside each section. Dates are absolute.
 
 ## Decision log
 
+- **2026-12-17** Lifestyle is a part of the measurement (owner: "i want the lifestyle things in
+  the measurement", then "choose which one to answer first"). A "Lifestyle questions" row heads
+  the test board; the person picks it or any subtest first. 10-11 tap screens in the About-you
+  style (survey.js run "lifestyle"): sleep hours (required), time to fall asleep, how rested,
+  last meal before bed, diet, heavy meals, foods most weeks, water, exercise frequency
+  (required) + kind, short-form video (required). Answering marks the attempt (lifestyleAt);
+  if every subtest is done without it, it is asked once before the result. Each sitting keeps
+  `lifestyle` (snapshot); the report gains "Your lifestyle at this sitting" with real guidance
+  only (sleep: Watson 2015 doi 10.5664/jcsm.4758; activity: WHO/Bull 2020 doi
+  10.1136/bjsports-2020-102955) and what changed since the last sitting. survey_responses got
+  `lifestyle jsonb` + `lifestyle_done_at` (applied). Daily check-in on Exercises stays.
+- **2026-12-17** Button sweep (owner: "why do all buttons end up fucked like this"). Cause:
+  styles.css, luxe.css, lab.css and iq.css each restyle buttons with !important, so a button
+  can take its border from one file and its padding from another. End subtest (iq.css put a
+  border back after lab.css zeroed the padding) is now a kled ghost; sidebar "+ New" is a kled
+  mini button. A computed-style sweep over Measure, the board, a live subtest, Exercises,
+  Playlists, the N-Back sheet, My brain, Data, Studies and the sidebar found nothing else.
+
 - **2026-12-17** Daily check-in + lifestyle insights (owner pasted a "lifestyle metrics ->
   cognitive insights" blueprint). Built trimmed, on purpose: four taps (sleep, how rested,
   exercise, short videos) not twelve fields; check-in card above the Exercises grid (web, signed

@@ -46,7 +46,7 @@ import { buildLanrt, buildDomino, LANRT_FAMILIES } from "../core/assessments/lan
 import { initBattle, showBattle, renderRanksPage, syncPublicStatus, myStatus as battleStatus, resetBattleState, captureLobbyCode, claimPendingLobby } from "./battle.js";
 import { initReferral, captureReferralCode, claimPendingReferral, referralUnlocked, referralPanelHtml, refreshReferralPanels, openReferralDialog } from "./referral.js";
 import { initPlan, showPlan, renderPlan, notifyIqSitting, setPlanPrefs, loadPlanPrefs } from "./plan.js";
-import { initSurvey, loadSurvey, runProfileSurvey, profileSurveyDone, runPlanSurvey, planSurveyDone } from "./survey.js";
+import { initSurvey, loadSurvey, runProfileSurvey, profileSurveyDone, runPlanSurvey, planSurveyDone, runLifestyleSurvey, lifestyleSnapshot, lifestyleLabel } from "./survey.js";
 import { OCD_QUESTIONS, OCD_RATING_LABELS, OCD_SUBSCALE_LABELS, scoreOcdScreening } from "../core/assessments/ocdScreening.js";
 import {
   createSustainedAttentionAssessmentConfig,
@@ -8793,7 +8793,7 @@ async function persistSurveyResponse(answers, run) {
   // answer so far, so each row is the complete picture at that moment.
   const row = {
     client_id: clientId,
-    run: run === "plan" ? "plan" : "profile",
+    run: run === "plan" ? "plan" : run === "lifestyle" ? "lifestyle" : "profile",
     user_id: member?.id ?? null,
     email: answers.email || member?.email || null,
     age: answers.age ?? null,
@@ -8808,6 +8808,8 @@ async function persistSurveyResponse(answers, run) {
     skipped: Array.isArray(answers.skipped) ? answers.skipped : [],
     profile_done_at: isoOrNull(answers.completedAt),
     plan_done_at: isoOrNull(answers.planAt),
+    lifestyle: answers.lifestyle && Object.keys(answers.lifestyle).length ? answers.lifestyle : null,
+    lifestyle_done_at: isoOrNull(answers.lifestyleAt),
     source: testerMode() ? "tester" : "web"
   };
   try {
@@ -9725,6 +9727,7 @@ function renderMeasurementSales() {
   const aboutDone = profileSurveyDone();
   const parts = [
     ["About you", aboutDone ? "Done" : "4 questions · 1 min"],
+    ["Lifestyle", "Sleep, food, exercise · 1 min"],
     ["IQ test", `${battery.subtests.length} subtests · ~${minutes} min`]
   ];
   const partsHtml = parts.map(([name, meta], i) => `<div class="iq-part"><span class="iq-part-n">${i + 1}</span><b>${name}</b><span>${meta}</span></div>`).join("");
@@ -9967,13 +9970,30 @@ function renderMeasurePicker(selectedId) {
   renderMeasureHub(attempt, done, total, takingTest);
 
   const nextUndone = attemptSubtests(attempt).find((subtest) => !attempt.subtests[subtest.id]) ?? null;
+  const lifeDone = Boolean(attempt.lifestyleAt);
   const boardHead = cogniUiMode !== "pro" ? "" : `
     <header class="measure-board-head">
-      <p class="measure-board-eyebrow">Cogni IQ test</p>
-      <h2 class="measure-board-title">${done === 0 ? "Pick your first subtest." : done >= total ? "Every subtest done." : `${done} of ${total} subtests done.`}</h2>
-      <p class="measure-board-sub">${done >= total ? "Your score is ready on the right." : "Take them in any order. Each is one sitting: you can stop early, but you can't come back to it."}</p>
+      <p class="measure-board-eyebrow">Cognitive measurement</p>
+      <h2 class="measure-board-title">${done === 0 && !lifeDone ? "Pick where to start." : done >= total ? "Every subtest done." : `${done} of ${total} subtests done.`}</h2>
+      <p class="measure-board-sub">${done >= total ? "Your score is ready on the right." : "The lifestyle questions or any subtest, in any order. Each subtest is one sitting: you can stop early, but you can't come back to it."}</p>
     </header>`;
-  host.innerHTML = boardHead + MEASUREMENT_INDEX_ORDER.map((key) => {
+  // The lifestyle part sits first on the board; a tap opens its questions
+  // (reopening them once answered, to change something).
+  const lifestyleSection = cogniUiMode !== "pro" ? "" : `
+      <section class="measure-section is-lifestyle" style="--index-accent:#dcdee4">
+        <div class="measure-section-head">
+          <span class="measure-section-dot" aria-hidden="true"></span>
+          <h3 class="measure-section-title">Lifestyle</h3>
+          <span class="measure-section-chc">Sleep · food · exercise</span>
+        </div>
+        <div class="measure-section-rows">
+          <button class="measure-subtest${lifeDone ? " is-done" : ""}" data-lifestyle-part type="button">
+            <span class="measure-subtest-name">Lifestyle questions</span>
+            ${lifeDone ? '<span class="measure-subtest-done" aria-label="Answered">✓</span>' : '<span class="measure-subtest-time">~1 min</span>'}
+          </button>
+        </div>
+      </section>`;
+  host.innerHTML = boardHead + lifestyleSection + MEASUREMENT_INDEX_ORDER.map((key) => {
     const meta = MEASUREMENT_INDICES[key];
     const rows = subtestsForIndex(key, battery.id).map((subtest) => {
       const result = attempt.subtests[subtest.id];
@@ -10001,6 +10021,7 @@ function renderMeasurePicker(selectedId) {
   // take goes straight into it (no brief in between; the board's own line says
   // each is one sitting). A finished row only selects, so the detail panel
   // shows its result. Native opens the brief.
+  host.querySelector("[data-lifestyle-part]")?.addEventListener("click", openLifestylePart);
   host.querySelectorAll("[data-subtest]").forEach((button) => {
     button.addEventListener("click", () => {
       const id = button.dataset.subtest;
@@ -10950,7 +10971,34 @@ function catSpeedAnswer(saidSame) {
 
 
 // Every subtest is in: fold them into six indices and a composite.
-function finishMeasurement(attempt, { destination = "result" } = {}) {
+// The lifestyle questions are a part of the board, taken whenever the person
+// likes (owner, 2026-12-17: "choose which one to answer first"). Answering them
+// marks the attempt, which also starts it.
+function openLifestylePart() {
+  if (!requireAuth("Sign in to take the measurement.")) return;
+  // About you comes before whichever part is picked first.
+  if (!profileSurveyDone()) { runProfileSurvey(openLifestylePart); return; }
+  runLifestyleSurvey(() => {
+    const attempt = loadMeasureAttempt();
+    attempt.lifestyleAt = loadSurvey()?.lifestyleAt ?? new Date().toISOString();
+    saveMeasureAttempt(attempt);
+    renderMeasurePicker();
+  }, { force: true });
+}
+
+function finishMeasurement(attempt, options = {}) {
+  // Every subtest done but the lifestyle part skipped: ask it now, once, so the
+  // sitting still records its habits. Answers from earlier today count.
+  if (cogniUiMode === "pro" && !attempt.lifestyleAt && !options.lifestyleAsked) {
+    runLifestyleSurvey(() => {
+      const current = loadMeasureAttempt();
+      current.lifestyleAt = loadSurvey()?.lifestyleAt ?? new Date().toISOString();
+      saveMeasureAttempt(current);
+      finishMeasurement(current, { ...options, lifestyleAsked: true });
+    });
+    return;
+  }
+  const { destination = "result" } = options;
   const indices = {};
   const thetas = {};
   const errors = [];
@@ -11016,6 +11064,8 @@ function finishMeasurement(attempt, { destination = "result" } = {}) {
     archetypeKey: archetypeForIndices(indices),
     subtests: attempt.subtests,
     provisional: true,
+    // The habits answered at the start of this measurement (null before 2026-12-17).
+    lifestyle: lifestyleSnapshot(),
     responses
   };
 
@@ -11269,11 +11319,53 @@ function buildCatReport(sessionRecord) {
     </ul>
     <h3 class="cat-report-title">Index by index</h3>
     <ul class="cat-report-list">${perIndex}</ul>
+    ${lifestyleReportHtml(sessionRecord)}
     <p class="cat-report-caveat">
       These scores come from provisional item parameters and reference values, not from a
       calibrated norming sample. They are consistent enough to track your own change over
       time, but they are not a clinical or diagnostic assessment.
     </p>`;
+}
+
+// The habits behind a sitting, read back plainly. Guidance is quoted only where
+// a real consensus exists (sleep: Watson et al. 2015, doi 10.5664/jcsm.4758;
+// activity: Bull et al. 2020, doi 10.1136/bjsports-2020-102955); nothing here
+// prescribes diets or supplements. A retest lists what changed since the last.
+function lifestyleReportHtml(record) {
+  const life = record.lifestyle;
+  if (!life) return "";
+  const label = (key) => (life[key] == null || (Array.isArray(life[key]) && !life[key].length) ? "" : lifestyleLabel(key, life[key]));
+  // Labels are written as buttons ("Berries"); in a sentence each item starts
+  // lower case, except acronyms ("HIIT or sprints").
+  const lower = (text) => text.split(", ").map((part) => (/^[A-Z]{2}/.test(part) ? part : part.charAt(0).toLowerCase() + part.slice(1))).join(", ");
+  const items = [];
+  if (label("sleepHours")) {
+    const extra = [label("sleepLatency") && `fall asleep in ${lower(label("sleepLatency"))}`, label("rested") && `wake up feeling ${lower(label("rested"))}`].filter(Boolean);
+    const short = life.sleepHours === "lt6" || life.sleepHours === "6-7";
+    items.push(`Sleep: <strong>${escapeHtml(lower(label("sleepHours")))}</strong> a night${extra.length ? `; you ${escapeHtml(extra.join(" and "))}` : ""}.${short ? " Adults are advised at least 7 hours (AASM and Sleep Research Society, 2015)." : ""}`);
+  }
+  const food = [label("diet"), label("heavyMeals") && `heavy meals ${lower(label("heavyMeals"))}`, label("lastMeal") && `last meal ${lower(label("lastMeal"))} before bed`, label("water") && `${lower(label("water"))} of water a day`].filter(Boolean);
+  if (food.length) items.push(`Food: ${escapeHtml(food.join(", "))}.${label("brainFoods") && life.brainFoods?.[0] !== "none" ? ` Most weeks: ${escapeHtml(lower(label("brainFoods")))}.` : ""}`);
+  if (label("exerciseFreq")) {
+    const low = life.exerciseFreq === "rarely" || life.exerciseFreq === "1-2";
+    items.push(`Exercise: <strong>${escapeHtml(lower(label("exerciseFreq")))}</strong>${label("exerciseKind") ? ` (${escapeHtml(lower(label("exerciseKind")))})` : ""}.${low ? " The WHO advises adults 150–300 minutes of moderate activity a week (2020 guidelines)." : ""}`);
+  }
+  if (label("shorts")) items.push(`Short-form video: <strong>${escapeHtml(lower(label("shorts")))}</strong> a day.`);
+  // What changed since the previous sitting that recorded habits.
+  const previous = loadCatSessions().find((s) => s.id !== record.id && s.lifestyle && s.completedAt < record.completedAt);
+  if (previous) {
+    const changed = ["sleepHours", "exerciseFreq", "shorts", "diet"]
+      .filter((key) => previous.lifestyle[key] && life[key] && previous.lifestyle[key] !== life[key])
+      .map((key) => `${({ sleepHours: "sleep", exerciseFreq: "exercise", shorts: "short videos", diet: "food" })[key]} ${lower(lifestyleLabel(key, previous.lifestyle[key]))} → ${lower(lifestyleLabel(key, life[key]))}`);
+    const when = new Date(previous.completedAt).toLocaleDateString("en", { day: "numeric", month: "short" });
+    items.push(`Since your sitting on ${escapeHtml(when)} (${previous.score} → ${record.score}): ${changed.length ? escapeHtml(changed.join("; ")) : "your habits answers are the same"}.`);
+  }
+  if (!items.length) return "";
+  return `
+    <h3 class="cat-report-title">Your lifestyle at this sitting</h3>
+    <ul class="cat-report-list">${items.map((item) => `<li>${item}</li>`).join("")}</ul>
+    <p class="cat-report-caveat">One sitting can't show what drives a score. Each retest asks again, so these line up
+      with your results over time; My brain › Data compares your daily check-ins with your training.</p>`;
 }
 
 function renderCatResult(sessionRecord) {
