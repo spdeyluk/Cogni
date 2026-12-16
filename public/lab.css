@@ -1603,3 +1603,10 @@ html.mode-pro .ext-dialog-list b { font-weight: 500; color: #eff0f3; }
 html.mode-pro .ext-dialog-list span { color: #969daf; }
 html.mode-pro[data-theme] .ext-dialog p.ext-dialog-note { margin: 0 0 20px !important; font-size: 14px !important; color: #5c5c5c !important; }
 html.mode-pro[data-theme] .ext-dialog .measure-quit-actions { grid-template-columns: 1fr !important; }
+
+/* Confirm dialogs (owner, 2026-12-16, on End test: "what the actual fuck is wrong
+   with this UI"). The restart dialog had no <form>, so the padding rule missed it
+   and the text and buttons touched the edges; it now matches its siblings. The
+   keyboard focus ring was a hard white line on the button's edge: now a soft
+   ring set 2px off it. */
+html.mode-pro[data-theme] :is(.dialog-actions, .measure-quit-actions) button:focus-visible { outline: 2px solid rgba(239, 240, 243, 0.4) !important; outline-offset: 2px !important; }

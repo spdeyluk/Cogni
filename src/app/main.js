@@ -5199,10 +5199,12 @@ const EXT_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5a2 
 function extensionPromoHidden() {
   try { return localStorage.getItem(EXT_PROMO_HIDDEN_KEY) === "1"; } catch { return false; }
 }
-function syncExtensionChip() {
+// Like the brain-age card it stays off My brain, where it would sit on the
+// test board's buttons.
+function syncExtensionChip(railTab) {
   let chip = document.querySelector(".ext-float");
   const chromium = Boolean(navigator.userAgentData?.brands?.length);
-  const show = cogniUiMode === "pro" && !!authUser && chromium && !extensionPromoHidden();
+  const show = cogniUiMode === "pro" && !!authUser && chromium && railTab !== "brain" && !extensionPromoHidden();
   if (!show) { chip?.remove(); return; }
   if (chip) return;
   chip = document.createElement("div");
@@ -10310,7 +10312,7 @@ function renderSubtestDetail(subtestId) {
     const dialog = document.querySelector("#measure-restart-dialog");
     if (!dialog) return;
     const finished = measureCompletedCount(loadMeasureAttempt());
-    const title = dialog.querySelector("h3");
+    const title = dialog.querySelector("h2");
     if (title) title.textContent = "End this test?";
     const copy = dialog.querySelector("#measure-restart-copy");
     if (copy) copy.textContent = finished === 0
@@ -12502,7 +12504,7 @@ function setActiveTab(tab) {
   syncRailAccount();
   syncBrainHead();
   syncBrainChip(railTab);
-  syncExtensionChip();
+  syncExtensionChip(railTab);
   const mobileTabOrder = ["home", "exercises", "assessments", "statistics"];
   const activeIndex = Math.max(0, mobileTabOrder.indexOf(tab));
   elements.sideNav?.style.setProperty("--active-nav-shift", `${activeIndex * 100}%`);

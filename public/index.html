@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="luxe.css?v=20261122-iq62">
     <link rel="stylesheet" href="battle.css?v=20261122-iq62">
     <link rel="stylesheet" href="iq.css?v=20261122-iq62">
-    <link rel="stylesheet" href="lab.css?v=20261216-lab36">
+    <link rel="stylesheet" href="lab.css?v=20261216-lab37">
     <script>
       // Decide what to paint FIRST — before the body renders — so the app shell
       // never flashes before the router settles. On the browsable web (pro mode)
@@ -1132,13 +1132,15 @@
           <p class="assessment-disclaimer">Scores are estimates from provisional item data, for personal tracking only — this is not a clinically validated intelligence test.</p>
 
           <dialog class="measure-quit-dialog" id="measure-restart-dialog">
-            <h3>Start a new test?</h3>
-            <p id="measure-restart-copy">This clears the subtests you have already finished in this attempt and
-              starts a fresh one. Reports you have already earned are kept.</p>
-            <div class="measure-quit-actions">
-              <button class="secondary-button" id="measure-restart-cancel" type="button">Keep going</button>
-              <button class="danger-button" id="measure-restart-confirm" type="button">Start a new test</button>
-            </div>
+            <form method="dialog">
+              <h2>Start a new test?</h2>
+              <p id="measure-restart-copy">This clears the subtests you have already finished in this attempt and
+                starts a fresh one. Reports you have already earned are kept.</p>
+              <div class="measure-quit-actions">
+                <button class="secondary-button" id="measure-restart-cancel" type="button">Keep going</button>
+                <button class="danger-button" id="measure-restart-confirm" type="button">Start a new test</button>
+              </div>
+            </form>
           </dialog>
 
           <!-- The pre-subtest brief. Replaces the old inline detail panel so the
