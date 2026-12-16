@@ -82,7 +82,7 @@ async function loadThree() {
 }
 import { supabase, supabaseEnabled } from "./supabase.js";
 import { initWorld, worldCardHtml, mountWorldCard, syncCountryScore, forgetCountryScore } from "./world.js";
-import { checkinCardHtml, wireCheckin, insightsHtml } from "./lifestyle.js";
+import { checkinCardHtml, wireCheckin, insightsHtml, checkinDoneToday } from "./lifestyle.js";
 
 console.info("[Cogni] main.js loaded");
 
@@ -4978,6 +4978,7 @@ function renderProfile() {
     ${brainProgress ? "" : combined ? `
       <section class="profile-simple-panel brain-overview" aria-label="Profile overview">
         ${renderBrainHero(userProfile, profileStats)}
+        <div class="checkin-host" id="checkin-host">${checkinCardHtml()}</div>
         ${renderBrainPromo()}
         ${renderProfileYearGrid(progress)}
         ${renderProfileHexagon(allSessions)}
@@ -5058,7 +5059,7 @@ function renderProfile() {
   `;
   // Web: Data is locked for free members (owner, 2026-12-15); the record sits
   // blurred and inert behind the Cogni Pro card.
-  if (brainOverview) mountWorldCard(elements.profilePage);
+  if (brainOverview) { mountCheckin(elements.profilePage); mountWorldCard(elements.profilePage); }
   if (brainProgress && !dataTabUnlocked()) {
     elements.profilePage.innerHTML = `<div class="data-locked"><div class="data-locked-preview" aria-hidden="true" inert>${elements.profilePage.innerHTML}</div>${dataLockCardHtml()}</div>`;
   }
@@ -5204,17 +5205,33 @@ const EXT_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5a2 
 function extensionPromoHidden() {
   try { return localStorage.getItem(EXT_PROMO_HIDDEN_KEY) === "1"; } catch { return false; }
 }
-// The daily check-in sits above the exercise grid on web (src/app/lifestyle.js).
-// It re-renders whenever Exercises shows, so a new day starts a fresh card.
-function syncCheckin(railTab) {
-  const host = document.querySelector("#checkin-host");
-  if (!host) return;
-  const show = cogniUiMode === "pro" && !!authUser && railTab === "exercises";
-  host.hidden = !show;
-  if (!show) return;
-  wireCheckin(host); // saving to a "cogni." key flags the account sync by itself
-  host.innerHTML = checkinCardHtml();
+// The daily check-in lives on My brain › Overview under the profile (owner,
+// 2026-12-17: "i dont want daily check in there, maybe in mybrain? and a
+// notification bubble there daily"). Until today's four answers are in, a dot
+// sits on the My brain tab and on Overview. Saving to a "cogni." key flags the
+// account sync by itself.
+function syncCheckin() {
+  const due = cogniUiMode === "pro" && !!authUser && !checkinDoneToday();
+  for (const tab of document.querySelectorAll('[data-site-tab="brain"], [data-brain-view="overview"]')) {
+    let dot = tab.querySelector(".tab-dot");
+    if (!dot) {
+      dot = document.createElement("i");
+      dot.className = "tab-dot";
+      dot.setAttribute("aria-hidden", "true");
+      tab.appendChild(dot);
+    }
+    dot.hidden = !due;
+    if (due) tab.setAttribute("aria-description", "Today's check-in is waiting");
+    else tab.removeAttribute("aria-description");
+  }
 }
+function mountCheckin(root) {
+  const host = root.querySelector("#checkin-host");
+  if (!host) return;
+  wireCheckin(host, { onSaved: syncCheckin });
+}
+// A new day brings the dot back without a reload.
+window.addEventListener("focus", () => syncCheckin());
 
 // Like the brain-age card it stays off My brain, where it would sit on the
 // test board's buttons.
@@ -12671,7 +12688,7 @@ function setActiveTab(tab) {
   syncBrainHead();
   syncBrainChip(railTab);
   syncExtensionChip(railTab);
-  syncCheckin(railTab);
+  syncCheckin();
   const mobileTabOrder = ["home", "exercises", "assessments", "statistics"];
   const activeIndex = Math.max(0, mobileTabOrder.indexOf(tab));
   elements.sideNav?.style.setProperty("--active-nav-shift", `${activeIndex * 100}%`);

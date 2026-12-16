@@ -125,6 +125,11 @@ Newest first inside each section. Dates are absolute.
 
 ## Decision log
 
+- **2026-12-17** Daily check-in moved from Exercises to My brain › Overview, under the profile
+  (owner: "i dont want daily check in there, maybe in mybrain? and a notification bubble there
+  daily"). A red dot sits on the My brain tab and the Overview sub-tab until today's four
+  answers are in; it comes back the next day (rechecked on window focus).
+
 - **2026-12-17** Extension 0.2.9, TikTok (owner: "explore page on tiktok", "also live page and
   what not"). Separate switches: Explore (on), LIVE (on), Short dramas (on), Friends feed (off);
   each hides its side-menu row (`h2:has(a[data-e2e="nav-…"])`) and blanks its page with a note.

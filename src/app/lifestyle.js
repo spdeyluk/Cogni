@@ -42,7 +42,7 @@ export function todayKey(date = new Date()) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
-// --- The check-in card (Exercises page) ------------------------------------
+// --- The check-in card (My brain › Overview) -------------------------------
 // Once all four are answered the card folds to one line; Edit reopens it.
 let checkinEditing = false;
 export function checkinCardHtml() {
@@ -68,6 +68,12 @@ export function checkinCardHtml() {
     </div>
     ${rows}
   </section>`;
+}
+
+// All four answered for today. Drives the daily dot on the My brain tab.
+export function checkinDoneToday() {
+  const today = loadCheckins()[todayKey()] ?? {};
+  return CHECKIN_QUESTIONS.every((q) => today[q.id] != null);
 }
 
 export function wireCheckin(host, { onSaved } = {}) {

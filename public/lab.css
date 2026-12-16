@@ -1720,3 +1720,9 @@ html.mode-pro :is(.site-rail-mini, #cogni-specificity.cs.cs.cs) {
   color: #dcdee4 !important; font: 500 12px/1 var(--font-button) !important; letter-spacing: 0.02em;
 }
 html.mode-pro :is(.site-rail-mini:hover, #cogni-specificity.cs.cs.cs) { background: #2e2e2e !important; color: #eff0f3 !important; }
+
+/* Daily check-in on My brain › Overview, and its dot on the My brain tab and
+   the Overview sub-tab until today's answers are in (owner, 2026-12-17). */
+html.mode-pro .brain-overview .checkin-host { margin: 0; }
+html.mode-pro .tab-dot { display: inline-block; flex: none; width: 6px; height: 6px; margin-left: 5px; border-radius: 50%; background: #e5484d; vertical-align: top; position: relative; top: -1px; align-self: flex-start; margin-top: 2px; }
+html.mode-pro .tab-dot[hidden] { display: none; }
