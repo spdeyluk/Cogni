@@ -1,6 +1,6 @@
 # Cogni extension (Chrome, Helium and other Chromium browsers)
 
-Version 0.2.1, 2026-12-16. Distraction tools for YouTube, X, TikTok and Instagram, one
+Version 0.2.2, 2026-12-16. Distraction tools for YouTube, X, TikTok and Instagram, one
 switch each, from a NordVPN-style toolbar popup (icon rail per site, search, hero card
 with "Hide every distraction", quick switches, grouped tool list, pause button).
 
@@ -45,8 +45,19 @@ logged-in browser; sites change their markup, so expect to retune selectors.
 ## Install (development)
 
 `chrome://extensions` (Helium: same page) → Developer mode → Load unpacked → this
-`extension` folder. After changes, press the reload arrow on the Cogni card, then
-reload the site's tab.
+`extension` folder.
+
+Self-update (0.2.2+): when loaded unpacked, `background.js` checks the extension's own
+files every 3 seconds. Once a change has held still for one more check, it reloads the
+extension and every open YouTube / X / TikTok / Instagram tab that isn't playing sound,
+so edits in this folder reach the browser with no clicks. It needs Developer mode left
+on (Chromium disables unpacked extensions on reload otherwise) and never runs for a
+store install (`management.getSelf().installType !== "development"`). Versions before
+0.2.2 have no worker: press the reload arrow on the Cogni card once.
+
+X notification badges (side menu numbers and dots, the chat button, the account button
+dot) are on by default since 0.2.2 and are one of the three X quick switches. They are
+found by `content.js` as small absolutely placed bubbles holding a number or nothing.
 
 ## Test without touching your browser
 

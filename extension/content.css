@@ -123,7 +123,9 @@ html[data-cogni~="x.counts"] article :is(
 
 html[data-cogni~="x.followers"] :is(a[href$="/verified_followers"], a[href$="/followers"], a[href$="/following"], a[href$="/followers_you_follow"]) { display: none !important; }
 
+html[data-cogni~="x.badge"] [data-cogni-mark~="badge"],
 html[data-cogni~="x.badge"] nav[aria-label="Primary"] a > span > span[aria-hidden="true"] > span:not(:first-child),
+html[data-cogni~="x.badge"] button[aria-label="Account menu"] span.absolute,
 html[data-cogni~="x.badge"] [data-slot="xds-dock-launcher"] > span > span[aria-hidden="true"],
 html[data-cogni~="x.badge"] a[data-testid^="AppTabBar_"] :is([aria-label*="unread" i], [aria-live="polite"]) { display: none !important; }
 

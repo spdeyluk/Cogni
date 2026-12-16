@@ -51,6 +51,7 @@
     else el.removeAttribute("data-cogni-mark");
   }
   const X_MEDIA = 'article :is(a[data-engagement-action="media"], [aria-label="Video"], video, img[src*="/media/"], img[src*="video_thumb"], img[src*="card_img"]):not([data-cogni-mark~="media"], [data-cogni-mark~="media"] *)';
+  const X_BADGE_HOSTS = 'nav[aria-label="Primary"] a, [data-slot="xds-dock-launcher"], button[aria-label="Account menu"], a[data-testid^="AppTabBar_"]';
   // True when everything else in the parent is either already-hidden media or an
   // overlay (absolutely placed badges like ALT, 0:15 or a card's title strip).
   function aloneExceptMedia(node) {
@@ -97,6 +98,19 @@
           let node = found.closest('[aria-label="Video"], a[data-engagement-action="media"]') || (found.matches('img[src*="card_img"]') && found.closest("a")) || found;
           while (node.parentElement && node.parentElement !== article && aloneExceptMedia(node)) node = node.parentElement;
           mark(node, "media");
+        }
+      }
+      if (tools.has("badge")) {
+        // Unread badges are small absolutely placed bubbles on the menu icons, the
+        // chat button and the account button: a number ("4", "20+") or a bare dot.
+        for (const host of document.querySelectorAll(X_BADGE_HOSTS)) {
+          for (const el of host.querySelectorAll("span, div")) {
+            if (el.closest('[data-cogni-mark~="badge"]')) continue;
+            if (getComputedStyle(el).position !== "absolute") continue;
+            const text = el.textContent.trim();
+            if (text && !/^\d+\+?$/.test(text)) continue;
+            mark(el, "badge");
+          }
         }
       }
     },

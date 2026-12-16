@@ -55,7 +55,7 @@ Newest first inside each section. Dates are absolute.
   `ios/reference-capacitor-app`), StoreKit 2 (parked), App Store Connect submission.
 - Build and screenshot recipe: `docs/OPERATIONS.md`.
 
-## Chrome extension (extension/, v0.2.1)
+## Chrome extension (extension/, v0.2.2)
 
 - Distraction tools, rebuilt 2026-12-16 on the owner's brief ("disabling thumbnails on youtube,
   or youtube shorts ... removing colour from thumbnails ... removing views or comments ... just
@@ -68,6 +68,9 @@ Newest first inside each section. Dates are absolute.
   the owner reported "the twitter features dont really work at all": X had shipped a rebuilt web
   app with no data-testid markers, so every X rule was rewritten (v0.2.1). Instagram and
   logged-in TikTok selectors are still unverified.
+- Owner: X notification badges matter most to them, so X badges are on by default (0.2.2),
+  including the account-button dot. Self-update added the same day: the unpacked install
+  reloads itself and the site tabs when files in `extension/` change (needs Developer mode).
 
 ## Not started
 
@@ -116,6 +119,9 @@ Newest first inside each section. Dates are absolute.
 
 ## Decision log
 
+- **2026-12-16** X badges on by default (owner: "something big in twitter for me is the
+  notification badges"). Extension self-reloads in development installs so fixes land without
+  the owner pressing reload.
 - **2026-12-16** X rules rewritten for X's rebuilt web app (v0.2.1); all 8 X tools verified on a
   logged-in X. Tab-title unread count left alone (X re-adds it instantly).
 - **2026-12-16** Extension rebuilt as distraction tools (owner's brief); site shield removed.
