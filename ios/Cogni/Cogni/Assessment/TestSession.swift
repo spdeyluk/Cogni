@@ -79,12 +79,24 @@ final class TestSession {
 
     private var timerGeneration = 0
 
-    init(battery: Battery, bank: AssessmentBank = .shared, avoidIds: Set<String> = [], startAt subtestId: String? = nil) {
+    /// `only`: run that one subtest and stop (the measurement takes its
+    /// subtests one sitting at a time, in any order); the caller collects
+    /// `results` and `allResponses` and scores the attempt later.
+    let single: Bool
+
+    init(battery: Battery, bank: AssessmentBank = .shared, avoidIds: Set<String> = [], startAt subtestId: String? = nil, only: String? = nil) {
         self.battery = battery
         self.bank = bank
-        self.subtests = bank.subtests(for: battery)
+        let all = bank.subtests(for: battery)
+        if let only, let spec = all.first(where: { $0.id == only }) {
+            self.subtests = [spec]
+            self.single = true
+        } else {
+            self.subtests = all
+            self.single = false
+        }
         self.avoidIds = avoidIds
-        if let subtestId, let i = subtests.firstIndex(where: { $0.id == subtestId }) { subtestIndex = i }
+        if !single, let subtestId, let i = subtests.firstIndex(where: { $0.id == subtestId }) { subtestIndex = i }
     }
 
     // MARK: Derived
@@ -338,7 +350,9 @@ final class TestSession {
 
         answered = []
         currentItem = nil
-        if subtestIndex + 1 >= subtests.count {
+        if single {
+            phase = .done
+        } else if subtestIndex + 1 >= subtests.count {
             finishMeasurement()
         } else {
             subtestIndex += 1
@@ -347,11 +361,20 @@ final class TestSession {
     }
 
     private func finishMeasurement() {
+        report = Self.report(battery: battery, results: results, responses: allResponses,
+                             durationMs: Int(Date.now.timeIntervalSince(startedAt) * 1000))
+        phase = .computing
+        after(620 * max(1, report?.indices.count ?? 1) + 900) { [weak self] in self?.phase = .done }
+    }
+
+    /// Scores a set of subtest results: indices, composites, the full-scale
+    /// score. Used at the end of a battery run and by "Get results" on a
+    /// measurement taken one subtest at a time.
+    static func report(battery: Battery, results: [SubtestResult], responses: [ItemResponse], durationMs: Int) -> SittingReport {
         var indices: [Ability: IndexResult] = [:]
         var errors: [Double] = []
         for ability in Ability.allCases {
-            let ids = subtests.filter { $0.index == ability.rawValue }.map(\.id)
-            let parts = results.filter { ids.contains($0.subtestId) && $0.theta != nil }
+            let parts = results.filter { $0.index == ability.rawValue && $0.theta != nil }
             guard !parts.isEmpty else { continue }
             let theta = parts.compactMap(\.theta).reduce(0, +) / Double(parts.count)
             let se = Scoring.compositeStandardError(parts.compactMap(\.se))
@@ -374,16 +397,14 @@ final class TestSession {
         let score = fsiq?.score ?? 100
         let theta = fsiq?.theta ?? 0
         let ci = fsiq.map { $0.ciLow...$0.ciHigh } ?? Scoring.confidenceInterval(theta: theta, se: compositeSe)
-        report = SittingReport(
+        return SittingReport(
             id: "cat-\(Int(Date.now.timeIntervalSince1970 * 1000))",
             battery: battery.rawValue, completedAt: .now,
-            durationMs: Int(Date.now.timeIntervalSince(startedAt) * 1000),
+            durationMs: durationMs,
             theta: (theta * 1000).rounded() / 1000, se: (compositeSe * 1000).rounded() / 1000,
             score: score, percentile: Scoring.percentile(score: score), descriptor: Scoring.descriptor(score: score),
             ciLow: ci.lowerBound, ciHigh: ci.upperBound,
-            composites: composites, indices: indices, subtests: results, responses: allResponses)
-        phase = .computing
-        after(620 * max(1, indices.count) + 900) { [weak self] in self?.phase = .done }
+            composites: composites, indices: indices, subtests: results, responses: responses)
     }
 
     /// Leaving mid-sitting throws the sitting away; nothing partial is scored.

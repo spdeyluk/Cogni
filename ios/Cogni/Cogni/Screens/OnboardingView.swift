@@ -1,8 +1,9 @@
 import SwiftUI
 
 // The post-sign-in intro, from the web (WEB_ONBOARDING_BEATS): four short
-// thoughts in the serif, one per screen, the words landing one after another;
-// then the test picker, then straight into the app. A tap moves on, Skip
+// thoughts, one per screen, the words landing one after another; then the
+// measurement in one line (no Mini / Full choice any more, like the site),
+// then straight into the app. A tap moves on, Skip
 // jumps to the picker. Launch args for screenshots: `-onboarding 1`, `-obpage N`.
 struct OnboardingView: View {
     var onFinish: (_ startTest: Bool) -> Void
@@ -20,11 +21,9 @@ struct OnboardingView: View {
         Beat(line: "So we built *Cogni*.", hold: 2.0, brand: true)
     ]
 
-    @AppStorage("iqBattery") private var batteryRaw = Battery.full.rawValue
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var page = max(0, min(OnboardingView.beats.count, UserDefaults.standard.integer(forKey: "obpage")))
-    @State private var picked = ""          // deliberate: nothing is chosen until the person chooses
-    @State private var startTest = false
+
     @State private var shownAt = Date.distantPast
 
     private var pickerPage: Int { Self.beats.count }
@@ -77,40 +76,27 @@ struct OnboardingView: View {
         page = min(page + 1, pickerPage)
     }
 
-    private var startLabel: String {
-        picked == "mini" ? "Start the Mini test" : picked == "full" ? "Start the IQ test" : "Start the test"
-    }
-
     private var pickerSlide: some View {
         VStack(alignment: .leading, spacing: 14) {
             Spacer()
-            Eyebrow("Your baseline", tint: .cogniAccent)
+            Eyebrow("Cognitive measurement", tint: .cogniAccent)
             Text("Measure your mind.")
                 .font(.labHero)
-            Text("Pick a test. One sitting gives you an IQ score, and a report that shows what to train.")
+            Text("A few questions about you, then six short subtests in any order. You get your IQ, the score behind every ability and your brain age.")
                 .font(.body)
                 .foregroundStyle(.muted)
-            BatteryPicker(selection: $picked)
-                .padding(.top, 8)
             Spacer()
             HStack(spacing: 10) {
-                Button("Look around") { leavePicker(start: false) }
+                Button("Look around") { onFinish(false) }
                     .buttonStyle(.cogniQuiet)
-                Button { leavePicker(start: true) } label: {
-                    Label(startLabel, systemImage: "arrow.right")
+                Button { onFinish(true) } label: {
+                    Text("Start the measurement")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.cogniPill)
-                .disabled(picked.isEmpty)
             }
         }
         .padding(24)
-    }
-
-    private func leavePicker(start: Bool) {
-        if !picked.isEmpty { batteryRaw = picked }
-        startTest = start
-        onFinish(start)
     }
 }
 

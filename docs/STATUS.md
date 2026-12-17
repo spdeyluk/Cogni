@@ -44,8 +44,17 @@ Newest first inside each section. Dates are absolute.
 
 ## iOS app (ios/Cogni, native SwiftUI)
 
-- Tabs Measure · Plan · Train · Profile, system Liquid Glass bars, kled Lab theme in `Theme.swift`,
-  light appearance by default, everything free (`hasPass` always true, decoy score deleted).
+- Since 2026-12-17 the app has the site's structure in native components: tabs **My brain ·
+  Exercises · Studies** (system Liquid Glass bars, kled Lab theme in `Theme.swift`, everything
+  free). My brain has a segmented Overview / Measure / Data: Overview = profile hero + Edit
+  profile sheet, brain-age card, activity year, "Where your practice goes" (empty until exercises
+  run), the globe card (`WorldCard.swift`, reads `country_score_stats` with the anon key, never
+  uploads); Measure = the site's measurement (About you → board with the lifestyle questions and
+  the 6 Mini subtests in any order, one sitting each, Get results, End test; `Model/Measurement.swift`
+  ports the minutes, survey questions and brain-age maths); Data = training record (zeros for now).
+  Exercises = "Explore exercises" with the site's category chips, tags, tier bars and Playlists
+  (Presets / Yours). Studies = the site's 79 studies (`StudiesView.swift`). Settings (old Profile)
+  is a sheet behind the person button. Plan tab, Mini/Full picker and IQHomeView are gone.
 - Native IQ test: `scripts/export-item-bank.mjs` → `Resources/assessment.json`; `Assessment/` has
   the 2PL EAP IRT runner, scoring port, Canvas glyph renderers, result screen; sittings persist in
   Application Support `sittings.json`. Verified end to end on the simulator (2026-12-09).
@@ -100,8 +109,7 @@ Newest first inside each section. Dates are absolute.
    the training record; the owner wants "all the most complicated data", to be scoped.
 6. Offered, unanswered: show headline effect sizes on study cards; a search box on Studies; a
    calmer landing wave; fix the inverted "top 90%" IQ percentile copy on My brain; year-grid
-   greens by minutes instead of sessions; align iOS with the web decisions (My brain merge,
-   playlists naming); rename the Stripe product "Cogni Premium" → "Cogni Pro"; delete the unused
+   greens by minutes instead of sessions; rename the Stripe product "Cogni Premium" → "Cogni Pro"; delete the unused
    August Stripe secret key.
 
 ## Known issues
@@ -124,6 +132,14 @@ Newest first inside each section. Dates are absolute.
 4. StoreKit 2 (parked), App Store Connect.
 
 ## Decision log
+
+- **2026-12-17** iOS matches the site's structure (owner: "match iphone app closer to site, Keep
+  the UI same on the app though"): the site's sections, copy and flows, drawn with the app's own
+  native components (system bars, `Theme.swift` cards and buttons, segmented pickers, sheets). The
+  Plan tab is removed because the site has no plan; Profile became Settings behind the person
+  button on My brain, like the site's account card. The measurement keeps the site's rules (any
+  order, each subtest one sitting, lifestyle asked before results if skipped). The globe card only
+  reads averages: the app has no accounts yet, so nothing is uploaded.
 
 - **2026-12-17** Extension corner card: the download icon no longer runs its own dip animation
   (owner: "synced with the boxes hover animation and not look like a separate element"). The

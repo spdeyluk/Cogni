@@ -264,6 +264,25 @@ extension ButtonStyle where Self == CogniQuietButtonStyle {
     }
 }
 
+// A filter chip like the site's category row: surface grey, filled slate
+// when picked. 32pt tall, 8pt corners (kled's chip).
+struct ChipButtonStyle: ButtonStyle {
+    var selected: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 14, weight: .medium))
+            .lineLimit(1)
+            .padding(.horizontal, 12)
+            .frame(height: 32)
+            .foregroundStyle(selected ? Color.cogniOnAccent : Color.cogniMuted)
+            .background(selected ? Color.cogniAccent : configuration.isPressed ? Color.cogniRaised : Color.cogniCard,
+                        in: .rect(cornerRadius: 8, style: .continuous))
+            .contentShape(.rect(cornerRadius: 8, style: .continuous))
+            .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
 // MARK: - Dot matrix
 //
 // Kled's hero texture: a field of tiny squares on a tight grid whose density

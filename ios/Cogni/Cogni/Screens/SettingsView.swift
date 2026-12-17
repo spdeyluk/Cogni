@@ -1,9 +1,12 @@
 import SwiftUI
 
-// Profile is a plain inset-grouped List: the most "default iOS" screen in the
-// app on purpose. Identity on top, this month's numbers, settings.
-struct ProfileView: View {
+// Settings, the site's account card + drawer as a sheet from My brain: a
+// plain inset-grouped List, the most "default iOS" screen in the app on
+// purpose. Identity on top, preferences, about, then the danger zone.
+struct SettingsView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    @State private var confirmReset = false
     @AppStorage("appearance") private var appearance = "light"
     @AppStorage("onboarded") private var onboarded = false
     @AppStorage("reminders") private var reminders = true
@@ -33,15 +36,7 @@ struct ProfileView: View {
                 }
                 .listRowBackground(Color.card)
     
-                Section("This month") {
-                    LabeledContent("IQ", value: model.latest.map { "\($0.score)" } ?? "—")
-                    LabeledContent("Sittings", value: "\(model.sittings.count)")
-                    LabeledContent("Days trained", value: "\(model.daysTrained)")
-                }
-                .listRowBackground(Color.card)
-    
-
-                Section("Settings") {
+                Section("Preferences") {
                     Toggle("Daily reminder", isOn: $reminders)
                     Picker("Appearance", selection: $appearance) {
                         Text("System").tag("system")
@@ -49,11 +44,10 @@ struct ProfileView: View {
                         Text("Dark").tag("dark")
                     }
                     NavigationLink("Screen Time") { ScreenTimePlaceholder() }
-                    NavigationLink("Account") { Text("Account").navigationTitle("Account") }
                 }
                 .listRowBackground(Color.card)
     
-                Section {
+                Section("About") {
                     Link("Discord", destination: URL(string: "https://discord.gg/cogni")!)
                     Link("Privacy policy", destination: URL(string: "https://getcogni.app/privacy")!)
                     Link("Terms", destination: URL(string: "https://getcogni.app/terms")!)
@@ -61,7 +55,11 @@ struct ProfileView: View {
                 .listRowBackground(Color.card)
     
                 Section {
-                    Button("Sign out", role: .destructive) {}
+                    Button("Reset local progress", role: .destructive) { confirmReset = true }
+                } header: {
+                    Text("Danger zone")
+                } footer: {
+                    Text("Removes your scores, the measurement in progress and your answers from this iPhone.")
                 }
                 .listRowBackground(Color.card)
     
@@ -71,8 +69,10 @@ struct ProfileView: View {
                         get: { !model.sittings.isEmpty },
                         set: { model.sittings = $0 ? [AppModel.sampleSitting()] : [] }
                     ))
-                    Button("Complete current step") { model.markCurrentDone() }
-                    Button("Reset plan") { model.resetPlan() }
+                    Toggle("Measurement under way", isOn: Binding(
+                        get: { model.attempt != nil },
+                        set: { model.attempt = $0 ? AppModel.sampleAttempt() : nil }
+                    ))
                     Button("Replay onboarding") { onboarded = false }
                 }
                 .listRowBackground(Color.card)
@@ -81,12 +81,22 @@ struct ProfileView: View {
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
             .background(.screen)
-            .navigationTitle("Profile")
+            .navigationTitle("Settings")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Edit", systemImage: "pencil") {}
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            }
+            .confirmationDialog("Reset local progress?", isPresented: $confirmReset, titleVisibility: .visible) {
+                Button("Reset", role: .destructive) {
+                    model.sittings = []
+                    SittingStore.save([])
+                    model.attempt = nil
+                    model.answers = ProfileAnswers()
                 }
-                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("This can't be undone.")
+            }
         }
     }
 }
@@ -108,7 +118,7 @@ private struct ScreenTimePlaceholder: View {
 }
 
 #Preview {
-    ProfileView()
+    SettingsView()
         .environment(AppModel())
         .tint(.cogniAccent)
 }

@@ -94,14 +94,19 @@ xcodebuild -project ios/Cogni/Cogni.xcodeproj -scheme Cogni \
   -derivedDataPath <scratch>/dd CODE_SIGNING_ALLOWED=NO build
 xcrun simctl boot <udid>            # xcrun simctl list devices | grep "iPhone 17 Pro"
 xcrun simctl install <udid> <scratch>/dd/Build/Products/Debug-iphonesimulator/Cogni.app
-xcrun simctl launch <udid> com.spidey.cogni -tab plan -hasPass 1
+xcrun simctl launch <udid> com.spidey.cogni -onboarded 1 -brain measure
 xcrun simctl io <udid> screenshot shot.png
 ```
 
-Launch arguments for screenshots and debugging: `-tab iq|plan|exercises|profile`, `-hasPass 1`,
-`-noSitting 1`, `-sample 1`, `-section routines`, `-result nback`, `-onboarding 1 -obpage N`,
-`-onboarded 1`, `-paywall 1`, `-test mini|full`, `-subtest <id>`, `-autobegin 1`, `-autoplay 1`
-(a robot sits the whole test; a Mini takes about two minutes).
+Launch arguments for screenshots and debugging: `-tab brain|exercises|studies`,
+`-brain overview|measure|data`, `-scroll bottom` (My brain opens scrolled to the end, e.g. the
+globe), `-attempt 1|0` (a sample measurement half done / none), `-noSitting 1`, `-sample 1`,
+`-section routines` (Playlists), `-result nback`, `-onboarding 1 -obpage N`, `-onboarded 1`,
+`-paywall 1`, `-test 1` (opens My brain › Measure), `-subtest <id>`, `-autobegin 1`, `-autoplay 1`
+(a robot answers inside a running subtest).
+
+Re-export the Studies list or the globe after a change on the web: `node scripts/export-studies.mjs`,
+`node scripts/export-geo.mjs`.
 
 Re-export the item bank after any change to the web bank: `node scripts/export-item-bank.mjs`.
 

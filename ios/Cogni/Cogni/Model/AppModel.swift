@@ -59,6 +59,8 @@ struct Sitting: Identifiable, Hashable, Codable {
     var descriptor: String
     var indices: [Ability: Int]
     var report: SittingReport?
+    /// The lifestyle answers this measurement was taken with.
+    var lifestyle: [String: [String]]?
 
     init(date: Date, battery: String, score: Int, percentile: Int, descriptor: String, indices: [Ability: Int], report: SittingReport? = nil) {
         self.id = UUID()
@@ -97,32 +99,6 @@ enum SittingStore {
     }
 }
 
-struct PlanStep: Identifiable, Hashable {
-    enum Kind: Hashable { case iq, train, retest }
-
-    let id: Int
-    var week: Int
-    var kind: Kind
-    var title: String
-    var minutes: Int
-    var exercises: [String]
-    var done: Bool
-}
-
-enum PlanRow: Identifiable, Hashable {
-    case week(Int)
-    case step(PlanStep)
-    case recap(Int)
-
-    var id: String {
-        switch self {
-        case .week(let w): "week-\(w)"
-        case .step(let s): "step-\(s.id)"
-        case .recap(let w): "recap-\(w)"
-        }
-    }
-}
-
 // Exercises are ordered by how well they transfer, not by what they look
 // like: the drills with the best evidence for fluid reasoning come first.
 enum ExerciseTier: String, CaseIterable, Identifiable {
@@ -138,6 +114,15 @@ enum ExerciseTier: String, CaseIterable, Identifiable {
         }
     }
 
+    /// The site's four-bar meter on each card: 4 / 2 / 1 bars lit.
+    var bars: Int {
+        switch self {
+        case .strongest: 4
+        case .solid: 2
+        case .light: 1
+        }
+    }
+
     var blurb: String {
         switch self {
         case .strongest: "The best transfer to fluid reasoning. Do these first."
@@ -147,14 +132,29 @@ enum ExerciseTier: String, CaseIterable, Identifiable {
     }
 }
 
+// One exercise card, as the site's Explore exercises grid shows it: the domain
+// tags (which the category chips filter on), the name, one line, the tier bars
+// and the minutes.
 struct Exercise: Identifiable, Hashable {
     let id: String
     var name: String
-    var domain: String
+    var tags: [String]
+    var blurb: String
     var minutes: Int
     var symbol: String
     var free: Bool
     var tier: ExerciseTier
+
+    var domain: String { tags.first ?? "" }
+}
+
+// The site's category chips, in order.
+enum ExerciseCategory: String, CaseIterable, Identifiable {
+    case all = "All", memory = "Memory", focus = "Focus", reasoning = "Reasoning", spatial = "Spatial",
+         verbal = "Verbal", math = "Math", speed = "Speed"
+    var id: String { rawValue }
+
+    func includes(_ exercise: Exercise) -> Bool { self == .all || exercise.tags.contains(rawValue) }
 }
 
 struct Friend: Identifiable, Hashable {
@@ -215,35 +215,35 @@ struct Routine: Identifiable, Hashable {
 final class AppModel {
     // Everything is free for now (2026-12-09). The Pass plumbing stays for later.
     var hasPass = true
-    var displayName = "Guest"
-    var handle = "guest"
+    var displayName: String { didSet { UserDefaults.standard.set(displayName, forKey: "profileName") } }
+    var handle: String { didSet { UserDefaults.standard.set(handle, forKey: "profileHandle") } }
     var sittings: [Sitting]
-    var steps: [PlanStep]
     var daysTrained = 0
     // The Pass offer. Presented app-wide from RootView; a sheet asks for it
     // after it dismisses, so the cover can take the screen.
     var paywallPresented = false
-    // Set by onboarding or a plan step; the Measure tab presents the sitting.
-    var pendingTest: Battery?
-
-    static let planName = "Your plan to reverse brainrot"
-    static let weekThemes: [(name: String, blurb: String)] = [
-        ("Baseline", "Measure first, then easy sessions to learn each exercise."),
-        ("Build", "Full sessions. The weak indices get the most time."),
-        ("Push", "Longer blocks, default difficulty. This is where the number moves."),
-        ("Retest", "Hold the gains for four days, then sit the test again.")
-    ]
+    /// Set by onboarding or "Take the test" elsewhere: My brain opens Measure.
+    var openMeasure = false
+    /// The measurement in progress, saved between launches.
+    var attempt: MeasurementAttempt? { didSet { AttemptStore.save(attempt) } }
+    /// About you (once) and the latest lifestyle answers.
+    var answers: ProfileAnswers { didSet { answers.save() } }
 
     init() {
         // Launch arguments for screenshots and previews: `-sample 1` (one sample
-        // sitting), `-noSitting 1` (none, even if some are stored), `-paywall 1`.
+        // sitting), `-noSitting 1` (none, even if some are stored), `-paywall 1`,
+        // `-attempt 1` (a measurement under way with two subtests done).
         let defaults = UserDefaults.standard
         let stored = SittingStore.load()
         sittings = defaults.bool(forKey: "noSitting") ? [] : !stored.isEmpty ? stored : defaults.bool(forKey: "sample") ? [AppModel.sampleSitting()] : []
-        steps = AppModel.samplePlan()
         paywallPresented = defaults.bool(forKey: "paywall")
-        // `-test mini|full` opens straight into a sitting (screenshots).
-        pendingTest = Battery(rawValue: defaults.string(forKey: "test") ?? "")
+        displayName = defaults.string(forKey: "profileName") ?? "Guest"
+        handle = defaults.string(forKey: "profileHandle") ?? "guest"
+        answers = ProfileAnswers.load()
+        // `-attempt 1`: a sample attempt; `-attempt 0`: none (screenshots).
+        attempt = defaults.object(forKey: "attempt") == nil ? AttemptStore.load()
+            : defaults.bool(forKey: "attempt") ? AppModel.sampleAttempt() : nil
+        openMeasure = defaults.string(forKey: "test") != nil
     }
 
     func requestPass(afterDismiss: Bool = false) {
@@ -267,58 +267,62 @@ final class AppModel {
         return !Calendar.current.isDate(latest.date, equalTo: .now, toGranularity: .month)
     }
 
-    var currentStepIndex: Int { steps.firstIndex { !$0.done } ?? steps.count - 1 }
-    var currentStep: PlanStep { steps[currentStepIndex] }
-    var finished: Bool { steps.allSatisfy(\.done) }
-    var doneCount: Int { steps.filter(\.done).count }
-    var progress: Double { Double(doneCount) / Double(max(steps.count, 1)) }
+    var aboutDone: Bool { answers.aboutAt != nil }
 
-    func stepNeedsPass(_ step: PlanStep) -> Bool {
-        step.kind != .iq && !hasPass && !step.done
-    }
-
-    var rows: [PlanRow] {
-        var out: [PlanRow] = []
-        for week in 1...4 {
-            out.append(.week(week))
-            for step in steps where step.week == week { out.append(.step(step)) }
-            if week < 4 { out.append(.recap(week)) }
-        }
-        return out
-    }
-
-    func markCurrentDone() {
-        guard !finished else { return }
-        steps[currentStepIndex].done = true
-        daysTrained += 1
-    }
-
-    /// The current step's primary action: a baseline or retest step starts a
-    /// sitting; a training step is marked done until the games are built.
-    func startCurrentStep(battery: Battery) {
-        guard !finished else { return }
-        switch currentStep.kind {
-        case .iq, .retest: pendingTest = battery
-        case .train: markCurrentDone()
-        }
-    }
+    var brainAge: BrainAge.Estimate? { BrainAge.estimate(latest: latest, band: answers.about["age"]) }
 
     /// Items served by the last sitting, avoided next time while the bank allows.
     var avoidIds: Set<String> {
         Set(latest?.report?.responses.map(\.itemId) ?? [])
     }
 
-    /// A finished sitting: stored, and it completes a baseline or retest step.
-    func record(_ report: SittingReport) {
-        sittings.append(Sitting(report: report))
-        SittingStore.save(sittings)
-        if !finished, currentStep.kind == .iq || currentStep.kind == .retest { markCurrentDone() }
+    // MARK: The measurement
+
+    func startAttempt() {
+        if attempt == nil { attempt = MeasurementAttempt() }
     }
 
-    func resetPlan() {
-        steps = AppModel.samplePlan()
-        daysTrained = 0
+    /// One subtest finished (or stopped early). Closed before it began: nothing.
+    func recordSubtest(from session: TestSession) {
+        guard var current = attempt, let result = session.results.last else { return }
+        current.results.removeAll { $0.subtestId == result.subtestId }
+        current.results.append(result)
+        current.responses += session.allResponses
+        current.activeMs += Int(Date.now.timeIntervalSince(session.startedAt) * 1000)
+        attempt = current
     }
+
+    func saveLifestyle(_ lifestyle: [String: [String]]) {
+        answers.lifestyle = lifestyle
+        answers.lifestyleAt = .now
+        attempt?.lifestyleAt = .now
+    }
+
+    func saveAbout(_ about: [String: String]) {
+        answers.about = about
+        answers.aboutAt = .now
+    }
+
+    var attemptComplete: Bool {
+        guard let attempt else { return false }
+        return Measurement.subtests.allSatisfy { attempt.result(for: $0.id) != nil }
+    }
+
+    /// "Get results": score every subtest of the attempt as one sitting.
+    @discardableResult
+    func finishAttempt() -> SittingReport? {
+        guard let current = attempt else { return nil }
+        let report = TestSession.report(battery: Measurement.battery, results: current.results,
+                                        responses: current.responses, durationMs: current.activeMs)
+        var sitting = Sitting(report: report)
+        sitting.lifestyle = current.lifestyleAt != nil ? answers.lifestyle : nil
+        sittings.append(sitting)
+        SittingStore.save(sittings)
+        attempt = nil
+        return report
+    }
+
+    func discardAttempt() { attempt = nil }
 
     // MARK: Samples
 
@@ -330,46 +334,54 @@ final class AppModel {
         )
     }
 
-    static func samplePlan() -> [PlanStep] {
-        var steps: [PlanStep] = [
-            PlanStep(id: 0, week: 1, kind: .iq, title: "Your baseline", minutes: 15, exercises: [], done: true)
-        ]
-        let cycle: [(String, [String])] = [
-            ("Processing speed", ["Reaction Time", "Cognitive Control", "Mental Math"]),
-            ("Verbal comprehension", ["Spot the Fallacy", "Word Memory", "Mental Math"]),
-            ("Working memory", ["Sequence Memory", "Number Recall", "N-Back"]),
-            ("Fluid reasoning", ["Relational Reasoning", "Grid Memory", "Patience"]),
-            ("Quantitative reasoning", ["Mental Math", "Number Recall", "Reaction Time"]),
-            ("Visual-spatial", ["Grid Memory", "Relational Reasoning", "Sequence Memory"])
-        ]
-        let perWeek = [4, 5, 5, 4]
-        var id = 1
-        var c = 0
-        for (i, n) in perWeek.enumerated() {
-            for _ in 0..<n {
-                let (title, exercises) = cycle[c % cycle.count]
-                c += 1
-                steps.append(PlanStep(id: id, week: i + 1, kind: .train, title: title, minutes: i < 2 ? 11 : 14, exercises: exercises, done: false))
-                id += 1
-            }
+    static func sampleAttempt() -> MeasurementAttempt {
+        var attempt = MeasurementAttempt()
+        for (i, spec) in Measurement.subtests.prefix(2).enumerated() {
+            attempt.results.append(SubtestResult(subtestId: spec.id, index: spec.index, theta: 0.4, se: 0.45,
+                                                 score: Scoring.indexScore(theta: 0.4), answered: spec.questions ?? 4,
+                                                 count: spec.questions, partial: i == 1, abandoned: false, detail: nil))
         }
-        steps.append(PlanStep(id: id, week: 4, kind: .retest, title: "Retake the IQ test", minutes: 15, exercises: [], done: false))
-        return steps
+        return attempt
     }
 
+    // The site's catalog (public/index.html, Explore exercises), same order.
     static let exercises: [Exercise] = [
-        Exercise(id: "nback", name: "N-Back", domain: "Memory", minutes: 6, symbol: "arrow.uturn.backward.circle.fill", free: false, tier: .strongest),
-        Exercise(id: "rrt", name: "Relational Reasoning", domain: "Reasoning", minutes: 6, symbol: "point.3.connected.trianglepath.dotted", free: false, tier: .strongest),
-        Exercise(id: "cct", name: "Cognitive Control", domain: "Speed", minutes: 6, symbol: "arrow.left.arrow.right", free: false, tier: .strongest),
-        Exercise(id: "ict", name: "Inhibitory Control", domain: "Speed", minutes: 6, symbol: "hand.raised.fill", free: false, tier: .strongest),
-        Exercise(id: "mentalmath", name: "Mental Math", domain: "Math", minutes: 5, symbol: "plus.forwardslash.minus", free: true, tier: .solid),
-        Exercise(id: "seqrecall", name: "Sequence Memory", domain: "Memory", minutes: 5, symbol: "list.number", free: true, tier: .solid),
-        Exercise(id: "gridmemory", name: "Grid Memory", domain: "Memory", minutes: 5, symbol: "square.grid.3x3.fill", free: true, tier: .solid),
-        Exercise(id: "numrecall", name: "Number Recall", domain: "Memory", minutes: 4, symbol: "textformat.123", free: false, tier: .solid),
-        Exercise(id: "verbal", name: "Word Memory", domain: "Verbal", minutes: 5, symbol: "character.book.closed.fill", free: false, tier: .solid),
-        Exercise(id: "fallacy", name: "Spot the Fallacy", domain: "Verbal", minutes: 6, symbol: "bubble.left.and.exclamationmark.bubble.right.fill", free: false, tier: .light),
-        Exercise(id: "reaction", name: "Reaction Time", domain: "Speed", minutes: 3, symbol: "bolt.fill", free: true, tier: .light),
-        Exercise(id: "patience", name: "Patience", domain: "Attention", minutes: 4, symbol: "hourglass", free: false, tier: .light)
+        Exercise(id: "nback", name: "N-Back", tags: ["Memory", "Focus"],
+                 blurb: "Train position, color, shape, and audio matching with adaptive N-back sessions.",
+                 minutes: 6, symbol: "arrow.uturn.backward.circle.fill", free: false, tier: .strongest),
+        Exercise(id: "rrt", name: "Relational Reasoning (RRT)", tags: ["Reasoning", "Spatial"],
+                 blurb: "Spatial premise training for abstract logic and mental model building.",
+                 minutes: 6, symbol: "point.3.connected.trianglepath.dotted", free: false, tier: .strongest),
+        Exercise(id: "cct", name: "Cognitive Control Training (CCT)", tags: ["Focus", "Math"],
+                 blurb: "Adaptive serial addition for focus, inhibition, and mental endurance.",
+                 minutes: 6, symbol: "arrow.left.arrow.right", free: false, tier: .strongest),
+        Exercise(id: "ict", name: "Inhibitory Control (ICT)", tags: ["Focus", "Speed"],
+                 blurb: "Respond quickly to go cues, then withhold your response when a stop signal appears.",
+                 minutes: 6, symbol: "hand.raised.fill", free: false, tier: .strongest),
+        Exercise(id: "mentalmath", name: "Mental Math", tags: ["Math"],
+                 blurb: "Ten quick questions — arithmetic, estimation, and odd-one-out. No calculator; it ramps up as you go.",
+                 minutes: 5, symbol: "plus.forwardslash.minus", free: true, tier: .solid),
+        Exercise(id: "seqrecall", name: "Sequence Memory", tags: ["Memory", "Spatial"],
+                 blurb: "Numbers appear across the board, then vanish — tap the squares in order from memory.",
+                 minutes: 5, symbol: "list.number", free: true, tier: .solid),
+        Exercise(id: "gridmemory", name: "Grid Memory", tags: ["Memory", "Spatial"],
+                 blurb: "A pattern of tiles flashes on the grid — reproduce it from memory. It grows each level.",
+                 minutes: 5, symbol: "square.grid.3x3.fill", free: true, tier: .solid),
+        Exercise(id: "numrecall", name: "Number Recall", tags: ["Memory"],
+                 blurb: "A number flashes, then you type it back. One more digit is added every round.",
+                 minutes: 4, symbol: "textformat.123", free: false, tier: .solid),
+        Exercise(id: "verbal", name: "Word Memory", tags: ["Memory", "Verbal"],
+                 blurb: "Words appear one by one — mark each as new or already seen. The list keeps growing.",
+                 minutes: 5, symbol: "character.book.closed.fill", free: false, tier: .solid),
+        Exercise(id: "fallacy", name: "Spot the Fallacy", tags: ["Verbal", "Reasoning"],
+                 blurb: "Read a short everyday argument and name what's wrong with it — or spot when it's actually valid. Adapts as you sharpen.",
+                 minutes: 6, symbol: "bubble.left.and.exclamationmark.bubble.right.fill", free: false, tier: .light),
+        Exercise(id: "reaction", name: "Reaction Time", tags: ["Speed"],
+                 blurb: "Wait for the screen to turn green, then tap as fast as you can. Five trials, averaged.",
+                 minutes: 3, symbol: "bolt.fill", free: true, tier: .light),
+        Exercise(id: "patience", name: "Patience", tags: ["Focus", "Attention"],
+                 blurb: "Hold one word in mind while others drift slowly past. Press only when yours returns. A long, calm session that rewards the quiet hold.",
+                 minutes: 4, symbol: "hourglass", free: false, tier: .light)
     ]
 
     static let friends: [Friend] = [
@@ -402,26 +414,11 @@ final class AppModel {
 
     static func exercise(_ id: String) -> Exercise? { exercises.first { $0.id == id } }
 
-    // The site ships the Daily detox; the rest are stacks built the same way,
-    // each aimed at one thing. Minutes come from the catalog's block sizes.
+    // Playlist presets: the site ships one, the Daily detox. The person's own
+    // playlists come with the builder.
     static let routines: [Routine] = [
         Routine(id: "daily-detox", name: "Daily detox", blurb: "Every exercise once, easiest settings. A short reset for the day.",
                 symbol: "sun.max.fill", free: true,
-                blocks: [("nback", 3), ("rrt", 3), ("cct", 2), ("ict", 2), ("gridmemory", 1), ("seqrecall", 1), ("numrecall", 1), ("verbal", 1), ("reaction", 1)]),
-        Routine(id: "morning-primer", name: "Morning primer", blurb: "Processing speed first thing. Fast and light, before the phone.",
-                symbol: "sunrise.fill", free: false,
-                blocks: [("reaction", 2), ("cct", 3), ("mentalmath", 3)]),
-        Routine(id: "working-memory", name: "Working memory block", blurb: "The four memory drills back to back. The index that moves fastest.",
-                symbol: "brain.fill", free: false,
-                blocks: [("nback", 4), ("seqrecall", 4), ("numrecall", 3), ("gridmemory", 3)]),
-        Routine(id: "deep-focus", name: "Deep focus", blurb: "Attention and inhibition. The antidote to the scroll.",
-                symbol: "scope", free: false,
-                blocks: [("patience", 8), ("ict", 6), ("cct", 6)]),
-        Routine(id: "reasoning-gym", name: "Reasoning gym", blurb: "Fluid and quantitative reasoning, with a verbal twist.",
-                symbol: "puzzlepiece.fill", free: false,
-                blocks: [("rrt", 6), ("fallacy", 6), ("mentalmath", 4)]),
-        Routine(id: "wind-down", name: "Wind-down", blurb: "Slow and quiet. Ten minutes before bed instead of the feed.",
-                symbol: "moon.stars.fill", free: false,
-                blocks: [("patience", 6), ("verbal", 4)])
+                blocks: [("nback", 3), ("rrt", 3), ("cct", 2), ("ict", 2), ("gridmemory", 1), ("seqrecall", 1), ("numrecall", 1), ("verbal", 1), ("reaction", 1)])
     ]
 }

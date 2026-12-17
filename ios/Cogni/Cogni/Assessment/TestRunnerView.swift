@@ -7,11 +7,14 @@ import SwiftUI
 struct TestRunnerView: View {
     @State private var session: TestSession
     @State private var confirmQuit = false
-    var onFinish: (SittingReport?) -> Void
+    var onFinish: (TestSession) -> Void
 
-    init(battery: Battery, avoidIds: Set<String> = [], onFinish: @escaping (SittingReport?) -> Void) {
+    /// `only`: one subtest of the measurement. Closing before it begins
+    /// leaves no result; stopping mid-way scores what was answered.
+    init(battery: Battery, only subtestId: String? = nil, avoidIds: Set<String> = [], onFinish: @escaping (TestSession) -> Void) {
         _session = State(initialValue: TestSession(battery: battery, avoidIds: avoidIds,
-                                                   startAt: UserDefaults.standard.string(forKey: "subtest")))
+                                                   startAt: UserDefaults.standard.string(forKey: "subtest"),
+                                                   only: subtestId))
         self.onFinish = onFinish
     }
 
@@ -31,13 +34,19 @@ struct TestRunnerView: View {
         }
         .background(.screen)
         .onChange(of: session.phase) { _, phase in
-            if phase == .done { onFinish(session.report) }
+            if phase == .done { onFinish(session) }
         }
-        .confirmationDialog("End the sitting?", isPresented: $confirmQuit, titleVisibility: .visible) {
-            Button("End and discard", role: .destructive) { session.abandon() }
+        .confirmationDialog(session.single ? "Stop this subtest?" : "End the sitting?", isPresented: $confirmQuit, titleVisibility: .visible) {
+            if session.single {
+                Button("Stop here", role: .destructive) { session.finishSubtest(abandoned: true) }
+            } else {
+                Button("End and discard", role: .destructive) { session.abandon() }
+            }
             Button("Keep going", role: .cancel) {}
         } message: {
-            Text("A sitting only counts when every subtest is finished. Nothing from this one will be scored.")
+            Text(session.single
+                 ? "Whatever you've answered is scored, but you can't come back to this subtest in this attempt."
+                 : "A sitting only counts when every subtest is finished. Nothing from this one will be scored.")
         }
         .sensoryFeedback(.selection, trigger: session.questionNumber)
         .onAppear { if UserDefaults.standard.bool(forKey: "autobegin") { session.begin() } }
@@ -68,7 +77,10 @@ struct TestRunnerView: View {
     private var header: some View {
         VStack(spacing: 10) {
             HStack {
-                Button("End", systemImage: "xmark") { confirmQuit = true }
+                Button("End", systemImage: "xmark") {
+                    // Nothing has started yet: close without a trace.
+                    if session.single && session.phase == .brief { session.abandon() } else { confirmQuit = true }
+                }
                     .labelStyle(.iconOnly)
                     .font(.system(size: 15, weight: .medium))
                     .foregroundStyle(.muted)
@@ -120,6 +132,7 @@ struct TestRunnerView: View {
 
     private var progressLabel: String {
         let s = session.subtest
+        if session.single && session.phase == .brief { return s.ability.title }
         if s.isSpan { return session.phase == .brief ? "Subtest \(session.subtestIndex + 1) of \(session.subtests.count)" : session.spanConditionLabel }
         if s.isSpeed { return session.phase == .brief ? "Subtest \(session.subtestIndex + 1) of \(session.subtests.count)" : "\(session.speed.correct) correct" }
         if let q = s.questions, session.phase == .item { return "Question \(session.questionNumber) of \(q)" }

@@ -1,13 +1,13 @@
 import SwiftUI
 
-// The training tab, like the site's exercise page: the library grouped by
-// domain, and the routines (the Daily detox and the other stacks) one switch
-// away at the top.
+// The Exercises tab, like the site's "Explore exercises" page: the category
+// chips over the library in the site's order (the tier shows as the bars on
+// each card), and the playlists one switch away at the top.
 struct ExercisesView: View {
     enum Section: String, CaseIterable, Identifiable {
         case exercises, routines
         var id: String { rawValue }
-        var title: String { self == .exercises ? "Exercises" : "Routines" }
+        var title: String { self == .exercises ? "Exercises" : "Playlists" }
     }
 
     @Environment(AppModel.self) private var model
@@ -35,7 +35,7 @@ struct ExercisesView: View {
                 .padding(.bottom, 24)
             }
             .background(.screen)
-            .navigationTitle("Train")
+            .navigationTitle("Explore exercises")
             .sheet(item: $resultPreview) { exercise in
                 NavigationStack {
                     SessionResultView(exercise: exercise, result: AppModel.sampleResult(for: exercise)) { resultPreview = nil }
@@ -53,22 +53,27 @@ struct ExercisesView: View {
 private struct ExerciseLibrary: View {
     @Environment(AppModel.self) private var model
     @State private var selected: Exercise?
+    @State private var category: ExerciseCategory = .all
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 22) {
-            ForEach(ExerciseTier.allCases) { tier in
-                VStack(alignment: .leading, spacing: 10) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(tier.title).font(.labHeading)
-                        Text(tier.blurb).font(.caption).foregroundStyle(.muted)
-                    }
-                    .padding(.horizontal, 4)
-                    LazyVGrid(columns: columns, spacing: 12) {
-                        ForEach(AppModel.exercises.filter { $0.tier == tier }) { exercise in
-                            ExerciseCard(exercise: exercise, locked: !exercise.free && !model.hasPass) { selected = exercise }
+        VStack(alignment: .leading, spacing: 14) {
+            ScrollView(.horizontal) {
+                HStack(spacing: 6) {
+                    ForEach(ExerciseCategory.allCases) { c in
+                        Button(c.rawValue) {
+                            withAnimation(.snappy(duration: 0.25)) { category = c }
                         }
+                        .buttonStyle(ChipButtonStyle(selected: category == c))
                     }
+                }
+                .padding(.horizontal, 16)
+            }
+            .scrollIndicators(.hidden)
+            .padding(.horizontal, -16)
+            LazyVGrid(columns: columns, spacing: 12) {
+                ForEach(AppModel.exercises.filter(category.includes)) { exercise in
+                    ExerciseCard(exercise: exercise, locked: !exercise.free && !model.hasPass) { selected = exercise }
                 }
             }
         }
@@ -97,14 +102,22 @@ private struct ExerciseCard: View {
                             .foregroundStyle(.muted)
                     }
                 }
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(exercise.tags.joined(separator: " · "))
+                        .font(.caption2)
+                        .foregroundStyle(.muted)
                     Text(exercise.name)
                         .font(.subheadline.weight(.medium))
-                        .lineLimit(2)
+                        .lineLimit(2, reservesSpace: true)
                         .multilineTextAlignment(.leading)
-                    Text("\(exercise.minutes) min")
-                        .font(.caption)
-                        .foregroundStyle(.muted)
+                    HStack(spacing: 8) {
+                        TierBars(lit: exercise.tier.bars)
+                            .accessibilityLabel(exercise.tier.title)
+                        Text("\(exercise.minutes) min")
+                            .font(.caption)
+                            .foregroundStyle(.muted)
+                    }
+                    .padding(.top, 2)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -130,14 +143,19 @@ private struct ExerciseSheet: View {
                     Orb(symbol: exercise.symbol, size: 52)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(exercise.name).font(.labTitle)
-                        Text("\(exercise.domain) · \(exercise.minutes) min · \(exercise.tier.title)")
+                        Text("\(exercise.tags.joined(separator: " · ")) · \(exercise.minutes) min")
                             .font(.subheadline)
                             .foregroundStyle(.muted)
                     }
                 }
-                Text(exercise.tier.blurb)
+                Text(exercise.blurb)
                     .font(.subheadline)
-                    .foregroundStyle(.muted)
+                HStack(spacing: 8) {
+                    TierBars(lit: exercise.tier.bars)
+                    Text("\(exercise.tier.title). \(exercise.tier.blurb)")
+                        .font(.caption)
+                        .foregroundStyle(.muted)
+                }
                 VStack(spacing: 0) {
                     row("Your best", locked ? "—" : "\(AppModel.sampleResult(for: exercise).best)")
                     Divider()
@@ -188,6 +206,22 @@ private struct ExerciseSheet: View {
     }
 }
 
+// The site's tier meter: four short bars, 4 lit = Most effective, 2 = Good
+// carry-over, 1 = Light work.
+struct TierBars: View {
+    let lit: Int
+
+    var body: some View {
+        HStack(alignment: .bottom, spacing: 2) {
+            ForEach(0..<4, id: \.self) { i in
+                RoundedRectangle(cornerRadius: 1, style: .continuous)
+                    .fill(i < lit ? Color.cogniAccent : Color.cogniLine)
+                    .frame(width: 3, height: CGFloat(5 + i * 2))
+            }
+        }
+    }
+}
+
 // The small icon square an exercise gets everywhere: teal when open, grey when locked.
 private struct ExerciseTile: View {
     let symbol: String
@@ -212,13 +246,11 @@ private struct RoutinesList: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Stacks of exercises that run back to back. Pick one, press start, put the phone face down between blocks.")
-                .font(.subheadline)
-                .foregroundStyle(.muted)
-                .padding(.horizontal, 4)
+            Text("Presets").font(.labHeading).padding(.horizontal, 4)
             ForEach(AppModel.routines) { routine in
                 RoutineCard(routine: routine, locked: !routine.free && !model.hasPass) { selected = routine }
             }
+            Text("Yours").font(.labHeading).padding(.horizontal, 4).padding(.top, 8)
             CreateRoutineRow(locked: !model.hasPass)
         }
         .sheet(item: $selected) { routine in
@@ -290,8 +322,8 @@ private struct CreateRoutineRow: View {
                     .frame(width: 44, height: 44)
                     .background(.primary.opacity(0.05), in: .rect(cornerRadius: 13, style: .continuous))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Create a routine").font(.labHeading)
-                    Text(locked ? "Your own training stacks, with Cogni Pro." : "Your own training stack, block by block.")
+                    Text("Create new playlist").font(.labHeading)
+                    Text(locked ? "Your own playlists, with Cogni Pro." : "Your own exercises, back to back.")
                         .font(.subheadline)
                         .foregroundStyle(.muted)
                 }
@@ -375,7 +407,7 @@ private struct RoutineSheet: View {
                 .padding(20)
             }
             .background(.screen)
-            .navigationTitle("Routine")
+            .navigationTitle("Playlist")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
