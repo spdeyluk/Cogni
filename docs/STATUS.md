@@ -9,7 +9,8 @@ Newest first inside each section. Dates are absolute.
   page, COGNI spaced-caps wordmark, muted nav (Training · Studies · FAQ), 32px announcement bar,
   light-pill primary "Start improving", grey "Explore services" with kled's measured arrow hover,
   hero texture = animated halftone **skyline** canvas (`public/landing-dots.js`).
-- **Top bar tabs:** My brain · Exercises · Studies (text only, no icons). Sidebar closed by default
+- **Top bar tabs:** My brain · Exercises (text only, no icons). Studies is not a tab: it sits in the
+  sidebar's Explore list (above Leaderboard) and in Settings › About (phones have no sidebar). Sidebar closed by default
   (key `cogni.rail.v2`), expand button is a plain panel icon with no ring.
 - **My brain** (`/brain`, `/measure`, `/progress`): one page, segmented sub-tabs Overview /
   Measure / Data. Overview = rotating ASCII brain (`public/ascii-brain.js`, one turn per 28 s),
@@ -32,7 +33,8 @@ Newest first inside each section. Dates are absolute.
 - **Exercise settings sheets, How-it-works dialogs, Advanced settings fold, Quit dialog, Round
   summary, mini-game pickers and results** all follow `design/UI-PLAYBOOK.md`. In-play screens are
   untouched by design.
-- **Studies** (`/studies`, no sign-in needed): kled "datasets" grammar, hero band, three featured
+- **Studies** (`/studies`, no sign-in needed; reached from the landing nav, sidebar Explore and
+  Settings › About, not a tab): kled "datasets" grammar, hero band, three featured
   papers, domain chips, **79 verified papers** (array `STUDIES` in `src/app/main.js`), disclaimer.
 - **Accounts:** Supabase auth (email, Google, Apple), state sync (`user_state`), handles and
   friends. Everything is free: `webPlanUnlocked()` returns true, all Pass/pricing surfaces hidden.
@@ -45,15 +47,15 @@ Newest first inside each section. Dates are absolute.
 ## iOS app (ios/Cogni, native SwiftUI)
 
 - Since 2026-12-17 the app has the site's structure in native components: tabs **My brain ·
-  Exercises · Studies** (system Liquid Glass bars, kled Lab theme in `Theme.swift`, everything
+  Exercises** (system Liquid Glass bars, kled Lab theme in `Theme.swift`, everything
   free). My brain has a segmented Overview / Measure / Data: Overview = profile hero + Edit
   profile sheet, brain-age card, activity year, "Where your practice goes" (empty until exercises
   run); Measure = the site's measurement (About you → board with the lifestyle questions and
   the 6 Mini subtests in any order, one sitting each, Get results, End test; `Model/Measurement.swift`
   ports the minutes, survey questions and brain-age maths); Data = training record (zeros for now).
   Exercises = "Explore exercises" with the site's category chips, tags, tier bars and Playlists
-  (Presets / Yours). Studies = the site's 79 studies (`StudiesView.swift`). Settings (old Profile)
-  is a sheet behind the person button. Plan tab, Mini/Full picker and IQHomeView are gone.
+  (Presets / Yours). Studies = the site's 79 studies (`StudiesView.swift`), pushed from Settings ›
+  About, not a tab. Settings (old Profile) is a sheet behind the person button. Plan tab, Mini/Full picker and IQHomeView are gone.
 - Native IQ test: `scripts/export-item-bank.mjs` → `Resources/assessment.json`; `Assessment/` has
   the 2PL EAP IRT runner, scoring port, Canvas glyph renderers, result screen; sittings persist in
   Application Support `sittings.json`. Verified end to end on the simulator (2026-12-09).
@@ -132,6 +134,11 @@ Newest first inside each section. Dates are absolute.
 
 ## Decision log
 
+- **2026-12-19** Studies is no longer a tab (owner: "have studies somewhere but i dont want it as
+  the third tab"). Web: out of the top bar, into the sidebar's Explore list (lit while open) and
+  Settings › About; `/studies` and the landing nav link stay. iOS: two tabs (My brain, Exercises);
+  Studies is a row in Settings › About, its buttons close Settings and open Measure or Exercises
+  (`AppModel.openExercises`).
 - **2026-12-19** "You and your country" removed everywhere (owner: "remove the gloube and the
   country thing"): the globe card on web My brain › Overview and in the iOS app, the country
   upload after each sitting, the privacy-page country lines, and the files (`world.js`,

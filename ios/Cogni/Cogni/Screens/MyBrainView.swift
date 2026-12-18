@@ -19,7 +19,7 @@ struct MyBrainView: View {
     @Environment(AppModel.self) private var model
     // `-brain measure|data` opens on that page (screenshots).
     @State private var page: Page = Page(rawValue: UserDefaults.standard.string(forKey: "brain") ?? "") ?? .overview
-    @State private var showSettings = false
+    @State private var showSettings = UserDefaults.standard.string(forKey: "settings") != nil
 
     var body: some View {
         NavigationStack {

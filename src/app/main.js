@@ -6258,6 +6258,12 @@ function wireSettings() {
   }
 
   const closeDrawer = () => document.querySelector("#settings-drawer")?.close();
+  document.querySelector("[data-settings-studies]")?.addEventListener("click", (event) => {
+    event.preventDefault();
+    closeDrawer();
+    enterApp();
+    showStudies();
+  });
 
   // Display name: what the leaderboard and battles show. The social handle
   // stays stable underneath; only the name is user-editable.
@@ -8538,6 +8544,8 @@ if (cogniUiMode === "pro") {
     if (loadCatSessions().length || measureAttemptStarted()) openMeasureSubtests();
   });
   document.querySelector("[data-explore='community']")?.addEventListener("click", () => { enterApp(); showCommunity(); });
+  // Studies is not a section tab (owner, 2026-12-19): it lives in Explore.
+  document.querySelector("[data-explore='studies']")?.addEventListener("click", () => { enterApp(); showStudies(); });
   document.querySelector("#site-rail-reset")?.addEventListener("click", () => {
     if (!window.confirm("Delete all your IQ sittings and the attempt in progress? This also clears the IQ on your profile.")) return;
     resetIqData();
@@ -12638,6 +12646,9 @@ function setActiveTab(tab) {
   const railTab = tab === "assessments" || tab === "statistics" ? "brain" : tab;
   document.querySelectorAll("[data-site-tab]").forEach((siteTab) => {
     siteTab.classList.toggle("active", siteTab.dataset.siteTab === railTab);
+  });
+  document.querySelectorAll("[data-explore]").forEach((link) => {
+    link.classList.toggle("active", link.dataset.explore === railTab);
   });
   syncIqDue();
   const loginButton = document.querySelector("#site-login");

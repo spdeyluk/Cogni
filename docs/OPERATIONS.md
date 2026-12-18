@@ -98,7 +98,8 @@ xcrun simctl launch <udid> com.spidey.cogni -onboarded 1 -brain measure
 xcrun simctl io <udid> screenshot shot.png
 ```
 
-Launch arguments for screenshots and debugging: `-tab brain|exercises|studies`,
+Launch arguments for screenshots and debugging: `-tab brain|exercises`,
+`-settings about|studies` (opens Settings, or Studies inside it),
 `-brain overview|measure|data`, `-scroll bottom` (My brain opens scrolled to the end), `-attempt 1|0` (a sample measurement half done / none), `-noSitting 1`, `-sample 1`,
 `-section routines` (Playlists), `-result nback`, `-onboarding 1 -obpage N`, `-onboarded 1`,
 `-paywall 1`, `-test 1` (opens My brain › Measure), `-subtest <id>`, `-autobegin 1`, `-autoplay 1`

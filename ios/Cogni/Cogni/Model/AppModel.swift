@@ -224,6 +224,8 @@ final class AppModel {
     var paywallPresented = false
     /// Set by onboarding or "Take the test" elsewhere: My brain opens Measure.
     var openMeasure = false
+    /// Set from Studies inside Settings: the root switches to Exercises.
+    var openExercises = false
     /// The measurement in progress, saved between launches.
     var attempt: MeasurementAttempt? { didSet { AttemptStore.save(attempt) } }
     /// About you (once) and the latest lifestyle answers.

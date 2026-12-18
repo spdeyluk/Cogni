@@ -1,6 +1,6 @@
 import SwiftUI
 
-// The Studies tab, like the site's /studies page (renderStudies in
+// Studies, pushed from Settings › About; the site's /studies page (renderStudies in
 // src/app/main.js): the hero, the three featured papers, the library with its
 // domain chips, the disclaimer. The papers come from Resources/studies.json,
 // exported from the site by scripts/export-studies.mjs, so both list the same
@@ -24,37 +24,36 @@ struct StudiesView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
-                    StudiesHero(onTakeTest: onTakeTest, onExplore: onExplore)
-                    VStack(spacing: 12) {
-                        ForEach(library.highlights) { highlight in
-                            StudyFeatureCard(highlight: highlight, domain: library.label(for: highlight.paper))
-                        }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 28) {
+                StudiesHero(onTakeTest: onTakeTest, onExplore: onExplore)
+                VStack(spacing: 12) {
+                    ForEach(library.highlights) { highlight in
+                        StudyFeatureCard(highlight: highlight, domain: library.label(for: highlight.paper))
                     }
-                    VStack(alignment: .leading, spacing: 14) {
-                        libraryHeader
-                        LazyVStack(spacing: 12) {
-                            ForEach(shown) { paper in
-                                StudyCard(paper: paper, domain: library.label(for: paper))
-                            }
-                        }
-                    }
-                    .padding(.top, 8)
-                    Text("Independent, peer-reviewed studies of the paradigms Cogni's exercises and test draw on. None of them tested Cogni itself, and their results are not predictions of what Cogni will do for you. Cogni is not a medical device and does not diagnose, treat or prevent any condition.")
-                        .font(.labSmall)
-                        .foregroundStyle(.muted)
-                        .padding(.horizontal, 4)
-                        .padding(.top, 6)
                 }
-                .padding(.horizontal, 16)
-                .padding(.top, 4)
-                .padding(.bottom, 24)
+                VStack(alignment: .leading, spacing: 14) {
+                    libraryHeader
+                    LazyVStack(spacing: 12) {
+                        ForEach(shown) { paper in
+                            StudyCard(paper: paper, domain: library.label(for: paper))
+                        }
+                    }
+                }
+                .padding(.top, 8)
+                Text("Independent, peer-reviewed studies of the paradigms Cogni's exercises and test draw on. None of them tested Cogni itself, and their results are not predictions of what Cogni will do for you. Cogni is not a medical device and does not diagnose, treat or prevent any condition.")
+                    .font(.labSmall)
+                    .foregroundStyle(.muted)
+                    .padding(.horizontal, 4)
+                    .padding(.top, 6)
             }
-            .background(Color.cogniScreen)
-            .navigationTitle("Studies")
+            .padding(.horizontal, 16)
+            .padding(.top, 4)
+            .padding(.bottom, 24)
         }
+        .background(Color.cogniScreen)
+        .navigationTitle("Studies")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     private var libraryHeader: some View {

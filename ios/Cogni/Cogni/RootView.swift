@@ -1,13 +1,14 @@
 import SwiftUI
 
 enum AppTab: Hashable {
-    case brain, exercises, studies
+    case brain, exercises
 }
 
-// The site's three sections, same order as its top bar: My brain, Exercises,
-// Studies. The tab bar is the system one: it floats on Liquid Glass and
-// shrinks on scroll. Settings live behind the person button on My brain, like
-// the site's account card.
+// The site's two sections, same order as its top bar: My brain, Exercises.
+// Studies is not a tab (owner, 2026-12-19): it sits in Settings › About, like
+// the site's sidebar Explore section. The tab bar is the system one: it floats
+// on Liquid Glass and shrinks on scroll. Settings live behind the person
+// button on My brain, like the site's account card.
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @AppStorage("onboarded") private var onboarded = false
@@ -17,7 +18,6 @@ struct RootView: View {
     @State private var tab: AppTab = {
         switch UserDefaults.standard.string(forKey: "tab") {
         case "exercises": .exercises
-        case "studies": .studies
         default: .brain
         }
     }()
@@ -30,9 +30,6 @@ struct RootView: View {
             }
             Tab("Exercises", systemImage: "square.grid.2x2.fill", value: .exercises) {
                 ExercisesView()
-            }
-            Tab("Studies", systemImage: "books.vertical.fill", value: .studies) {
-                StudiesView(onTakeTest: { takeTest() }, onExplore: { tab = .exercises })
             }
         }
         .tabBarMinimizeBehavior(.onScrollDown)
@@ -53,6 +50,11 @@ struct RootView: View {
         }
         .onAppear { if !onboarded { showOnboarding = true } }
         .onChange(of: onboarded) { _, done in if !done { showOnboarding = true } }
+        .onChange(of: model.openExercises) { _, open in
+            guard open else { return }
+            model.openExercises = false
+            tab = .exercises
+        }
     }
 
     private func takeTest() {

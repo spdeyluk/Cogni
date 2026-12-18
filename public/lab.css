@@ -1621,3 +1621,7 @@ html.mode-pro :is(.site-rail-mini, #cogni-specificity.cs.cs.cs) {
   color: #dcdee4 !important; font: 500 12px/1 var(--font-button) !important; letter-spacing: 0.02em;
 }
 html.mode-pro :is(.site-rail-mini:hover, #cogni-specificity.cs.cs.cs) { background: #2e2e2e !important; color: #eff0f3 !important; }
+
+/* Studies moved from the section tabs to the sidebar's Explore list (owner,
+   2026-12-19). The open page lights its Explore link the way a tab lights. */
+html.mode-pro .site-rail-foot .site-rail-link.active { background: var(--fill-subtle) !important; color: var(--text) !important; }

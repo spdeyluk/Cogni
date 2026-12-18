@@ -10,10 +10,12 @@ struct SettingsView: View {
     @AppStorage("appearance") private var appearance = "light"
     @AppStorage("onboarded") private var onboarded = false
     @AppStorage("reminders") private var reminders = true
+    // `-settings studies` (screenshots) opens straight on Studies.
+    @State private var path: [String] = UserDefaults.standard.string(forKey: "settings") == "studies" ? ["studies"] : []
 
     var body: some View {
         @Bindable var model = model
-        NavigationStack {
+        NavigationStack(path: $path) {
             List {
                 Section {
                     HStack(spacing: 14) {
@@ -48,6 +50,7 @@ struct SettingsView: View {
                 .listRowBackground(Color.card)
     
                 Section("About") {
+                    NavigationLink("Studies", value: "studies")
                     Link("Discord", destination: URL(string: "https://discord.gg/cogni")!)
                     Link("Privacy policy", destination: URL(string: "https://getcogni.app/privacy")!)
                     Link("Terms", destination: URL(string: "https://getcogni.app/terms")!)
@@ -83,6 +86,12 @@ struct SettingsView: View {
             .background(.screen)
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
+            .navigationDestination(for: String.self) { _ in
+                StudiesView(
+                    onTakeTest: { dismiss(); model.openMeasure = true },
+                    onExplore: { dismiss(); model.openExercises = true }
+                )
+            }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
