@@ -48,8 +48,7 @@ Newest first inside each section. Dates are absolute.
   Exercises · Studies** (system Liquid Glass bars, kled Lab theme in `Theme.swift`, everything
   free). My brain has a segmented Overview / Measure / Data: Overview = profile hero + Edit
   profile sheet, brain-age card, activity year, "Where your practice goes" (empty until exercises
-  run), the globe card (`WorldCard.swift`, reads `country_score_stats` with the anon key, never
-  uploads); Measure = the site's measurement (About you → board with the lifestyle questions and
+  run); Measure = the site's measurement (About you → board with the lifestyle questions and
   the 6 Mini subtests in any order, one sitting each, Get results, End test; `Model/Measurement.swift`
   ports the minutes, survey questions and brain-age maths); Data = training record (zeros for now).
   Exercises = "Explore exercises" with the site's category chips, tags, tier bars and Playlists
@@ -133,13 +132,19 @@ Newest first inside each section. Dates are absolute.
 
 ## Decision log
 
+- **2026-12-19** "You and your country" removed everywhere (owner: "remove the gloube and the
+  country thing"): the globe card on web My brain › Overview and in the iOS app, the country
+  upload after each sitting, the privacy-page country lines, and the files (`world.js`,
+  `globe.js`, `geo-data.js`, `build-geo.mjs`, `public/flags/`, iOS `WorldCard.swift`, `geo.json`,
+  `export-geo.mjs`). Still in production and harmless: the empty `country_scores` table and its
+  two functions (`supabase/country-scores.sql`); dropping them needs the owner's OK.
+
 - **2026-12-17** iOS matches the site's structure (owner: "match iphone app closer to site, Keep
   the UI same on the app though"): the site's sections, copy and flows, drawn with the app's own
   native components (system bars, `Theme.swift` cards and buttons, segmented pickers, sheets). The
   Plan tab is removed because the site has no plan; Profile became Settings behind the person
   button on My brain, like the site's account card. The measurement keeps the site's rules (any
-  order, each subtest one sitting, lifestyle asked before results if skipped). The globe card only
-  reads averages: the app has no accounts yet, so nothing is uploaded.
+  order, each subtest one sitting, lifestyle asked before results if skipped).
 
 - **2026-12-17** Extension corner card: the download icon no longer runs its own dip animation
   (owner: "synced with the boxes hover animation and not look like a separate element"). The

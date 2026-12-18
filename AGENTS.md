@@ -41,7 +41,6 @@ server.js                 static server + a few API routes (port 4283 locally, P
 scripts/build-web.js      esbuild: src/app/main.js -> public/build/app.js (gitignored, built on start)
 scripts/export-item-bank.mjs  exports the IQ item bank to ios/Cogni/Cogni/Resources/assessment.json
 scripts/export-studies.mjs    exports the Studies list (main.js) to ios/Cogni/Cogni/Resources/studies.json
-scripts/export-geo.mjs        exports the globe land mask + pins (geo-data.js) to ios/Cogni/Cogni/Resources/geo.json
 src/core/                 pure domain logic: assessments, exercises, scoring, IRT, norms, validation
 src/app/main.js           the whole web UI (routing, pages, dialogs, exercises, studies, library)
 src/app/supabase.js, supabaseConfig.js   auth + sync (anon key is committable)

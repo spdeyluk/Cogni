@@ -99,14 +99,12 @@ xcrun simctl io <udid> screenshot shot.png
 ```
 
 Launch arguments for screenshots and debugging: `-tab brain|exercises|studies`,
-`-brain overview|measure|data`, `-scroll bottom` (My brain opens scrolled to the end, e.g. the
-globe), `-attempt 1|0` (a sample measurement half done / none), `-noSitting 1`, `-sample 1`,
+`-brain overview|measure|data`, `-scroll bottom` (My brain opens scrolled to the end), `-attempt 1|0` (a sample measurement half done / none), `-noSitting 1`, `-sample 1`,
 `-section routines` (Playlists), `-result nback`, `-onboarding 1 -obpage N`, `-onboarded 1`,
 `-paywall 1`, `-test 1` (opens My brain › Measure), `-subtest <id>`, `-autobegin 1`, `-autoplay 1`
 (a robot answers inside a running subtest).
 
-Re-export the Studies list or the globe after a change on the web: `node scripts/export-studies.mjs`,
-`node scripts/export-geo.mjs`.
+Re-export the Studies list after a change on the web: `node scripts/export-studies.mjs`.
 
 Re-export the item bank after any change to the web bank: `node scripts/export-item-bank.mjs`.
 

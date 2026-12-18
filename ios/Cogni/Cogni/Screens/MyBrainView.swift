@@ -40,7 +40,7 @@ struct MyBrainView: View {
                 .padding(.top, 4)
                 .padding(.bottom, 24)
             }
-            // `-scroll bottom` opens scrolled to the end (screenshots of the globe).
+            // `-scroll bottom` opens scrolled to the end (screenshots).
             .defaultScrollAnchor(UserDefaults.standard.string(forKey: "scroll") == "bottom" ? .bottom : .top)
             .background {
                 ZStack(alignment: .top) {
@@ -71,7 +71,6 @@ struct MyBrainView: View {
 // MARK: - Overview
 
 private struct BrainOverview: View {
-    @Environment(AppModel.self) private var model
     var onMeasure: () -> Void
 
     var body: some View {
@@ -80,7 +79,6 @@ private struct BrainOverview: View {
             BrainAgeCard(onMeasure: onMeasure)
             ActivityCard(sessionDates: [])
             PracticeCard()
-            WorldCard(iq: model.latest?.score, onTakeTest: onMeasure)
         }
     }
 }

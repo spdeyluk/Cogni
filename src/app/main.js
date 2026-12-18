@@ -81,7 +81,6 @@ async function loadThree() {
   return THREE;
 }
 import { supabase, supabaseEnabled } from "./supabase.js";
-import { initWorld, worldCardHtml, mountWorldCard, syncCountryScore, forgetCountryScore } from "./world.js";
 
 console.info("[Cogni] main.js loaded");
 
@@ -4980,7 +4979,6 @@ function renderProfile() {
         ${renderBrainPromo()}
         ${renderProfileYearGrid(progress)}
         ${renderProfileHexagon(allSessions)}
-        ${worldCardHtml()}
       </section>
     ` : `<div class="profile-view-switch" aria-label="Profile pages">
       ${["profile", "data"].map((view) => `
@@ -5056,7 +5054,6 @@ function renderProfile() {
   `;
   // Web: Data is locked for free members (owner, 2026-12-15); the record sits
   // blurred and inert behind the Cogni Pro card.
-  if (brainOverview) mountWorldCard(elements.profilePage);
   if (brainProgress && !dataTabUnlocked()) {
     elements.profilePage.innerHTML = `<div class="data-locked"><div class="data-locked-preview" aria-hidden="true" inert>${elements.profilePage.innerHTML}</div>${dataLockCardHtml()}</div>`;
   }
@@ -8804,13 +8801,6 @@ async function persistSurveyResponse(answers, run) {
   } catch { /* best effort: the local record stays the source of truth */ }
 }
 
-// "You and your country" on My brain › Overview (src/app/world.js).
-initWorld({
-  getUser: () => (guestMode ? null : authUser),
-  getSessions: () => loadCatSessions(),
-  scoreVisible: () => measurementReportUnlocked(),
-  isTester: () => testerMode()
-});
 initSurvey({
   escapeHtml,
   reduceMotion: uiReduceMotion,
@@ -11061,7 +11051,6 @@ function finishMeasurement(attempt, options = {}) {
   saveCatSessions(sessions.slice(0, 50));
   clearMeasureAttempt();
   notifyIqSitting(sessionRecord);
-  syncCountryScore().catch(() => {});
   syncUntakenIqTestNudge();
   syncPublicStatus().catch(() => {});
   catActive = null;
@@ -11712,7 +11701,6 @@ async function resetIqData() {
   if (supabaseEnabled && authUser && !guestMode && authUser.provider !== "guest") {
     try {
       await supabase.from("profiles").update({ iq_score: null, iq_percentile: null, iq_taken_at: null }).eq("id", authUser.id);
-      await forgetCountryScore().catch(() => {});
     } catch { /* best effort */ }
     authSyncDirty = true;
     await pushSyncState();
