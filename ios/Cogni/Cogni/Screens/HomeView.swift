@@ -64,12 +64,19 @@ struct HomeView: View {
                 }
                 .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .topBarTrailing) {
-                    Label("\(model.dayStreak)", systemImage: "flame.fill")
-                        .labelStyle(.titleAndIcon)
-                        .font(.subheadline.weight(.medium).monospacedDigit())
-                        .foregroundStyle(model.dayStreak > 0 ? Color.cogniInk : Color.cogniMuted)
-                        .accessibilityLabel("\(model.dayStreak) day streak")
+                    // Plain, like the date: iOS squeezes a label into a small
+                    // circle of glass, which cut the flame off.
+                    HStack(spacing: 4) {
+                        Image(systemName: "flame.fill")
+                        Text(verbatim: "\(model.dayStreak)")
+                    }
+                    .font(.subheadline.weight(.medium).monospacedDigit())
+                    .foregroundStyle(model.dayStreak > 0 ? Color.cogniInk : Color.cogniMuted)
+                    .fixedSize()
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(model.dayStreak) day streak")
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
     }

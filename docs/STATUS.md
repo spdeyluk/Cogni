@@ -49,8 +49,10 @@ Newest first inside each section. Dates are absolute.
 - Since 2026-12-17 the app has the site's structure in native components; since 2026-12-19 the
   tabs are **Home · My brain · Exercises** (owner). Home (`Screens/HomeView.swift`): greeting +
   date, streak in the top bar; a ring hero (72 ticks fill with today's minutes against the
-  20-minute goal, a slowly turning dot orbit, brain age in the middle, blurred rolling digits +
-  "Find out yours" until measured) with Start for the next recommended exercise; the **Screen
+  20-minute goal, a slowly turning dot orbit, brain age in the middle, blurred + "Find out yours"
+  until measured; the blurred number is the site's teaser reel (`RollingDigits` in Theme.swift:
+  TEASER_AGE values, whole number slides, 0.42 s rest + 0.98 s eased slide, soft edges; a free
+  odometer and a crossfade were tried and looked broken)) with Start for the next recommended exercise; the **Screen
   time** points card; the retest card when a measurement is due; Recommended (the site's
   homeRecommendedIds: N-Back, RRT, Mental Math, Fallacy; done today sinks with a check).
 - **Screen time for points (2026-12-19):** the site's economy (`ScreenTime/ScreenTimeModel.swift`):

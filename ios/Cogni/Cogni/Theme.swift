@@ -285,46 +285,59 @@ struct ChipButtonStyle: ButtonStyle {
     }
 }
 
-/// The brain-age placeholder: blurred digits that roll like an odometer. Two
-/// columns scroll at a constant speed (tens slowly, ones faster) on a linear,
-/// repeating Core Animation offset, so the motion never steps or pauses
-/// (owner, 2026-12-19: "i want this animation to be more smooth"). The strip
-/// ends with its first digit again, so each loop joins without a jump.
+/// The brain-age placeholder: the site's teaser reel (teaserReels + bm-roll in
+/// public/lab.css), the version the owner approved on the web. Believable ages
+/// in a fixed order, the whole number moving as one (never a mix of two
+/// values' digits), each value resting 0.42 s and then sliding up over 0.98 s
+/// with an ease-in-out, 14 s per loop. Drawn frame by frame from the clock, so
+/// no SwiftUI animation transaction can leak into the layout. (2026-12-19: a
+/// stepped crossfade, free odometer columns and a crossfade morph were all
+/// tried and dropped.)
 struct RollingDigits: View {
     var size: CGFloat
     var blur: CGFloat = 7
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var rolling = false
+
+    /// TEASER_AGE in src/app/main.js.
+    private static let ages = [27, 41, 19, 56, 33, 48, 22, 61, 36, 15]
+    private static let step = 1.4      // seconds per value (14 s / 10)
+    private static let rest = 0.3      // share of a step spent still (3% of 10%)
 
     var body: some View {
+        let h = size
         Group {
             if reduceMotion {
-                Text(verbatim: "27")
+                Text(verbatim: "27").frame(height: h)
             } else {
-                HStack(spacing: 0) {
-                    column([2, 3, 4, 5, 6, 1], period: 15)
-                    column(Array(0...9), period: 4.5)
+                TimelineView(.animation) { context in
+                    let phase = context.date.timeIntervalSinceReferenceDate / Self.step
+                    let i = Int(phase.rounded(.down))
+                    let x = phase - Double(i)
+                    let p = x < Self.rest ? 0 : (x - Self.rest) / (1 - Self.rest)
+                    let eased = 0.5 - 0.5 * cos(.pi * p)
+                    let first = ((i % Self.ages.count) + Self.ages.count) % Self.ages.count
+                    VStack(spacing: 0) {
+                        Text(verbatim: "\(Self.ages[first])").frame(height: h)
+                        Text(verbatim: "\(Self.ages[(first + 1) % Self.ages.count])").frame(height: h)
+                    }
+                    .offset(y: -h * eased)
+                    .frame(height: h, alignment: .top)
+                    .clipped()
+                    // Soft top and bottom edges, so a value rolls out of view
+                    // instead of being cut; the resting digits sit clear of them.
+                    .mask {
+                        LinearGradient(stops: [.init(color: .clear, location: 0),
+                                               .init(color: .black, location: 0.2),
+                                               .init(color: .black, location: 0.8),
+                                               .init(color: .clear, location: 1)],
+                                       startPoint: .top, endPoint: .bottom)
+                    }
                 }
-                .onAppear { rolling = true }
-                .onDisappear { rolling = false }
             }
         }
         .font(.system(size: size, weight: .light).monospacedDigit())
         .foregroundStyle(.ink)
         .blur(radius: blur)
         .accessibilityHidden(true)
-    }
-
-    private func column(_ digits: [Int], period: Double) -> some View {
-        let h = (size * 1.18).rounded()
-        return VStack(spacing: 0) {
-            ForEach(Array((digits + [digits[0]]).enumerated()), id: \.offset) { _, d in
-                Text(verbatim: "\(d)").frame(height: h)
-            }
-        }
-        .offset(y: rolling ? -h * CGFloat(digits.count) : 0)
-        .animation(rolling ? .linear(duration: period).repeatForever(autoreverses: false) : nil, value: rolling)
-        .frame(height: h, alignment: .top)
-        .clipped()
     }
 }
