@@ -44,7 +44,6 @@ struct SettingsView: View {
                         Text("Light").tag("light")
                         Text("Dark").tag("dark")
                     }
-                    NavigationLink("Screen Time") { ScreenTimePlaceholder() }
                 }
                 .listRowBackground(Color.card)
     
@@ -105,22 +104,6 @@ struct SettingsView: View {
                 Text("This can't be undone.")
             }
         }
-    }
-}
-
-private struct ScreenTimePlaceholder: View {
-    var body: some View {
-        List {
-            Section {
-                Text("Pick the apps that eat your evenings. Cogni shields them and trades minutes back for finished sessions.")
-                    .font(.subheadline)
-                    .foregroundStyle(.muted)
-            }
-            Section {
-                Button("Choose apps to shield") {}
-            }
-        }
-        .navigationTitle("Screen Time")
     }
 }
 
