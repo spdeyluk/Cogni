@@ -284,3 +284,47 @@ struct ChipButtonStyle: ButtonStyle {
             .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
+
+/// The brain-age placeholder: blurred digits that roll like an odometer. Two
+/// columns scroll at a constant speed (tens slowly, ones faster) on a linear,
+/// repeating Core Animation offset, so the motion never steps or pauses
+/// (owner, 2026-12-19: "i want this animation to be more smooth"). The strip
+/// ends with its first digit again, so each loop joins without a jump.
+struct RollingDigits: View {
+    var size: CGFloat
+    var blur: CGFloat = 7
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var rolling = false
+
+    var body: some View {
+        Group {
+            if reduceMotion {
+                Text(verbatim: "27")
+            } else {
+                HStack(spacing: 0) {
+                    column([2, 3, 4, 5, 6, 1], period: 15)
+                    column(Array(0...9), period: 4.5)
+                }
+                .onAppear { rolling = true }
+                .onDisappear { rolling = false }
+            }
+        }
+        .font(.system(size: size, weight: .light).monospacedDigit())
+        .foregroundStyle(.ink)
+        .blur(radius: blur)
+        .accessibilityHidden(true)
+    }
+
+    private func column(_ digits: [Int], period: Double) -> some View {
+        let h = (size * 1.18).rounded()
+        return VStack(spacing: 0) {
+            ForEach(Array((digits + [digits[0]]).enumerated()), id: \.offset) { _, d in
+                Text(verbatim: "\(d)").frame(height: h)
+            }
+        }
+        .offset(y: rolling ? -h * CGFloat(digits.count) : 0)
+        .animation(rolling ? .linear(duration: period).repeatForever(autoreverses: false) : nil, value: rolling)
+        .frame(height: h, alignment: .top)
+        .clipped()
+    }
+}

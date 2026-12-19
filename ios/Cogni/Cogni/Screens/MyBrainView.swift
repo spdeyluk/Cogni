@@ -236,7 +236,6 @@ private struct EditProfileSheet: View {
 // (renderBrainPromo).
 private struct BrainAgeCard: View {
     @Environment(AppModel.self) private var model
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var onMeasure: () -> Void
 
     var body: some View {
@@ -248,15 +247,7 @@ private struct BrainAgeCard: View {
                 if let estimate {
                     Text(verbatim: "\(estimate.age)").font(.system(size: 30).monospacedDigit())
                 } else {
-                    TimelineView(.periodic(from: .now, by: 1.4)) { context in
-                        let n = reduceMotion ? 27 : 18 + Int(context.date.timeIntervalSince1970 / 1.4) % 40
-                        Text(verbatim: "\(n)")
-                            .font(.system(size: 30).monospacedDigit())
-                            .blur(radius: 6)
-                            .contentTransition(.numericText())
-                            .animation(.easeInOut(duration: 0.4), value: n)
-                    }
-                    .accessibilityHidden(true)
+                    RollingDigits(size: 30, blur: 6)
                 }
             }
             .frame(width: 84, height: 84)

@@ -157,16 +157,7 @@ private struct BrainRingHero: View {
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 140)
             } else {
-                TimelineView(.periodic(from: .now, by: 1.4)) { context in
-                    let n = reduceMotion ? 27 : 18 + Int(context.date.timeIntervalSince1970 / 1.4) % 40
-                    Text(verbatim: "\(n)")
-                        .font(.system(size: 64, weight: .light).monospacedDigit())
-                        .foregroundStyle(.ink)
-                        .blur(radius: 7)
-                        .contentTransition(.numericText())
-                        .animation(.easeInOut(duration: 0.4), value: n)
-                }
-                .accessibilityHidden(true)
+                RollingDigits(size: 64, blur: 7)
                 Button("Find out yours") { model.openMeasure = true }
                     .buttonStyle(.cogniQuiet(.compact))
                     .padding(.top, 2)
