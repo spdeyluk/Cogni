@@ -11,7 +11,6 @@ import SwiftUI
 struct HomeView: View {
     @Environment(AppModel.self) private var model
 
-    static let dailyGoalMinutes = 20.0
     private let recommendedIds = ["nback", "rrt", "mentalmath", "fallacy"]
 
     private var greeting: String {
@@ -37,8 +36,8 @@ struct HomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     BrainRingHero(
-                        minutes: todayRecords.reduce(0) { $0 + Double($1.durationMs) / 60_000 },
-                        goal: Self.dailyGoalMinutes,
+                        minutes: model.trainedMinutesToday,
+                        goal: AppModel.dailyGoalMinutes,
                         next: recommendations.first { !$0.doneToday }?.exercise ?? recommendations.first?.exercise
                     )
                     .padding(.bottom, 10)
@@ -95,6 +94,8 @@ private struct BrainRingHero: View {
 
     @State private var shown = 0.0
     @State private var spin = false
+    @State private var pulse = false      // the closing celebration
+    @State private var showBonus = false
 
     private var fraction: Double { min(1, minutes / goal) }
     private static let size: CGFloat = 256
@@ -104,6 +105,8 @@ private struct BrainRingHero: View {
             ZStack {
                 TickRing(fraction: 1, ticks: 72).fill(Color.cogniRaised)
                 TickRing(fraction: shown, ticks: 72).fill(Color.cogniAccent)
+                    .shadow(color: Color.cogniAccent.opacity(pulse ? 0.55 : 0), radius: pulse ? 14 : 0)
+                    .scaleEffect(pulse ? 1.035 : 1)
                 OrbitDots()
                     .frame(width: Self.size - 58, height: Self.size - 58)
                     .rotationEffect(.degrees(spin ? 360 : 0))
@@ -118,12 +121,27 @@ private struct BrainRingHero: View {
                 withAnimation(.linear(duration: 40).repeatForever(autoreverses: false)) { spin = true }
             }
             .onChange(of: fraction) { _, f in withAnimation(.easeOut(duration: 0.6)) { shown = f } }
+            // Celebrate a closed ring once Home is on screen again (the run
+            // that closed it ends in the full-screen player).
+            .onAppear { celebrateIfOwed() }
+            .onChange(of: model.activePlay == nil) { _, home in if home { celebrateIfOwed() } }
 
             VStack(spacing: 4) {
                 Text(headline).font(.labHeading).foregroundStyle(.ink)
+                    .contentTransition(.opacity)
                 Text(subline)
                     .font(.subheadline.monospacedDigit())
                     .foregroundStyle(.muted)
+                if showBonus {
+                    Label("+\(AppModel.dailyGoalBonus) bonus points", systemImage: "sparkles")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(Color.cogniOnAccent)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(Color.cogniAccent, in: .capsule)
+                        .padding(.top, 6)
+                        .transition(.scale(scale: 0.85).combined(with: .opacity))
+                }
             }
             .accessibilityElement(children: .combine)
 
@@ -139,15 +157,31 @@ private struct BrainRingHero: View {
     }
 
     private var headline: String {
-        if minutes >= goal { return "Daily goal reached" }
+        if minutes >= goal { return "Ring closed" }
         if minutes == 0 { return "Train \(Int(goal)) minutes today" }
         return "\(Int((goal - minutes).rounded(.up))) minutes to go"
     }
 
     private var subline: String {
-        if minutes > 0 { return "\(Int(minutes.rounded())) of \(Int(goal)) min today" }
-        let streak = model.dayStreak
-        return streak > 0 ? "Train today to keep your \(streak)-day streak" : "Any exercise counts"
+        let bonus = AppModel.dailyGoalBonus
+        if minutes >= goal { return "+\(bonus) bonus points earned today" }
+        if minutes > 0 { return "\(Int(minutes.rounded())) of \(Int(goal)) min · close the ring for +\(bonus)" }
+        return "Close the ring for +\(bonus) bonus points"
+    }
+
+    private func celebrateIfOwed() {
+        guard model.celebrateGoal, model.activePlay == nil else { return }
+        model.celebrateGoal = false
+        Task {
+            // Let the ring finish filling first.
+            try? await Task.sleep(for: .milliseconds(reduceMotion ? 100 : 900))
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.6)) { pulse = true; showBonus = true }
+            try? await Task.sleep(for: .milliseconds(650))
+            withAnimation(.easeOut(duration: 0.9)) { pulse = false }
+            try? await Task.sleep(for: .seconds(3))
+            withAnimation(.easeInOut(duration: 0.4)) { showBonus = false }
+        }
     }
 
     @ViewBuilder private var center: some View {
@@ -282,7 +316,7 @@ private struct ScreenTimeCard: View {
                             titleVisibility: .visible) {
             if let m = confirm {
                 Button("Unlock \(m) minutes") {
-                    if st.unlock(minutes: m, earned: model.totalXP) {
+                    if st.unlock(minutes: m, earned: model.pointsEarned) {
                         UINotificationFeedbackGenerator().notificationOccurred(.success)
                     }
                 }

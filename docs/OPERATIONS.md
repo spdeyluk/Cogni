@@ -100,6 +100,7 @@ xcrun simctl io <udid> screenshot shot.png
 
 Launch arguments for screenshots and debugging: `-tab brain|exercises` (default Home),
 `-ageBand 25-34` (answers the age question, not saved; with `-sample 1` shows a brain age),
+`-goalDone 1` (adds a 21-minute run today, not saved, and plays Home's ring-closed celebration),
 `-screenTimeDemo 1|2` (Home's screen-time card as if two apps are locked; `2` = unlocked,
 23 min left; Screen Time itself is never touched),
 `-settings about|studies` (opens Settings, or Studies inside it),

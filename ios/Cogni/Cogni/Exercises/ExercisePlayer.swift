@@ -326,6 +326,7 @@ enum IntroSeen {
 // your best, the stats the game measured, the XP. The site's renderMiniResult,
 // in the app's card grammar.
 struct ExerciseResultView: View {
+    @Environment(AppModel.self) private var model
     let exercise: Exercise
     let record: ExerciseRecord
     let previousBest: ExerciseRecord?
@@ -410,6 +411,11 @@ struct ExerciseResultView: View {
                 }
                 if record.xp > 0 {
                     Label("+\(record.xp) points", systemImage: "sparkles")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(Color.cogniAccent)
+                }
+                if model.goalClosedRecordId == record.id {
+                    Label("Ring closed: +\(AppModel.dailyGoalBonus) bonus points", systemImage: "circle.dashed.inset.filled")
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(Color.cogniAccent)
                 }

@@ -56,6 +56,11 @@ Newest first inside each section. Dates are absolute.
   soft edges, 20-59; owner wants individual digits, smooth, not robotic)) with Start for the next recommended exercise; the **Screen
   time** points card; the retest card when a measurement is due; Recommended (the site's
   homeRecommendedIds: N-Back, RRT, Mental Math, Fallacy; done today sinks with a check).
+- **Ring bonus (2026-12-19, owner chose "Full ring pays a bonus"):** closing Home's ring (20 min
+  trained in a day) pays +100 points once per day, derived from the training record
+  (`AppModel.goalBonusPoints`, no storage). The run that closes it shows "Ring closed: +100 bonus
+  points" on its result screen; back on Home the ring glows, a haptic plays and a "+100 bonus
+  points" pill shows for a few seconds. Subline: "Close the ring for +100 bonus points".
 - **Screen time for points (2026-12-19):** the site's economy (`ScreenTime/ScreenTimeModel.swift`):
   every finished exercise pays its points (the old XP, now called points everywhere), 5 points
   = 1 minute, unlocks of 15/30/60 min (adds to a running unlock), 3 h a day at most, no refund

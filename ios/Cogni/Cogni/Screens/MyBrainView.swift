@@ -119,7 +119,7 @@ private struct ProfileHero: View {
                 }
                 stat("\(model.dayStreak)", "Day streak")
                 divider
-                stat("\(model.totalXP)", "Points")
+                stat("\(model.pointsEarned)", "Points")
             }
             .padding(.vertical, 14)
             .background(Color.cogniCard, in: .rect(cornerRadius: 16, style: .continuous))
