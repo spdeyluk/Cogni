@@ -305,7 +305,7 @@ private struct ActivityCard: View {
         let sessions = lastYear.values.reduce(0, +)
         VStack(alignment: .leading, spacing: 12) {
             Eyebrow("Activity")
-            Text("\(sessions) sessions in the last year").font(.labHeading)
+            Text("\(sessions) session\(sessions == 1 ? "" : "s") in the last year").font(.labHeading)
             Canvas { context, size in
                 let weeks = 53, gap: CGFloat = 2
                 let cell = min((size.width - gap * CGFloat(weeks - 1)) / CGFloat(weeks), (size.height - gap * 6) / 7)
@@ -325,7 +325,7 @@ private struct ActivityCard: View {
             .frame(height: 64)
             .accessibilityLabel("\(lastYear.count) active days in the last year")
             HStack {
-                Text("\(lastYear.count) active days").font(.caption).foregroundStyle(.muted)
+                Text("\(lastYear.count) active day\(lastYear.count == 1 ? "" : "s")").font(.caption).foregroundStyle(.muted)
                 Spacer()
                 Text("Less").font(.caption2).foregroundStyle(.muted)
                 ForEach([0, 0.3, 0.5, 0.75, 1.0], id: \.self) { level in

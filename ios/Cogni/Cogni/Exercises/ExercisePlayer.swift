@@ -278,7 +278,8 @@ struct ExercisePlayer: View {
     private func save(_ outcome: ExerciseOutcome) {
         guard let context else { return }
         let ms = Int(Date.now.timeIntervalSince(context.startedAt) * 1000)
-        record = model.recordExercise(context.exerciseId, outcome: outcome, durationMs: ms)
+        // Self-play (`-autoplay 1`) is a screenshot aid: show the result, never save it.
+        record = model.recordExercise(context.exerciseId, outcome: outcome, durationMs: ms, persist: !context.autoplay)
         phase = .result
     }
 

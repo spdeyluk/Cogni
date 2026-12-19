@@ -283,9 +283,10 @@ final class AppModel {
     // MARK: Exercises
 
     @discardableResult
-    func recordExercise(_ exerciseId: String, outcome: ExerciseOutcome, durationMs: Int) -> ExerciseRecord {
+    func recordExercise(_ exerciseId: String, outcome: ExerciseOutcome, durationMs: Int, persist: Bool = true) -> ExerciseRecord {
         let xp = ExerciseXP.award(exerciseId: exerciseId, durationMs: durationMs, endedEarly: outcome.endedEarly)
         let record = ExerciseRecord(exerciseId: exerciseId, outcome: outcome, durationMs: durationMs, xp: xp)
+        guard persist else { return record }
         exerciseSessions.append(record)
         ExerciseStore.save(exerciseSessions)
         return record
