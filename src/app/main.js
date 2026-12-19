@@ -2971,7 +2971,7 @@ const miniIntros = {
     steps: [
       "A pattern of tiles lights up on the grid.",
       "When it fades, tap the tiles that were lit — in any order.",
-      "Clear it and the pattern grows by one tile. Three misses ends the run."
+      "Clear it and the pattern grows by one tile. Five misses end the run."
     ]
   },
   seqrecall: {
@@ -2998,7 +2998,7 @@ const miniIntros = {
     steps: [
       "A word appears — decide whether you've already seen it this session.",
       "Tap SEEN if it's a repeat, NEW if it's the first time.",
-      "The word list keeps growing. Three mistakes ends the run."
+      "The word list keeps growing. Five mistakes end the run."
     ]
   },
   reaction: {
@@ -3007,14 +3007,14 @@ const miniIntros = {
     steps: [
       "The screen starts red — wait for it.",
       "The instant it turns green, tap as fast as you can.",
-      "Tap too early and the trial restarts. Five trials, then your average."
+      "Tap too early and the trial restarts. 25 trials, then your average."
     ]
   },
   mentalmath: {
     tag: "Numerical reasoning",
     title: "Mental Math",
     steps: [
-      "Ten quick questions: arithmetic, estimation, and odd-one-out.",
+      "Twenty quick questions: arithmetic, estimation, and odd-one-out.",
       "Type your answer or tap a choice — no calculator.",
       "It gets harder as you go. You're scored on how many you get right and how fast."
     ]

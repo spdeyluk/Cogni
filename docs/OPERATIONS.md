@@ -109,6 +109,9 @@ Re-export the Studies list after a change on the web: `node scripts/export-studi
 
 Re-export the item bank after any change to the web bank: `node scripts/export-item-bank.mjs`.
 
+Re-export the Spot the Fallacy bank after any change to `public/data/fallacy-*.json`:
+`node scripts/export-fallacy.mjs` (copies both files to `ios/Cogni/Cogni/Resources/`).
+
 ## Tests
 
 `npm test` (`node --test`). As of 2026-12-11: 118 tests, 116 pass, 2 fail in
