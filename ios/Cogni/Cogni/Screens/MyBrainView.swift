@@ -42,13 +42,7 @@ struct MyBrainView: View {
             }
             // `-scroll bottom` opens scrolled to the end (screenshots).
             .defaultScrollAnchor(UserDefaults.standard.string(forKey: "scroll") == "bottom" ? .bottom : .top)
-            .background {
-                ZStack(alignment: .top) {
-                    Color.screen
-                    DotMatrix().frame(height: 340)
-                }
-                .ignoresSafeArea()
-            }
+            .background(Color.screen.ignoresSafeArea())
             .navigationTitle("My brain")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -71,58 +65,129 @@ struct MyBrainView: View {
 // MARK: - Overview
 
 private struct BrainOverview: View {
+    @Environment(AppModel.self) private var model
     var onMeasure: () -> Void
 
     var body: some View {
         VStack(spacing: 14) {
             ProfileHero()
             BrainAgeCard(onMeasure: onMeasure)
-            ActivityCard(sessionDates: [])
-            PracticeCard()
+            if model.exerciseSessions.isEmpty {
+                FirstTrainingCard()
+            } else {
+                ActivityCard(sessionDates: model.exerciseSessions.map(\.date))
+                PracticeCard()
+            }
         }
     }
 }
 
-// The site's hero: the person, then IQ (once measured), day streak and Cogni XP.
+// The person and their three numbers: a quiet header row, then one strip of
+// stats. IQ joins once measured.
 private struct ProfileHero: View {
     @Environment(AppModel.self) private var model
     @State private var editing = false
 
     var body: some View {
         VStack(spacing: 14) {
-            Circle()
-                .fill(Color.cogniAccent)
-                .frame(width: 64, height: 64)
-                .overlay(
-                    Text(String(model.displayName.prefix(1)).uppercased())
-                        .font(.labTitle)
-                        .foregroundStyle(Color.cogniOnAccent)
-                )
-            VStack(spacing: 2) {
-                Text(model.displayName).font(.labTitle)
-                Text("@\(model.handle)").font(.subheadline).foregroundStyle(.muted)
+            HStack(spacing: 14) {
+                Circle()
+                    .fill(Color.cogniAccent)
+                    .frame(width: 52, height: 52)
+                    .overlay(
+                        Text(String(model.displayName.prefix(1)).uppercased())
+                            .font(.system(size: 22, weight: .medium))
+                            .foregroundStyle(Color.cogniOnAccent)
+                    )
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(model.displayName).font(.labTitle).foregroundStyle(.ink)
+                    Text("@\(model.handle)").font(.subheadline).foregroundStyle(.muted)
+                }
+                Spacer(minLength: 8)
+                Button("Edit") { editing = true }
+                    .buttonStyle(.cogniQuiet(.compact))
             }
             HStack(spacing: 0) {
                 if let latest = model.latest {
-                    stat("\(latest.score)", "IQ · top \(max(1, 100 - latest.percentile))%")
+                    stat("\(latest.score)", "IQ")
+                    divider
+                } else {
+                    stat("\(model.sessionsThisWeek())", "This week")
+                    divider
                 }
-                stat("0", "Day streak")
-                stat("0", "Cogni XP")
+                stat("\(model.dayStreak)", "Day streak")
+                divider
+                stat("\(model.totalXP)", "XP")
             }
-            Button("Edit profile") { editing = true }
-                .buttonStyle(.cogniQuiet(.compact))
+            .padding(.vertical, 14)
+            .background(Color.cogniCard, in: .rect(cornerRadius: 16, style: .continuous))
         }
-        .frame(maxWidth: .infinity)
-        .cogniCard(padding: 20)
+        .padding(.top, 4)
         .sheet(isPresented: $editing) { EditProfileSheet() }
     }
 
+    private var divider: some View {
+        Rectangle().fill(Color.cogniLine).frame(width: 1, height: 30)
+    }
+
     private func stat(_ value: String, _ label: String) -> some View {
-        VStack(spacing: 2) {
-            Text(verbatim: value).font(.labTitle.monospacedDigit())
+        VStack(spacing: 3) {
+            Text(verbatim: value)
+                .font(.system(size: 22, weight: .regular).monospacedDigit())
+                .foregroundStyle(.ink)
+                .contentTransition(.numericText())
             Text(label).font(.caption).foregroundStyle(.muted)
         }
         .frame(maxWidth: .infinity)
+    }
+}
+
+// Before the first session: no empty charts, one clear next step. The site's
+// home shortlist (homeRecommendedIds), first three.
+private struct FirstTrainingCard: View {
+    @Environment(AppModel.self) private var model
+    private let picks = ["nback", "rrt", "mentalmath"]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 6) {
+                Eyebrow("Training")
+                Text("Start your first exercise").font(.labHeading).foregroundStyle(.ink)
+                Text("A few minutes a day. Your streak, activity and progress fill in from here.")
+                    .font(.subheadline)
+                    .foregroundStyle(.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            VStack(spacing: 0) {
+                ForEach(Array(picks.enumerated()), id: \.element) { i, id in
+                    if let exercise = AppModel.exercise(id) {
+                        Button { model.activePlay = .single(id) } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: exercise.symbol)
+                                    .font(.system(size: 15, weight: .medium))
+                                    .foregroundStyle(Color.cogniAccent)
+                                    .frame(width: 36, height: 36)
+                                    .background(Color.cogniRaised, in: .rect(cornerRadius: 10, style: .continuous))
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text(exercise.name).font(.subheadline.weight(.medium)).foregroundStyle(.ink)
+                                    Text("\(exercise.domain) · \(exercise.minutes) min").font(.caption).foregroundStyle(.muted)
+                                }
+                                Spacer()
+                                Image(systemName: "play.fill")
+                                    .font(.system(size: 11))
+                                    .foregroundStyle(.muted)
+                            }
+                            .padding(.vertical, 10)
+                            .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                        if i < picks.count - 1 { Divider().padding(.leading, 48) }
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cogniCard()
     }
 }
 
@@ -275,27 +340,51 @@ private struct ActivityCard: View {
     }
 }
 
-// "Where your practice goes": six training areas, filled by sessions. The app
-// doesn't run the exercises yet, so this shows the site's empty state.
+// "Where your practice goes": six training areas, each filled by minutes
+// trained there weighted by accuracy (the site's rule), scaled to the largest.
 private struct PracticeCard: View {
-    private let areas = ["Focus", "Memory", "Speed", "Logic", "Verbal", "Math"]
+    @Environment(AppModel.self) private var model
+    private let areas: [(String, [String])] = [
+        ("Focus", ["Focus", "Attention"]), ("Memory", ["Memory"]), ("Speed", ["Speed"]),
+        ("Logic", ["Reasoning"]), ("Verbal", ["Verbal"]), ("Math", ["Math"])
+    ]
+
+    private var weights: [Double] {
+        let raw = areas.map { area in
+            model.exerciseSessions.reduce(0.0) { sum, record in
+                guard let tags = AppModel.exercise(record.exerciseId)?.tags,
+                      tags.contains(where: area.1.contains) else { return sum }
+                return sum + max(record.minutes, 0.5) * (record.accuracy ?? 0.7)
+            }
+        }
+        let top = raw.max() ?? 0
+        return raw.map { top > 0 ? $0 / top : 0 }
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        let w = weights
+        VStack(alignment: .leading, spacing: 12) {
             Eyebrow("Training")
-            Text("Where your practice goes").font(.labHeading)
-            ForEach(areas, id: \.self) { area in
-                HStack(spacing: 10) {
-                    Text(area).font(.subheadline).frame(width: 64, alignment: .leading)
-                    Capsule().fill(.raised).frame(height: 6)
+            Text("Where your practice goes").font(.labHeading).foregroundStyle(.ink)
+            VStack(spacing: 9) {
+                ForEach(Array(areas.enumerated()), id: \.offset) { i, area in
+                    HStack(spacing: 10) {
+                        Text(area.0).font(.subheadline).foregroundStyle(.ink).frame(width: 64, alignment: .leading)
+                        GeometryReader { proxy in
+                            ZStack(alignment: .leading) {
+                                Capsule().fill(Color.cogniRaised)
+                                Capsule().fill(Color.cogniAccent)
+                                    .frame(width: max(w[i] > 0 ? 6 : 0, proxy.size.width * w[i]))
+                            }
+                        }
+                        .frame(height: 6)
+                    }
                 }
             }
-            Text("Train a few sessions to fill this in.")
-                .font(.subheadline)
-                .foregroundStyle(.muted)
-            Text("Built from how much you train and how accurately — not a measure of ability. Your measured profile is under Measure.")
+            Text("How much you train each area and how accurately, not a measure of ability. Your measured profile is under Measure.")
                 .font(.caption)
                 .foregroundStyle(.faint)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .cogniCard()
@@ -304,52 +393,62 @@ private struct PracticeCard: View {
 
 // MARK: - Data
 
-// The site's training record. Everything is free, so nothing is locked; the
-// numbers wait for the exercises to run in the app.
+// The site's training record, from the sessions saved on this iPhone.
 private struct BrainData: View {
     private enum Range: String, CaseIterable, Identifiable {
         case day = "Day", week = "Week", month = "Month", all = "All time"
         var id: String { rawValue }
     }
+    @Environment(AppModel.self) private var model
     @State private var range: Range = .week
 
+    private var inRange: [ExerciseRecord] {
+        let cal = Calendar.current
+        let start: Date? = switch range {
+        case .day: cal.startOfDay(for: .now)
+        case .week: cal.dateInterval(of: .weekOfYear, for: .now)?.start
+        case .month: cal.dateInterval(of: .month, for: .now)?.start
+        case .all: nil
+        }
+        guard let start else { return model.exerciseSessions }
+        return model.exerciseSessions.filter { $0.date >= start }
+    }
+
     var body: some View {
+        let records = inRange
+        let minutes = records.reduce(0.0) { $0 + $1.minutes }
+        let accuracies = records.compactMap(\.accuracy)
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 12) {
-                Eyebrow("Exercises")
-                Text("Training record").font(.labTitle)
-                Picker("Range", selection: $range) {
+                Text("Training record").font(.labTitle).foregroundStyle(.ink)
+                Picker("Range", selection: $range.animation(.snappy(duration: 0.2))) {
                     ForEach(Range.allCases) { Text($0.rawValue).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-                    metric("Training time", "0 min")
-                    metric("Sessions", "0")
-                    metric("Accuracy", "—")
-                    metric("Avg settings weight", "—")
+                    metric("Training time", minutes < 1 && minutes > 0 ? "<1 min" : "\(Int(minutes.rounded())) min")
+                    metric("Sessions", "\(records.count)")
+                    metric("Accuracy", accuracies.isEmpty ? "—" : "\(Int((accuracies.reduce(0, +) / Double(accuracies.count) * 100).rounded()))%")
+                    metric("XP earned", "\(records.reduce(0) { $0 + $1.xp })")
                 }
             }
             .cogniCard()
 
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Progress by exercise").font(.labHeading)
-                ForEach(["nback", "rrt", "cct", "ict"], id: \.self) { id in
-                    if let exercise = AppModel.exercise(id) {
-                        HStack(spacing: 12) {
-                            Image(systemName: exercise.symbol)
-                                .foregroundStyle(Color.cogniAccent)
-                                .frame(width: 32, height: 32)
-                                .background(Color.cogniAccent.opacity(0.12), in: .rect(cornerRadius: 9, style: .continuous))
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text(exercise.name).font(.subheadline.weight(.medium))
-                                Text("No sessions yet").font(.caption).foregroundStyle(.muted)
-                            }
-                            Spacer()
-                        }
-                        .padding(.vertical, 4)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Progress by exercise").font(.labHeading).foregroundStyle(.ink).padding(.bottom, 6)
+                let played = AppModel.exercises.filter { !model.records(for: $0.id).isEmpty }
+                if played.isEmpty {
+                    Text("Finish an exercise and its best result and trend show up here.")
+                        .font(.subheadline)
+                        .foregroundStyle(.muted)
+                } else {
+                    ForEach(Array(played.enumerated()), id: \.element.id) { i, exercise in
+                        ExerciseProgressRow(exercise: exercise, records: model.records(for: exercise.id), best: model.bestRecord(for: exercise.id))
+                        if i < played.count - 1 { Divider().padding(.leading, 44) }
                     }
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .cogniCard()
         }
     }
@@ -357,10 +456,61 @@ private struct BrainData: View {
     private func metric(_ label: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label).font(.caption).foregroundStyle(.muted)
-            Text(verbatim: value).font(.labTitle.monospacedDigit())
+            Text(verbatim: value).font(.labTitle.monospacedDigit()).foregroundStyle(.ink)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
         .background(.raised, in: .rect(cornerRadius: 12, style: .continuous))
+    }
+}
+
+// One exercise: icon, name, best and count, and the last ten scores as a
+// sparkline (lower-is-better games are flipped so up is always better).
+private struct ExerciseProgressRow: View {
+    let exercise: Exercise
+    let records: [ExerciseRecord]
+    let best: ExerciseRecord?
+
+    var body: some View {
+        let scores = records.filter { !$0.endedEarly }.compactMap { r in r.score.map { r.higherIsBetter ? $0 : -$0 } }.suffix(10)
+        HStack(spacing: 12) {
+            Image(systemName: exercise.symbol)
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(Color.cogniAccent)
+                .frame(width: 32, height: 32)
+                .background(Color.cogniRaised, in: .rect(cornerRadius: 9, style: .continuous))
+            VStack(alignment: .leading, spacing: 1) {
+                Text(exercise.name).font(.subheadline.weight(.medium)).foregroundStyle(.ink).lineLimit(1)
+                Text("\(best.map { "Best \($0.metricValue)" } ?? "No finished run") · \(records.count) session\(records.count == 1 ? "" : "s")")
+                    .font(.caption)
+                    .foregroundStyle(.muted)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 8)
+            if scores.count >= 2 {
+                Sparkline(values: Array(scores))
+                    .frame(width: 64, height: 24)
+                    .accessibilityHidden(true)
+            }
+        }
+        .padding(.vertical, 8)
+    }
+}
+
+private struct Sparkline: View {
+    let values: [Double]
+
+    var body: some View {
+        Canvas { context, size in
+            guard let lo = values.min(), let hi = values.max() else { return }
+            let span = hi - lo == 0 ? 1 : hi - lo
+            var path = Path()
+            for (i, v) in values.enumerated() {
+                let point = CGPoint(x: size.width * CGFloat(i) / CGFloat(values.count - 1),
+                                    y: size.height - 2 - (size.height - 4) * CGFloat((v - lo) / span))
+                if i == 0 { path.move(to: point) } else { path.addLine(to: point) }
+            }
+            context.stroke(path, with: .color(.cogniAccent), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+        }
     }
 }

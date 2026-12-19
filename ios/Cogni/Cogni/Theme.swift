@@ -5,7 +5,9 @@ import SwiftUI
 // Measured on kled.ai (2026-12-09): a warm off-white page, light grey
 // surfaces, slate for the one action colour, navy on press, bluish greys for
 // secondary text, and no gradients, glows or hairlines anywhere. Dark is our
-// own translation of the same scale; Kled has no dark theme.
+// the site's dark theme (public/lab.css, html.mode-pro dark): neutral greys
+// #161616 / #1c1c1c / #262626 and a near-white primary with dark text, so a
+// primary button reads as the brightest thing on screen, never as disabled.
 extension Color {
     nonisolated private static func rgb(_ r: Int, _ g: Int, _ b: Int) -> Color {
         Color(red: Double(r) / 255, green: Double(g) / 255, blue: Double(b) / 255)
@@ -30,17 +32,17 @@ extension Color {
     nonisolated static let labPaper = rgb(253, 253, 251)    // #FDFDFB the page
 
     // Semantic, light / dark.
-    nonisolated static var cogniAccent: Color { dynamic(light: ui(80, 92, 122), dark: ui(111, 123, 155)) }
-    nonisolated static var cogniAccentDeep: Color { dynamic(light: ui(21, 37, 78), dark: ui(138, 150, 182)) }
-    nonisolated static var cogniScreen: Color { dynamic(light: ui(253, 253, 251), dark: ui(17, 19, 24)) }
-    nonisolated static var cogniCard: Color { dynamic(light: ui(239, 240, 243), dark: ui(26, 29, 36)) }
-    nonisolated static var cogniRaised: Color { dynamic(light: ui(228, 230, 235), dark: ui(35, 39, 50)) }
-    nonisolated static var cogniLine: Color { dynamic(light: ui(220, 222, 228), dark: ui(44, 49, 59)) }
+    nonisolated static var cogniAccent: Color { dynamic(light: ui(80, 92, 122), dark: ui(239, 240, 243)) }
+    nonisolated static var cogniAccentDeep: Color { dynamic(light: ui(21, 37, 78), dark: ui(196, 199, 207)) }
+    nonisolated static var cogniScreen: Color { dynamic(light: ui(253, 253, 251), dark: ui(22, 22, 22)) }
+    nonisolated static var cogniCard: Color { dynamic(light: ui(239, 240, 243), dark: ui(30, 30, 30)) }
+    nonisolated static var cogniRaised: Color { dynamic(light: ui(228, 230, 235), dark: ui(40, 40, 40)) }
+    nonisolated static var cogniLine: Color { dynamic(light: ui(220, 222, 228), dark: ui(48, 48, 48)) }
     nonisolated static var cogniInk: Color { dynamic(light: ui(14, 16, 20), dark: ui(239, 240, 243)) }
     nonisolated static var cogniInkStrong: Color { dynamic(light: ui(21, 37, 78), dark: ui(239, 240, 243)) }
     nonisolated static var cogniMuted: Color { dynamic(light: ui(115, 124, 149), dark: ui(150, 157, 175)) }
-    nonisolated static var cogniFaint: Color { dynamic(light: ui(150, 157, 175), dark: ui(110, 117, 135)) }
-    nonisolated static var cogniOnAccent: Color { dynamic(light: ui(239, 240, 243), dark: ui(17, 19, 24)) }
+    nonisolated static var cogniFaint: Color { dynamic(light: ui(150, 157, 175), dark: ui(112, 116, 126)) }
+    nonisolated static var cogniOnAccent: Color { dynamic(light: ui(239, 240, 243), dark: ui(22, 22, 22)) }
 }
 
 extension ShapeStyle where Self == Color {

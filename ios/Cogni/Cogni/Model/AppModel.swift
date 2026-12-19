@@ -158,13 +158,13 @@ enum ExerciseCategory: String, CaseIterable, Identifiable {
 }
 
 // A routine is an ordered stack of exercise blocks, each with its minutes.
-struct RoutineBlock: Identifiable, Hashable {
+struct RoutineBlock: Identifiable, Hashable, Codable {
     let exerciseId: String
     var minutes: Int
     var id: String { exerciseId }
 }
 
-struct Routine: Identifiable, Hashable {
+struct Routine: Identifiable, Hashable, Codable {
     let id: String
     var name: String
     var blurb: String
@@ -184,6 +184,19 @@ struct Routine: Identifiable, Hashable {
     }
 }
 
+enum RoutineStore {
+    private static let key = "myRoutines.v1"
+
+    static func load() -> [Routine] {
+        guard let data = UserDefaults.standard.data(forKey: key) else { return [] }
+        return (try? JSONDecoder().decode([Routine].self, from: data)) ?? []
+    }
+
+    static func save(_ routines: [Routine]) {
+        UserDefaults.standard.set(try? JSONEncoder().encode(routines), forKey: key)
+    }
+}
+
 // MARK: - App state (sample data until Supabase is wired in)
 
 @Observable
@@ -195,6 +208,8 @@ final class AppModel {
     var sittings: [Sitting]
     /// Every exercise run, newest last (Application Support until accounts sync it).
     var exerciseSessions: [ExerciseRecord]
+    /// The person's own playlists, saved on this iPhone.
+    var myRoutines: [Routine] { didSet { RoutineStore.save(myRoutines) } }
     /// The exercise or playlist on screen; RootView presents the player for it.
     var activePlay: ExercisePlay?
     // The Pass offer. Presented app-wide from RootView; a sheet asks for it
@@ -225,7 +240,10 @@ final class AppModel {
             : defaults.bool(forKey: "attempt") ? AppModel.sampleAttempt() : nil
         openMeasure = defaults.string(forKey: "test") != nil
         // `-noSessions 1`: an empty training record (screenshots).
-        exerciseSessions = defaults.bool(forKey: "noSessions") ? [] : ExerciseStore.load()
+        myRoutines = RoutineStore.load()
+        // `-sampleSessions 1`: three weeks of sample runs (screenshots only, never saved).
+        exerciseSessions = defaults.bool(forKey: "noSessions") ? []
+            : defaults.bool(forKey: "sampleSessions") ? AppModel.sampleSessions() : ExerciseStore.load()
         // `-play <id>`: open that exercise's player at launch (screenshots).
         if let id = defaults.string(forKey: "play"), ExerciseRegistry.game(id) != nil {
             activePlay = .single(id)
@@ -368,6 +386,29 @@ final class AppModel {
             date: lastMonth, battery: "Mini", score: 112, percentile: 79, descriptor: "High average",
             indices: [.vci: 118, .fri: 115, .vsi: 109, .qri: 104, .wmi: 97, .psi: 101]
         )
+    }
+
+    static func sampleSessions() -> [ExerciseRecord] {
+        let plan: [(Int, String, Double, String, String, Double?)] = [
+            (20, "nback", 2, "2-back", "level", 0.71), (19, "mentalmath", 7, "7 / 10", "correct", 0.7),
+            (17, "nback", 2, "2-back", "level", 0.78), (16, "gridmemory", 6, "6", "tiles", 0.83),
+            (14, "rrt", 3, "3", "premises", 0.68), (13, "nback", 3, "3-back", "level", 0.66),
+            (11, "reaction", 291, "291 ms", "average reaction", nil), (10, "cct", 4, "Level 4", "level", 0.74),
+            (8, "nback", 3, "3-back", "level", 0.73), (7, "verbal", 34, "34", "words", 0.88),
+            (5, "rrt", 4, "4", "premises", 0.72), (4, "nback", 3, "3-back", "level", 0.8),
+            (3, "mentalmath", 8, "8 / 10", "correct", 0.8), (2, "ict", 5, "Level 5", "level", 0.86),
+            (1, "nback", 4, "4-back", "level", 0.69), (0, "gridmemory", 8, "8", "tiles", 0.9),
+        ]
+        return plan.map { daysAgo, id, score, value, label, accuracy in
+            var outcome = ExerciseOutcome(metricValue: value, metricLabel: label, score: score,
+                                          higherIsBetter: id != "reaction", accuracy: accuracy, completedTrials: 20)
+            outcome.correct = Int(Double(20) * (accuracy ?? 0.8))
+            outcome.incorrect = 20 - outcome.correct
+            let date = Calendar.current.date(byAdding: .day, value: -daysAgo, to: .now) ?? .now
+            let ms = (id == "nback" || id == "rrt" || id == "cct" || id == "ict") ? 300_000 : 120_000
+            return ExerciseRecord(exerciseId: id, outcome: outcome, durationMs: ms,
+                                  xp: ExerciseXP.award(exerciseId: id, durationMs: ms, endedEarly: false), date: date)
+        }
     }
 
     static func sampleAttempt() -> MeasurementAttempt {

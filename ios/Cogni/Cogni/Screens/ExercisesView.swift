@@ -43,7 +43,8 @@ struct ExercisesView: View {
 
 private struct ExerciseLibrary: View {
     @Environment(AppModel.self) private var model
-    @State private var selected: Exercise?
+    // `-exercise <id>` opens that exercise's sheet (screenshots).
+    @State private var selected: Exercise? = AppModel.exercise(UserDefaults.standard.string(forKey: "exercise") ?? "")
     @State private var category: ExerciseCategory = .all
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
@@ -131,47 +132,55 @@ private struct ExerciseSheet: View {
 
     var body: some View {
         NavigationStack {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack(spacing: 14) {
-                    Orb(symbol: exercise.symbol, size: 52)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(exercise.name).font(.labTitle)
-                        Text("\(exercise.tags.joined(separator: " · ")) · \(exercise.minutes) min")
-                            .font(.subheadline)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    HStack(spacing: 14) {
+                        Orb(symbol: exercise.symbol, size: 52)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(exercise.name).font(.labTitle).foregroundStyle(.ink)
+                            Text("\(exercise.tags.joined(separator: " · ")) · \(exercise.minutes) min")
+                                .font(.subheadline)
+                                .foregroundStyle(.muted)
+                        }
+                    }
+                    Text(exercise.blurb)
+                        .font(.labBody)
+                        .foregroundStyle(.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        TierBars(lit: exercise.tier.bars)
+                        Text("\(exercise.tier.title). \(exercise.tier.blurb)")
+                            .font(.caption)
+                            .foregroundStyle(.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    VStack(spacing: 0) {
+                        row("Your best", best?.metricValue ?? "Not played yet")
+                        Divider()
+                        row("Sessions this week", "\(model.sessionsThisWeek(for: exercise.id))")
+                        Divider()
+                        row("Last played", last.map { $0.date.formatted(.relative(presentation: .named)) } ?? "Never")
+                    }
+                    .cogniCard(padding: 14)
+                    if locked {
+                        Label("Part of Cogni Pro. Four exercises stay free.", systemImage: "lock.fill")
+                            .font(.footnote)
                             .foregroundStyle(.muted)
                     }
                 }
-                Text(exercise.blurb)
-                    .font(.subheadline)
-                HStack(spacing: 8) {
-                    TierBars(lit: exercise.tier.bars)
-                    Text("\(exercise.tier.title). \(exercise.tier.blurb)")
-                        .font(.caption)
-                        .foregroundStyle(.muted)
-                }
-                VStack(spacing: 0) {
-                    row("Your best", best.map { "\($0.metricValue) \($0.metricLabel)" } ?? "Not played yet")
-                    Divider()
-                    row("Sessions this week", "\(model.sessionsThisWeek(for: exercise.id))")
-                    Divider()
-                    row("Last played", last.map { $0.date.formatted(.relative(presentation: .named)) } ?? "Never")
-                }
-                .cogniCard(padding: 14)
-                Spacer()
-                if locked {
-                    Label("Part of Cogni Pro. Four exercises stay free.", systemImage: "lock.fill")
-                        .font(.footnote)
-                        .foregroundStyle(.muted)
-                }
+                .padding(20)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .safeAreaInset(edge: .bottom) {
                 Button {
                     if locked { model.requestPass(afterDismiss: true); dismiss() } else { start() }
                 } label: {
-                    Label(locked ? "Get Cogni Pro" : "Start", systemImage: locked ? "lock.fill" : "arrow.right")
-                        .frame(maxWidth: .infinity)
+                    Text(locked ? "Get Cogni Pro" : "Start").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.cogniPill)
+                .padding(.horizontal, 20)
+                .padding(.bottom, 8)
             }
-            .padding(20)
             .background(.screen)
             .navigationTitle("Exercise")
             .navigationBarTitleDisplayMode(.inline)
@@ -239,6 +248,8 @@ private struct ExerciseTile: View {
 private struct RoutinesList: View {
     @Environment(AppModel.self) private var model
     @State private var selected: Routine?
+    // `-builder 1` opens the playlist builder (screenshots).
+    @State private var building = UserDefaults.standard.bool(forKey: "builder")
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -247,12 +258,18 @@ private struct RoutinesList: View {
                 RoutineCard(routine: routine, locked: !routine.free && !model.hasPass) { selected = routine }
             }
             Text("Yours").font(.labHeading).padding(.horizontal, 4).padding(.top, 8)
-            CreateRoutineRow(locked: !model.hasPass)
+            ForEach(model.myRoutines) { routine in
+                RoutineCard(routine: routine, locked: false) { selected = routine }
+            }
+            CreateRoutineRow(locked: !model.hasPass) { building = true }
         }
         .sheet(item: $selected) { routine in
             RoutineSheet(routine: routine, locked: !routine.free && !model.hasPass)
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
+        }
+        .sheet(isPresented: $building) {
+            PlaylistBuilder()
         }
     }
 }
@@ -306,10 +323,11 @@ private struct RoutineCard: View {
 private struct CreateRoutineRow: View {
     @Environment(AppModel.self) private var model
     let locked: Bool
+    var onCreate: () -> Void
 
     var body: some View {
         Button {
-            if locked { model.requestPass() }
+            if locked { model.requestPass() } else { onCreate() }
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: "plus")
@@ -340,6 +358,9 @@ private struct RoutineSheet: View {
     @Environment(\.dismiss) private var dismiss
     let routine: Routine
     let locked: Bool
+    @State private var confirmDelete = false
+
+    private var isMine: Bool { model.myRoutines.contains { $0.id == routine.id } }
 
     var body: some View {
         NavigationStack {
@@ -416,8 +437,134 @@ private struct RoutineSheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
+                if isMine {
+                    ToolbarItem(placement: .destructiveAction) {
+                        Button("Delete", systemImage: "trash", role: .destructive) { confirmDelete = true }
+                    }
+                }
+            }
+            .confirmationDialog("Delete \(routine.name)?", isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button("Delete playlist", role: .destructive) {
+                    model.myRoutines.removeAll { $0.id == routine.id }
+                    dismiss()
+                }
+            } message: {
+                Text("Your results from it stay in your training record.")
             }
         }
+    }
+}
+
+// The person's own playlist: a name, the exercises in order, minutes each.
+// Like the site's playlist builder, as a native editable list.
+private struct PlaylistBuilder: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    @State private var name = ""
+    @State private var blocks: [RoutineBlock] = []
+
+    private var available: [Exercise] {
+        AppModel.exercises.filter { e in !blocks.contains { $0.exerciseId == e.id } && ExerciseRegistry.game(e.id) != nil }
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    TextField("Playlist name", text: $name)
+                        .font(.labHeading)
+                        .submitLabel(.done)
+                }
+                .listRowBackground(Color.card)
+
+                Section {
+                    if blocks.isEmpty {
+                        Text("Add exercises from the list below.")
+                            .font(.subheadline)
+                            .foregroundStyle(.muted)
+                    }
+                    ForEach($blocks) { $block in
+                        if let exercise = AppModel.exercise(block.exerciseId) {
+                            HStack(spacing: 12) {
+                                Image(systemName: exercise.symbol)
+                                    .font(.system(size: 13, weight: .medium))
+                                    .foregroundStyle(Color.cogniAccent)
+                                    .frame(width: 30, height: 30)
+                                    .background(Color.cogniRaised, in: .rect(cornerRadius: 8, style: .continuous))
+                                Text(exercise.name).font(.subheadline).lineLimit(1)
+                                Spacer(minLength: 4)
+                                Stepper(value: $block.minutes, in: 1...30) {
+                                    Text("\(block.minutes) min").font(.subheadline).monospacedDigit().foregroundStyle(.muted)
+                                }
+                                .fixedSize()
+                            }
+                        }
+                    }
+                    .onMove { blocks.move(fromOffsets: $0, toOffset: $1) }
+                    .onDelete { blocks.remove(atOffsets: $0) }
+                } header: {
+                    Text(blocks.isEmpty ? "In this playlist" : "In this playlist · \(blocks.reduce(0) { $0 + $1.minutes }) min")
+                } footer: {
+                    if blocks.count > 1 { Text("Drag to reorder. Swipe to remove.") }
+                }
+                .listRowBackground(Color.card)
+
+                Section("Add exercises") {
+                    ForEach(available) { exercise in
+                        Button {
+                            withAnimation(.snappy) {
+                                blocks.append(RoutineBlock(exerciseId: exercise.id, minutes: exercise.minutes))
+                            }
+                        } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: exercise.symbol)
+                                    .font(.system(size: 13, weight: .medium))
+                                    .foregroundStyle(.muted)
+                                    .frame(width: 30, height: 30)
+                                    .background(Color.cogniRaised, in: .rect(cornerRadius: 8, style: .continuous))
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text(exercise.name).font(.subheadline).foregroundStyle(.ink).lineLimit(1)
+                                    Text(exercise.tags.joined(separator: " · ")).font(.caption).foregroundStyle(.muted)
+                                }
+                                Spacer()
+                                Image(systemName: "plus.circle")
+                                    .font(.system(size: 18, weight: .light))
+                                    .foregroundStyle(.muted)
+                            }
+                        }
+                    }
+                }
+                .listRowBackground(Color.card)
+            }
+            .environment(\.editMode, .constant(blocks.count > 1 ? .active : .inactive))
+            .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .background(Color.screen)
+            .navigationTitle("New playlist")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") { save() }
+                        .disabled(blocks.isEmpty)
+                }
+            }
+        }
+    }
+
+    private func save() {
+        let title = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let names = blocks.compactMap { AppModel.exercise($0.exerciseId)?.name }
+        let routine = Routine(
+            id: "mine-\(UUID().uuidString)",
+            name: title.isEmpty ? "My playlist" : title,
+            blurb: names.prefix(3).joined(separator: ", ") + (names.count > 3 ? " and \(names.count - 3) more." : "."),
+            symbol: "square.stack.3d.up.fill",
+            free: true,
+            blocks: blocks.map { ($0.exerciseId, $0.minutes) }
+        )
+        model.myRoutines.append(routine)
+        dismiss()
     }
 }
 
