@@ -50,9 +50,9 @@ Newest first inside each section. Dates are absolute.
   tabs are **Home · My brain · Exercises** (owner). Home (`Screens/HomeView.swift`): greeting +
   date, streak in the top bar; a ring hero (72 ticks fill with today's minutes against the
   20-minute goal, a slowly turning dot orbit, brain age in the middle, blurred + "Find out yours"
-  until measured; the blurred number is the site's teaser reel (`RollingDigits` in Theme.swift:
-  TEASER_AGE values, whole number slides, 0.42 s rest + 0.98 s eased slide, soft edges; a free
-  odometer and a crossfade were tried and looked broken)) with Start for the next recommended exercise; the **Screen
+  until measured; the blurred number rolls digit by digit (`RollingDigits` in Theme.swift: each
+  digit its own reel that rests, then eases up into the next; ones ~1.1 s, tens ~2.6 s, offset;
+  soft edges, 20-59; owner wants individual digits, clean and smooth)) with Start for the next recommended exercise; the **Screen
   time** points card; the retest card when a measurement is due; Recommended (the site's
   homeRecommendedIds: N-Back, RRT, Mental Math, Fallacy; done today sinks with a check).
 - **Screen time for points (2026-12-19):** the site's economy (`ScreenTime/ScreenTimeModel.swift`):

@@ -285,52 +285,45 @@ struct ChipButtonStyle: ButtonStyle {
     }
 }
 
-/// The brain-age placeholder: the site's teaser reel (teaserReels + bm-roll in
-/// public/lab.css), the version the owner approved on the web. Believable ages
-/// in a fixed order, the whole number moving as one (never a mix of two
-/// values' digits), each value resting 0.42 s and then sliding up over 0.98 s
-/// with an ease-in-out, 14 s per loop. Drawn frame by frame from the clock, so
-/// no SwiftUI animation transaction can leak into the layout. (2026-12-19: a
-/// stepped crossfade, free odometer columns and a crossfade morph were all
-/// tried and dropped.)
+/// The brain-age placeholder: blurred digits that each roll on their own
+/// (owner, 2026-12-19: "i still want individual animations but just clean and
+/// smooth"). Every digit is its own reel that rests on a whole digit, then
+/// slides up into the next with an ease-in-out; the ones change about every
+/// 1.1 s, the tens every 2.6 s, offset so they rarely move together. Soft top
+/// and bottom edges, so a digit rolls out instead of being cut. Drawn frame by
+/// frame from the clock, so no SwiftUI animation transaction can leak into the
+/// layout. (Tried and dropped the same day: a 1.4 s stepped crossfade,
+/// constant-speed odometer columns that always showed half digits, a crossfade
+/// morph that ghosted two numbers, and a whole-number reel.)
 struct RollingDigits: View {
     var size: CGFloat
     var blur: CGFloat = 7
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// TEASER_AGE in src/app/main.js.
-    private static let ages = [27, 41, 19, 56, 33, 48, 22, 61, 36, 15]
-    private static let step = 1.4      // seconds per value (14 s / 10)
-    private static let rest = 0.3      // share of a step spent still (3% of 10%)
+    private struct Reel {
+        let digits: [Int]
+        let step: Double     // seconds per digit
+        let slide: Double    // seconds of that spent moving
+        let delay: Double    // start offset, so reels don't move in lockstep
+    }
+
+    // Tens 2-5 and ones 0-9 keep the teaser between 20 and 59.
+    private static let reels = [
+        Reel(digits: [2, 4, 3, 5, 2, 3, 4], step: 2.6, slide: 0.8, delay: 0.35),
+        Reel(digits: [7, 1, 9, 4, 0, 6, 3, 8, 2, 5], step: 1.1, slide: 0.6, delay: 0),
+    ]
 
     var body: some View {
-        let h = size
         Group {
             if reduceMotion {
-                Text(verbatim: "27").frame(height: h)
+                Text(verbatim: "27")
             } else {
                 TimelineView(.animation) { context in
-                    let phase = context.date.timeIntervalSinceReferenceDate / Self.step
-                    let i = Int(phase.rounded(.down))
-                    let x = phase - Double(i)
-                    let p = x < Self.rest ? 0 : (x - Self.rest) / (1 - Self.rest)
-                    let eased = 0.5 - 0.5 * cos(.pi * p)
-                    let first = ((i % Self.ages.count) + Self.ages.count) % Self.ages.count
-                    VStack(spacing: 0) {
-                        Text(verbatim: "\(Self.ages[first])").frame(height: h)
-                        Text(verbatim: "\(Self.ages[(first + 1) % Self.ages.count])").frame(height: h)
-                    }
-                    .offset(y: -h * eased)
-                    .frame(height: h, alignment: .top)
-                    .clipped()
-                    // Soft top and bottom edges, so a value rolls out of view
-                    // instead of being cut; the resting digits sit clear of them.
-                    .mask {
-                        LinearGradient(stops: [.init(color: .clear, location: 0),
-                                               .init(color: .black, location: 0.2),
-                                               .init(color: .black, location: 0.8),
-                                               .init(color: .clear, location: 1)],
-                                       startPoint: .top, endPoint: .bottom)
+                    let t = context.date.timeIntervalSinceReferenceDate
+                    HStack(spacing: 0) {
+                        ForEach(0..<Self.reels.count, id: \.self) { k in
+                            column(Self.reels[k], at: t)
+                        }
                     }
                 }
             }
@@ -339,5 +332,31 @@ struct RollingDigits: View {
         .foregroundStyle(.ink)
         .blur(radius: blur)
         .accessibilityHidden(true)
+    }
+
+    private func column(_ reel: Reel, at t: Double) -> some View {
+        let h = size
+        let phase = (t + reel.delay) / reel.step
+        let i = Int(phase.rounded(.down))
+        let into = (phase - Double(i)) * reel.step          // seconds into this step
+        let rest = reel.step - reel.slide
+        let p = into <= rest ? 0 : (into - rest) / reel.slide
+        let eased = 0.5 - 0.5 * cos(.pi * p)
+        let n = reel.digits.count
+        let current = ((i % n) + n) % n
+        return VStack(spacing: 0) {
+            Text(verbatim: "\(reel.digits[current])").frame(height: h)
+            Text(verbatim: "\(reel.digits[(current + 1) % n])").frame(height: h)
+        }
+        .offset(y: -h * eased)
+        .frame(height: h, alignment: .top)
+        .clipped()
+        .mask {
+            LinearGradient(stops: [.init(color: .clear, location: 0),
+                                   .init(color: .black, location: 0.2),
+                                   .init(color: .black, location: 0.8),
+                                   .init(color: .clear, location: 1)],
+                           startPoint: .top, endPoint: .bottom)
+        }
     }
 }
