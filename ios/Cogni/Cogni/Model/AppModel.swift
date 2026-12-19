@@ -234,7 +234,11 @@ final class AppModel {
         paywallPresented = defaults.bool(forKey: "paywall")
         displayName = defaults.string(forKey: "profileName") ?? "Guest"
         handle = defaults.string(forKey: "profileHandle") ?? "guest"
-        answers = ProfileAnswers.load()
+        // `-ageBand 25-34`: answer the age question (screenshots; not saved, since
+        // observers don't run in init).
+        var loadedAnswers = ProfileAnswers.load()
+        if let band = defaults.string(forKey: "ageBand") { loadedAnswers.about["age"] = band }
+        answers = loadedAnswers
         // `-attempt 1`: a sample attempt; `-attempt 0`: none (screenshots).
         attempt = defaults.object(forKey: "attempt") == nil ? AttemptStore.load()
             : defaults.bool(forKey: "attempt") ? AppModel.sampleAttempt() : nil
@@ -310,6 +314,10 @@ final class AppModel {
     }
 
     var totalXP: Int { exerciseSessions.reduce(0) { $0 + $1.xp } }
+
+    /// Points earned by training and spent on screen time (Home).
+    let screenTime = ScreenTimeModel()
+    var pointsBalance: Int { screenTime.balance(earned: totalXP) }
 
     /// Calendar days with at least one run.
     var activeDays: Set<Date> {

@@ -12,6 +12,7 @@ enum AppTab: Hashable {
 // button on My brain, like the site's account card.
 struct RootView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.scenePhase) private var scenePhase
     // `-tab exercises` as a launch argument opens on that tab (used by the screenshot script).
     @State private var tab: AppTab = {
         switch UserDefaults.standard.string(forKey: "tab") {
@@ -51,6 +52,10 @@ struct RootView: View {
         // opens Measure; the root only has to show the tab.
         .onChange(of: model.openMeasure, initial: true) { _, open in
             if open { tab = .brain }
+        }
+        // Screen time: re-lock if an unlock ran out while the app was away.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { model.screenTime.refresh() }
         }
         .onChange(of: model.openExercises) { _, open in
             guard open else { return }

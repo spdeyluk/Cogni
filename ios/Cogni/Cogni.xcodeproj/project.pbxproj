@@ -6,8 +6,37 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		C06E100000000000000000CB /* ShieldMonitor.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C06E100000000000000000C3 /* ShieldMonitor.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		C06E100000000000000000CD /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C06E100000000000000000AA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C06E100000000000000000C4;
+			remoteInfo = ShieldMonitor;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		C06E100000000000000000CC /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				C06E100000000000000000CB /* ShieldMonitor.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		C06E100000000000000000A1 /* Cogni.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Cogni.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C06E100000000000000000C3 /* ShieldMonitor.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShieldMonitor.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -16,10 +45,27 @@
 			path = Cogni;
 			sourceTree = "<group>";
 		};
+		C06E100000000000000000C1 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		C06E100000000000000000C2 /* ShieldMonitor */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ShieldMonitor;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		C06E100000000000000000A3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C06E100000000000000000C9 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -33,6 +79,8 @@
 			isa = PBXGroup;
 			children = (
 				C06E100000000000000000A2 /* Cogni */,
+				C06E100000000000000000C1 /* Shared */,
+				C06E100000000000000000C2 /* ShieldMonitor */,
 				C06E100000000000000000A5 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -41,6 +89,7 @@
 			isa = PBXGroup;
 			children = (
 				C06E100000000000000000A1 /* Cogni.app */,
+				C06E100000000000000000C3 /* ShieldMonitor.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -55,13 +104,16 @@
 				C06E100000000000000000A8 /* Sources */,
 				C06E100000000000000000A3 /* Frameworks */,
 				C06E100000000000000000A9 /* Resources */,
+				C06E100000000000000000CC /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				C06E100000000000000000CE /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				C06E100000000000000000A2 /* Cogni */,
+				C06E100000000000000000C1 /* Shared */,
 			);
 			name = Cogni;
 			packageProductDependencies = (
@@ -69,6 +121,29 @@
 			productName = Cogni;
 			productReference = C06E100000000000000000A1 /* Cogni.app */;
 			productType = "com.apple.product-type.application";
+		};
+		C06E100000000000000000C4 /* ShieldMonitor */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C06E100000000000000000C5 /* Build configuration list for PBXNativeTarget "ShieldMonitor" */;
+			buildPhases = (
+				C06E100000000000000000C8 /* Sources */,
+				C06E100000000000000000C9 /* Frameworks */,
+				C06E100000000000000000CA /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				C06E100000000000000000C1 /* Shared */,
+				C06E100000000000000000C2 /* ShieldMonitor */,
+			);
+			name = ShieldMonitor;
+			packageProductDependencies = (
+			);
+			productName = ShieldMonitor;
+			productReference = C06E100000000000000000C3 /* ShieldMonitor.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -81,6 +156,9 @@
 				LastUpgradeCheck = 2600;
 				TargetAttributes = {
 					C06E100000000000000000A6 = {
+						CreatedOnToolsVersion = 26.0;
+					};
+					C06E100000000000000000C4 = {
 						CreatedOnToolsVersion = 26.0;
 					};
 				};
@@ -100,12 +178,20 @@
 			projectRoot = "";
 			targets = (
 				C06E100000000000000000A6 /* Cogni */,
+				C06E100000000000000000C4 /* ShieldMonitor */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		C06E100000000000000000A9 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C06E100000000000000000CA /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -122,7 +208,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C06E100000000000000000C8 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		C06E100000000000000000CE /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C06E100000000000000000C4 /* ShieldMonitor */;
+			targetProxy = C06E100000000000000000CD /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		C06E100000000000000000B1 /* Debug */ = {
@@ -249,6 +350,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Cogni.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = UNZBL7TMM3;
@@ -286,6 +388,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Cogni.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = UNZBL7TMM3;
@@ -318,6 +421,68 @@
 			};
 			name = Release;
 		};
+		C06E100000000000000000C6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = ShieldMonitor.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = UNZBL7TMM3;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "ShieldMonitor-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = ShieldMonitor;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.spidey.cogni.shieldmonitor;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		C06E100000000000000000C7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = ShieldMonitor.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = UNZBL7TMM3;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "ShieldMonitor-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = ShieldMonitor;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.spidey.cogni.shieldmonitor;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -335,6 +500,15 @@
 			buildConfigurations = (
 				C06E100000000000000000B1 /* Debug */,
 				C06E100000000000000000B2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C06E100000000000000000C5 /* Build configuration list for PBXNativeTarget "ShieldMonitor" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C06E100000000000000000C6 /* Debug */,
+				C06E100000000000000000C7 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

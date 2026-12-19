@@ -47,11 +47,24 @@ Newest first inside each section. Dates are absolute.
 ## iOS app (ios/Cogni, native SwiftUI)
 
 - Since 2026-12-17 the app has the site's structure in native components; since 2026-12-19 the
-  tabs are **Home · My brain · Exercises** (owner). Home (`Screens/HomeView.swift`) = the site's
-  phone home: greeting + date, streak in the top bar, a Today card (minutes against the 20-minute
-  daily goal as a ring, this week's trained days, Start for the next recommended exercise), the
-  measurement card while this month's measurement is due, and Recommended (the site's
-  homeRecommendedIds: N-Back, RRT, Mental Math, Fallacy; done today sinks with a check). Tabs use
+  tabs are **Home · My brain · Exercises** (owner). Home (`Screens/HomeView.swift`): greeting +
+  date, streak in the top bar; a ring hero (72 ticks fill with today's minutes against the
+  20-minute goal, a slowly turning dot orbit, brain age in the middle, blurred rolling digits +
+  "Find out yours" until measured) with Start for the next recommended exercise; the **Screen
+  time** points card; the retest card when a measurement is due; Recommended (the site's
+  homeRecommendedIds: N-Back, RRT, Mental Math, Fallacy; done today sinks with a check).
+- **Screen time for points (2026-12-19):** the site's economy (`ScreenTime/ScreenTimeModel.swift`):
+  every finished exercise pays its points (the old XP, now called points everywhere), 5 points
+  = 1 minute, unlocks of 15/30/60 min (adds to a running unlock), 3 h a day at most, no refund
+  for locking early. Balance = points earned by saved sessions − spends (UserDefaults
+  `screenTime.spends.v1`). Blocking is real Family Controls: "Choose apps to lock" asks for
+  Screen Time access and opens the FamilyActivityPicker; ManagedSettings shields them; an unlock
+  lifts the shield and starts a DeviceActivity window; the **ShieldMonitor** extension target
+  (`ios/Cogni/ShieldMonitor`, bundle `com.spidey.cogni.shieldmonitor`) re-shields when it ends.
+  Shared code in `ios/Cogni/Shared/ScreenTimeShared.swift` (app group `group.com.spidey.cogni`),
+  entitlements `ios/Cogni/Cogni.entitlements` + `ShieldMonitor.entitlements`. Only works on a
+  real iPhone (the simulator can't shield); not yet tested on a device. App Store builds need
+  Apple's Family Controls (Distribution) approval. Tabs use
   system Liquid Glass bars, kled Lab theme in `Theme.swift`, everything
   free). My brain has a segmented Overview / Measure / Data: Overview = profile hero + Edit
   profile sheet, brain-age card, activity year, "Where your practice goes" (empty until exercises
@@ -151,6 +164,11 @@ Newest first inside each section. Dates are absolute.
 
 ## Decision log
 
+- **2026-12-19** Home hero is a ring with the brain age in the middle, and points buy screen time
+  (owner: "a cool visual like ring thing and the brain age in the middle", "the system where you
+  get points to unlock more screen time"). Ported the retired Capacitor app's Family Controls
+  code; added the ShieldMonitor extension target to the pbxproj by hand (the only pbxproj edit;
+  files still come from synchronized folders). XP renamed to points in the app.
 - **2026-12-19** iOS tabs are Home · My brain · Exercises (owner: "for the mobile app a home page
   then my brain and then exercises"). The web keeps its two sections. Home opens by default;
   "take the test" from Home or Studies switches to My brain › Measure (My brain clears the

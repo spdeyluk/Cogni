@@ -409,7 +409,7 @@ struct ExerciseResultView: View {
                         .padding(.horizontal, 12)
                 }
                 if record.xp > 0 {
-                    Label("+\(record.xp) XP", systemImage: "sparkles")
+                    Label("+\(record.xp) points", systemImage: "sparkles")
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(Color.cogniAccent)
                 }

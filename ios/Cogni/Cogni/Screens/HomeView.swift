@@ -1,10 +1,13 @@
+import FamilyControls
 import SwiftUI
 
-// Home, the first tab: what to do today. The site's phone home (renderPlayHome
-// in src/app/main.js): the streak, today's minutes against the 20-minute daily
-// goal, and the Recommended shortlist (homeRecommendedIds), with anything
-// already trained today sinking to the bottom. The person and their history
-// live on My brain; the full catalogue on Exercises.
+// Home, the first tab: what to do today (owner, 2026-12-19: "a cool visual
+// like ring thing and the brain age in the middle", then "the system where you
+// get points to unlock more screen time"). Ring hero with today's minutes
+// against the site's 20-minute goal, the screen-time points card, the
+// measurement reminder when a retest is due, and the site's Recommended
+// shortlist (homeRecommendedIds), done-today rows sinking. The person and
+// their history live on My brain; the full catalogue on Exercises.
 struct HomeView: View {
     @Environment(AppModel.self) private var model
 
@@ -33,15 +36,16 @@ struct HomeView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    TodayCard(
+                    BrainRingHero(
                         minutes: todayRecords.reduce(0) { $0 + Double($1.durationMs) / 60_000 },
                         goal: Self.dailyGoalMinutes,
-                        streak: model.dayStreak,
-                        activeDays: model.activeDays,
                         next: recommendations.first { !$0.doneToday }?.exercise ?? recommendations.first?.exercise
                     )
-                    if model.testDueThisMonth {
-                        MeasurementDueCard(firstTime: model.latest == nil)
+                    .padding(.bottom, 10)
+                    ScreenTimeCard()
+                    // First-timers get "Find out yours" in the ring instead.
+                    if model.latest != nil, model.testDueThisMonth {
+                        MeasurementDueCard(firstTime: false)
                     }
                     RecommendedList(items: recommendations)
                 }
@@ -71,103 +75,330 @@ struct HomeView: View {
     }
 }
 
-// Today's minutes against the goal as a ring, this week's trained days as a
-// row of dots, and one Start for the next recommended exercise.
-private struct TodayCard: View {
+// The hero: a ring of ticks that fills with today's training (against the
+// site's 20-minute daily goal), a slow orbit of dots inside it, and the brain
+// age in the middle: the number once a measurement and an age band exist,
+// otherwise blurred rolling digits and "Find out yours" (the site's promo).
+private struct BrainRingHero: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let minutes: Double
     let goal: Double
-    let streak: Int
-    let activeDays: Set<Date>
     let next: Exercise?
 
-    private var fraction: Double { min(1, minutes / goal) }
+    @State private var shown = 0.0
+    @State private var spin = false
 
-    private var week: [Date] {
-        let cal = Calendar.current
-        let start = cal.dateInterval(of: .weekOfYear, for: .now)?.start ?? cal.startOfDay(for: .now)
-        return (0..<7).compactMap { cal.date(byAdding: .day, value: $0, to: start) }
-    }
+    private var fraction: Double { min(1, minutes / goal) }
+    private static let size: CGFloat = 256
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            HStack(spacing: 18) {
-                ZStack {
-                    Circle().stroke(Color.cogniRaised, lineWidth: 7)
-                    Circle()
-                        .trim(from: 0, to: fraction)
-                        .stroke(Color.cogniAccent, style: StrokeStyle(lineWidth: 7, lineCap: .round))
-                        .rotationEffect(.degrees(-90))
-                        .animation(.easeOut(duration: 0.6), value: fraction)
-                    VStack(spacing: 0) {
-                        Text(verbatim: "\(Int(minutes.rounded()))")
-                            .font(.system(size: 24, weight: .regular).monospacedDigit())
-                            .foregroundStyle(.ink)
-                        Text("min").font(.caption2).foregroundStyle(.muted)
-                    }
-                }
-                .frame(width: 78, height: 78)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(Int(minutes.rounded())) of \(Int(goal)) minutes today")
-
-                VStack(alignment: .leading, spacing: 4) {
-                    Eyebrow("Today")
-                    Text(headline).font(.labHeading).foregroundStyle(.ink)
-                    Text(subline)
-                        .font(.subheadline)
-                        .foregroundStyle(.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 0)
+        VStack(spacing: 18) {
+            ZStack {
+                TickRing(fraction: 1, ticks: 72).fill(Color.cogniRaised)
+                TickRing(fraction: shown, ticks: 72).fill(Color.cogniAccent)
+                OrbitDots()
+                    .frame(width: Self.size - 58, height: Self.size - 58)
+                    .rotationEffect(.degrees(spin ? 360 : 0))
+                    .accessibilityHidden(true)
+                center
             }
-
-            HStack(spacing: 0) {
-                ForEach(week, id: \.self) { day in
-                    let trained = activeDays.contains(Calendar.current.startOfDay(for: day))
-                    let isToday = Calendar.current.isDateInToday(day)
-                    VStack(spacing: 6) {
-                        Text(day.formatted(.dateTime.weekday(.narrow)))
-                            .font(.caption2.weight(isToday ? .semibold : .regular))
-                            .foregroundStyle(isToday ? Color.cogniInk : Color.cogniMuted)
-                        Circle()
-                            .fill(trained ? Color.cogniAccent : Color.cogniRaised)
-                            .frame(width: 10, height: 10)
-                            .overlay {
-                                if isToday && !trained {
-                                    Circle().strokeBorder(Color.cogniMuted, lineWidth: 1)
-                                }
-                            }
-                    }
-                    .frame(maxWidth: .infinity)
-                }
+            .frame(width: Self.size, height: Self.size)
+            .frame(maxWidth: .infinity)
+            .onAppear {
+                withAnimation(.easeOut(duration: reduceMotion ? 0 : 1.1).delay(0.15)) { shown = fraction }
+                guard !reduceMotion else { return }
+                withAnimation(.linear(duration: 40).repeatForever(autoreverses: false)) { spin = true }
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Trained \(week.filter { activeDays.contains(Calendar.current.startOfDay(for: $0)) }.count) days this week")
+            .onChange(of: fraction) { _, f in withAnimation(.easeOut(duration: 0.6)) { shown = f } }
+
+            VStack(spacing: 4) {
+                Text(headline).font(.labHeading).foregroundStyle(.ink)
+                Text(subline)
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(.muted)
+            }
+            .accessibilityElement(children: .combine)
 
             if let next {
-                Button {
-                    model.activePlay = .single(next.id)
-                } label: {
+                Button { model.activePlay = .single(next.id) } label: {
                     Text(minutes >= goal ? "Keep going: \(next.name)" : "Start \(next.name)")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.cogniPill)
             }
         }
-        .cogniCard()
+        .padding(.top, 6)
     }
 
     private var headline: String {
-        if minutes >= goal { return "Goal reached" }
-        if minutes == 0 { return "\(Int(goal)) minutes today" }
+        if minutes >= goal { return "Daily goal reached" }
+        if minutes == 0 { return "Train \(Int(goal)) minutes today" }
         return "\(Int((goal - minutes).rounded(.up))) minutes to go"
     }
 
     private var subline: String {
-        if minutes >= goal { return "\(Int(minutes.rounded())) minutes trained. Anything more is a bonus." }
-        if minutes > 0, streak > 0 { return "Day \(streak) of your streak." }
-        if streak > 0 { return "Train today to keep your \(streak)-day streak." }
-        return "A short daily session is what moves the numbers."
+        if minutes > 0 { return "\(Int(minutes.rounded())) of \(Int(goal)) min today" }
+        let streak = model.dayStreak
+        return streak > 0 ? "Train today to keep your \(streak)-day streak" : "Any exercise counts"
+    }
+
+    @ViewBuilder private var center: some View {
+        let estimate = model.brainAge
+        VStack(spacing: 2) {
+            Eyebrow("Brain age")
+            if let estimate {
+                Text(verbatim: "\(estimate.age)")
+                    .font(.system(size: 64, weight: .light).monospacedDigit())
+                    .foregroundStyle(.ink)
+                Text(versus(estimate))
+                    .font(.caption)
+                    .foregroundStyle(.muted)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: 140)
+            } else {
+                TimelineView(.periodic(from: .now, by: 1.4)) { context in
+                    let n = reduceMotion ? 27 : 18 + Int(context.date.timeIntervalSince1970 / 1.4) % 40
+                    Text(verbatim: "\(n)")
+                        .font(.system(size: 64, weight: .light).monospacedDigit())
+                        .foregroundStyle(.ink)
+                        .blur(radius: 7)
+                        .contentTransition(.numericText())
+                        .animation(.easeInOut(duration: 0.4), value: n)
+                }
+                .accessibilityHidden(true)
+                Button("Find out yours") { model.openMeasure = true }
+                    .buttonStyle(.cogniQuiet(.compact))
+                    .padding(.top, 2)
+            }
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    private func versus(_ e: BrainAge.Estimate) -> String {
+        let diff = e.age - e.mid
+        if diff == 0 { return "in line with your age" }
+        return "\(abs(diff)) yr\(abs(diff) == 1 ? "" : "s") \(diff < 0 ? "younger" : "older") than your age"
+    }
+}
+
+/// Ticks around a circle; `fraction` of them, from 12 o'clock clockwise.
+private struct TickRing: Shape {
+    var fraction: Double
+    let ticks: Int
+    var length: CGFloat = 15
+    var width: CGFloat = 3
+
+    var animatableData: Double {
+        get { fraction }
+        set { fraction = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let c = CGPoint(x: rect.midX, y: rect.midY)
+        let outer = min(rect.width, rect.height) / 2
+        let lit = Int((Double(ticks) * fraction).rounded(.down))
+        for i in 0..<lit {
+            let a = Double(i) / Double(ticks) * 2 * .pi - .pi / 2
+            let dir = CGPoint(x: cos(a), y: sin(a))
+            let p1 = CGPoint(x: c.x + dir.x * (outer - length), y: c.y + dir.y * (outer - length))
+            let p2 = CGPoint(x: c.x + dir.x * outer, y: c.y + dir.y * outer)
+            var tick = Path()
+            tick.move(to: p1)
+            tick.addLine(to: p2)
+            path.addPath(tick.strokedPath(StrokeStyle(lineWidth: width, lineCap: .round)))
+        }
+        return path
+    }
+}
+
+/// A ring of dots that fade like a comet's tail; the hero turns it slowly.
+private struct OrbitDots: View {
+    var body: some View {
+        Canvas { ctx, size in
+            let c = CGPoint(x: size.width / 2, y: size.height / 2)
+            let r = min(size.width, size.height) / 2 - 2
+            let count = 96
+            for i in 0..<count {
+                let t = Double(i) / Double(count)
+                let a = t * 2 * .pi - .pi / 2
+                let p = CGPoint(x: c.x + cos(a) * r, y: c.y + sin(a) * r)
+                let d = 1.2 + t * 1.6
+                ctx.opacity = 0.08 + 0.6 * pow(t, 3)
+                ctx.fill(Path(ellipseIn: CGRect(x: p.x - d / 2, y: p.y - d / 2, width: d, height: d)),
+                         with: .color(.cogniInk))
+            }
+        }
+    }
+}
+
+// Screen time bought with points (ScreenTimeModel): set up once by picking the
+// apps to lock, then spend points on 15 / 30 / 60 minutes.
+private struct ScreenTimeCard: View {
+    @Environment(AppModel.self) private var model
+    @State private var picking = false
+    @State private var draft = FamilyActivitySelection()
+    @State private var confirm: Int?
+
+    private var st: ScreenTimeModel { model.screenTime }
+    private var balance: Int { model.pointsBalance }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .firstTextBaseline) {
+                Eyebrow("Screen time")
+                Spacer()
+                if st.isSetUp {
+                    Button("Edit apps") { openPicker() }
+                        .font(.subheadline)
+                        .foregroundStyle(.muted)
+                }
+            }
+
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(verbatim: "\(balance)")
+                    .font(.system(size: 40, weight: .light).monospacedDigit())
+                    .foregroundStyle(.ink)
+                    .contentTransition(.numericText())
+                Text("points").font(.subheadline).foregroundStyle(.muted)
+                Spacer(minLength: 8)
+                Text("\(balance / ScreenTimeModel.pointsPerMinute) min")
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(.muted)
+                    .accessibilityLabel("worth \(balance / ScreenTimeModel.pointsPerMinute) minutes")
+            }
+
+            if st.isSetUp { setUpBody } else { setupPrompt }
+
+            if let problem = st.problem {
+                Text(problem)
+                    .font(.caption)
+                    .foregroundStyle(.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .cogniCard()
+        .sheet(isPresented: $picking) { pickerSheet }
+        .confirmationDialog(confirmTitle, isPresented: Binding(get: { confirm != nil }, set: { if !$0 { confirm = nil } }),
+                            titleVisibility: .visible) {
+            if let m = confirm {
+                Button("Unlock \(m) minutes") {
+                    if st.unlock(minutes: m, earned: model.totalXP) {
+                        UINotificationFeedbackGenerator().notificationOccurred(.success)
+                    }
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Your locked apps open for that long, then lock again by themselves.")
+        }
+    }
+
+    private var confirmTitle: String {
+        guard let m = confirm else { return "" }
+        return "Spend \(ScreenTimeModel.cost(m)) points?"
+    }
+
+    // Locked / unlocked status, then the three unlock buttons.
+    @ViewBuilder private var setUpBody: some View {
+        HStack(spacing: 10) {
+            Image(systemName: st.isUnlocked ? "lock.open.fill" : "lock.fill")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.ink)
+                .frame(width: 30, height: 30)
+                .background(Color.cogniRaised, in: .circle)
+            if let until = st.unlockUntil, st.isUnlocked {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Unlocked").font(.subheadline.weight(.medium)).foregroundStyle(.ink)
+                    Text(timerInterval: Date.now...until, countsDown: true)
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.muted)
+                }
+                Spacer()
+                Button("Lock now") { st.lockNow() }
+                    .buttonStyle(.cogniQuiet(.compact))
+            } else {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("\(st.selectionCount) app\(st.selectionCount == 1 ? "" : "s") locked")
+                        .font(.subheadline.weight(.medium)).foregroundStyle(.ink)
+                    Text("\(st.remainingMinutesToday) of \(ScreenTimeModel.dailyCapMinutes) min left to unlock today")
+                        .font(.caption)
+                        .foregroundStyle(.muted)
+                }
+                Spacer()
+            }
+        }
+
+        HStack(spacing: 8) {
+            ForEach(ScreenTimeModel.unlockOptions, id: \.self) { m in
+                let cost = ScreenTimeModel.cost(m)
+                let ok = balance >= cost && m <= st.remainingMinutesToday
+                Button { confirm = m } label: {
+                    VStack(spacing: 2) {
+                        Text(st.isUnlocked ? "+\(m) min" : "\(m) min")
+                            .font(.subheadline.weight(.medium))
+                        Text(verbatim: "\(cost) pts")
+                            .font(.caption2.monospacedDigit())
+                            .opacity(0.7)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                    .foregroundStyle(ok ? Color.cogniInk : Color.cogniFaint)
+                    .background(Color.cogniRaised, in: .rect(cornerRadius: 12, style: .continuous))
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .disabled(!ok)
+                .accessibilityLabel("Unlock \(m) minutes for \(cost) points")
+            }
+        }
+
+        Text(balance < ScreenTimeModel.cost(15)
+             ? "Train to earn: a 5-minute session pays about 60 points."
+             : "Every exercise you finish adds points.")
+            .font(.caption)
+            .foregroundStyle(.muted)
+    }
+
+    @ViewBuilder private var setupPrompt: some View {
+        Text("Pick the apps that pull you in. They stay locked until you spend points you earn by training. 5 points open a minute.")
+            .font(.subheadline)
+            .foregroundStyle(.muted)
+            .fixedSize(horizontal: false, vertical: true)
+        Button {
+            Task {
+                let ok = st.authorized ? true : await st.requestAuthorization()
+                if ok { openPicker() }
+            }
+        } label: {
+            Text("Choose apps to lock").frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.cogniPill)
+    }
+
+    private func openPicker() {
+        draft = st.selection
+        picking = true
+    }
+
+    private var pickerSheet: some View {
+        NavigationStack {
+            FamilyActivityPicker(selection: $draft)
+                .navigationTitle("Apps to lock")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel", role: .cancel) { picking = false }
+                    }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") {
+                            st.save(draft)
+                            picking = false
+                        }
+                    }
+                }
+        }
     }
 }
 

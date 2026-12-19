@@ -119,7 +119,7 @@ private struct ProfileHero: View {
                 }
                 stat("\(model.dayStreak)", "Day streak")
                 divider
-                stat("\(model.totalXP)", "XP")
+                stat("\(model.totalXP)", "Points")
             }
             .padding(.vertical, 14)
             .background(Color.cogniCard, in: .rect(cornerRadius: 16, style: .continuous))
@@ -431,7 +431,7 @@ private struct BrainData: View {
                     metric("Training time", minutes < 1 && minutes > 0 ? "<1 min" : "\(Int(minutes.rounded())) min")
                     metric("Sessions", "\(records.count)")
                     metric("Accuracy", accuracies.isEmpty ? "—" : "\(Int((accuracies.reduce(0, +) / Double(accuracies.count) * 100).rounded()))%")
-                    metric("XP earned", "\(records.reduce(0) { $0 + $1.xp })")
+                    metric("Points earned", "\(records.reduce(0) { $0 + $1.xp })")
                 }
             }
             .cogniCard()
