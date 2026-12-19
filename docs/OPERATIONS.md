@@ -100,8 +100,12 @@ xcrun simctl io <udid> screenshot shot.png
 
 Launch arguments for screenshots and debugging: `-tab brain|exercises`,
 `-settings about|studies` (opens Settings, or Studies inside it),
+`-play <exercise id>` (opens the exercise player), `-introSeen 1` (skip how to play),
+`-autobegin 1` (skip setup), `-autoplay 1` (the game plays itself to its result),
+`-noSessions 1` / `-sampleSessions 1` (empty / sample training record), `-exercise <id>`
+(that exercise's sheet), `-builder 1` (playlist builder),
 `-brain overview|measure|data`, `-scroll bottom` (My brain opens scrolled to the end), `-attempt 1|0` (a sample measurement half done / none), `-noSitting 1`, `-sample 1`,
-`-section routines` (Playlists), `-result nback`, `-onboarding 1 -obpage N`, `-onboarded 1`,
+`-section routines` (Playlists),
 `-paywall 1`, `-test 1` (opens My brain › Measure), `-subtest <id>`, `-autobegin 1`, `-autoplay 1`
 (a robot answers inside a running subtest).
 

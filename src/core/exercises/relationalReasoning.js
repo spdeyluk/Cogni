@@ -129,14 +129,26 @@ function generateDistinctionTrial(config, random) {
   };
 }
 
+// A walk can end back on its first term ("A left of B, B right of C" puts A
+// and C level). Such a chain has no left/right answer, and keying it anyway
+// marked a wrong answer correct in about 1 in 4 two-premise trials, so those
+// walks are drawn again (bounded, so a degenerate config still returns).
+const MAX_REDRAWS = 64;
+
 function generateLinearTrial(config, random) {
-  const terms = createTerms(config, config.premiseCount + 1, random);
-  const positions = [0];
-  const premises = [];
-  for (let index = 0; index < config.premiseCount; index += 1) {
-    const direction = random() > 0.5 ? -1 : 1;
-    positions[index + 1] = positions[index] - direction;
-    premises.push(`${terms[index]} is ${direction < 0 ? "left of" : "right of"} ${terms[index + 1]}`);
+  let terms;
+  let positions;
+  let premises;
+  for (let attempt = 1; ; attempt += 1) {
+    terms = createTerms(config, config.premiseCount + 1, random);
+    positions = [0];
+    premises = [];
+    for (let index = 0; index < config.premiseCount; index += 1) {
+      const direction = random() > 0.5 ? -1 : 1;
+      positions[index + 1] = positions[index] - direction;
+      premises.push(`${terms[index]} is ${direction < 0 ? "left of" : "right of"} ${terms[index + 1]}`);
+    }
+    if (positions[0] !== positions[positions.length - 1] || attempt >= MAX_REDRAWS) break;
   }
   const actualLeft = positions[0] < positions[positions.length - 1];
   const isTrue = random() > 0.5;
@@ -152,22 +164,30 @@ function generateLinearTrial(config, random) {
   };
 }
 
+// Where the true relation has no label (the walk ends on its start), the old
+// fallback keyed "north of" and marked the wrong answer; draw those again.
 function generateSpace2dTrial(config, random) {
-  const terms = createTerms(config, config.premiseCount + 1, random);
-  const positions = [{ x: 0, y: 0 }];
-  const premises = [];
-  for (let index = 0; index < config.premiseCount; index += 1) {
-    const direction = pick(SPATIAL_DIRECTIONS, random);
-    positions[index + 1] = {
-      x: positions[index].x - direction.dx,
-      y: positions[index].y - direction.dy
-    };
-    premises.push(`${terms[index]} is ${direction.label} ${terms[index + 1]}`);
+  let terms;
+  let premises;
+  let actual;
+  for (let attempt = 1; ; attempt += 1) {
+    terms = createTerms(config, config.premiseCount + 1, random);
+    const positions = [{ x: 0, y: 0 }];
+    premises = [];
+    for (let index = 0; index < config.premiseCount; index += 1) {
+      const direction = pick(SPATIAL_DIRECTIONS, random);
+      positions[index + 1] = {
+        x: positions[index].x - direction.dx,
+        y: positions[index].y - direction.dy
+      };
+      premises.push(`${terms[index]} is ${direction.label} ${terms[index + 1]}`);
+    }
+    const dx = Math.sign(positions[0].x - positions[positions.length - 1].x);
+    const dy = Math.sign(positions[0].y - positions[positions.length - 1].y);
+    actual = SPATIAL_DIRECTIONS.find((direction) => direction.dx === dx && direction.dy === dy);
+    if (actual || attempt >= MAX_REDRAWS) break;
   }
-  const dx = Math.sign(positions[0].x - positions[positions.length - 1].x);
-  const dy = Math.sign(positions[0].y - positions[positions.length - 1].y);
-  const actual = SPATIAL_DIRECTIONS.find((direction) => direction.dx === dx && direction.dy === dy)
-    ?? SPATIAL_DIRECTIONS[0];
+  actual ??= SPATIAL_DIRECTIONS[0];
   const isTrue = random() > 0.5;
   const conclusionDirection = isTrue ? actual : pick(SPATIAL_DIRECTIONS.filter((direction) => direction !== actual), random);
 
@@ -181,24 +201,32 @@ function generateSpace2dTrial(config, random) {
   };
 }
 
+// Same redraw for 3D, which also has relations with no label (above and
+// diagonal at once).
 function generateSpace3dTrial(config, random) {
-  const terms = createTerms(config, config.premiseCount + 1, random);
-  const positions = [{ x: 0, y: 0, z: 0 }];
-  const premises = [];
-  for (let index = 0; index < config.premiseCount; index += 1) {
-    const direction = pick(SPATIAL_3D_DIRECTIONS, random);
-    positions[index + 1] = {
-      x: positions[index].x - direction.dx,
-      y: positions[index].y - direction.dy,
-      z: positions[index].z - direction.dz
-    };
-    premises.push(`${terms[index]} is ${direction.label} ${terms[index + 1]}`);
+  let terms;
+  let premises;
+  let actual;
+  for (let attempt = 1; ; attempt += 1) {
+    terms = createTerms(config, config.premiseCount + 1, random);
+    const positions = [{ x: 0, y: 0, z: 0 }];
+    premises = [];
+    for (let index = 0; index < config.premiseCount; index += 1) {
+      const direction = pick(SPATIAL_3D_DIRECTIONS, random);
+      positions[index + 1] = {
+        x: positions[index].x - direction.dx,
+        y: positions[index].y - direction.dy,
+        z: positions[index].z - direction.dz
+      };
+      premises.push(`${terms[index]} is ${direction.label} ${terms[index + 1]}`);
+    }
+    const dx = Math.sign(positions[0].x - positions[positions.length - 1].x);
+    const dy = Math.sign(positions[0].y - positions[positions.length - 1].y);
+    const dz = Math.sign(positions[0].z - positions[positions.length - 1].z);
+    actual = SPATIAL_3D_DIRECTIONS.find((direction) => direction.dx === dx && direction.dy === dy && direction.dz === dz);
+    if (actual || attempt >= MAX_REDRAWS) break;
   }
-  const dx = Math.sign(positions[0].x - positions[positions.length - 1].x);
-  const dy = Math.sign(positions[0].y - positions[positions.length - 1].y);
-  const dz = Math.sign(positions[0].z - positions[positions.length - 1].z);
-  const actual = SPATIAL_3D_DIRECTIONS.find((direction) => direction.dx === dx && direction.dy === dy && direction.dz === dz)
-    ?? SPATIAL_3D_DIRECTIONS[0];
+  actual ??= SPATIAL_3D_DIRECTIONS[0];
   const isTrue = random() > 0.5;
   const conclusionDirection = isTrue ? actual : pick(SPATIAL_3D_DIRECTIONS.filter((direction) => direction !== actual), random);
 

@@ -59,8 +59,20 @@ Newest first inside each section. Dates are absolute.
 - Native IQ test: `scripts/export-item-bank.mjs` → `Resources/assessment.json`; `Assessment/` has
   the 2PL EAP IRT runner, scoring port, Canvas glyph renderers, result screen; sittings persist in
   Application Support `sittings.json`. Verified end to end on the simulator (2026-12-09).
-- Onboarding (web beats) and a paywall screen exist; the paywall is reachable only with `-paywall 1`.
-- Not built: Supabase auth + sync of sittings (supabase-swift), exercises, Screen Time shielding
+- **Exercises play natively (2026-12-19):** all 12 site exercises in `Exercises/Games/`, ported from
+  `src/app/main.js` / `src/core/exercises/` (rules, timings, adaptivity, scoring, settings screens).
+  `Exercises/ExerciseKit.swift` = the contract (`ExerciseGame`, `ExerciseContext`, `ExerciseOutcome`,
+  saved `ExerciseRecord`s in Application Support `exercise-sessions.json`, XP = the site's coin rule);
+  `ExercisePlayer.swift` = how to play → setup → 3-2-1 → game → result, playlists back to back;
+  `ExerciseRegistry.swift` maps ids to games. My brain (streak, XP, activity, practice) and Data
+  (training record, progress sparklines) read the real sessions. Own playlists: builder in
+  Exercises › Playlists, saved in UserDefaults. Fallacy bank bundled by `scripts/export-fallacy.mjs`.
+- Dark mode = the site's dark tokens (neutral #161616/#1e1e1e/#282828, near-white primary with dark
+  text). Onboarding beats and the dot-matrix texture are gone (site dropped its intro 2026-12-15).
+  Screen Time row hidden until shielding exists. The paywall is reachable only with `-paywall 1`.
+- Not built: Supabase auth + sync (proposal: email-code sign-in, read the web snapshot first, the
+  phone's own data in a separate table; needs owner OK for the auth redirect URL and the table),
+  Screen Time shielding (needs the Family Controls entitlement)
   (Family Controls entitlement + DeviceActivity extension; reference files in
   `ios/reference-capacitor-app`), StoreKit 2 (parked), App Store Connect submission.
 - Build and screenshot recipe: `docs/OPERATIONS.md`.
@@ -134,6 +146,15 @@ Newest first inside each section. Dates are absolute.
 
 ## Decision log
 
+- **2026-12-19** iOS: every exercise playable (shared player + 12 native ports), fake sample results
+  and invented friends removed, real session records drive My brain and Data, playlist builder,
+  site dark palette, onboarding intro removed. Owner's Mac overheated with five parallel helpers:
+  run at most two, no helper simulators, `xcodebuild -jobs 2`. Merge fixes: dynamic colours must be
+  `nonisolated` (UIKit resolves them off the main thread: Mental Math crashed), never hang `.task`
+  on a `Group` that can be empty (Fallacy never started). Site copy corrected to the real rules
+  (25 reaction trials, 20 math questions, five lives). Open: the site's RRT generator can key the
+  wrong answer (about 1 in 4 two-premise linear trials, per the iOS port's check); iOS redraws
+  those trials, the site still needs the fix.
 - **2026-12-19** Studies is no longer a tab (owner: "have studies somewhere but i dont want it as
   the third tab"). Web: out of the top bar, into the sidebar's Explore list (lit while open) and
   Settings › About; `/studies` and the landing nav link stay. iOS: two tabs (My brain, Exercises);
