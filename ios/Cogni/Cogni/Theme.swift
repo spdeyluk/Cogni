@@ -285,33 +285,88 @@ struct ChipButtonStyle: ButtonStyle {
     }
 }
 
-/// The brain-age placeholder: blurred digits that each roll on their own
-/// (owner, 2026-12-19: "i still want individual animations but just clean and
-/// smooth"). Every digit is its own reel that rests on a whole digit, then
-/// slides up into the next with an ease-in-out; the ones change about every
-/// 1.1 s, the tens every 2.6 s, offset so they rarely move together. Soft top
-/// and bottom edges, so a digit rolls out instead of being cut. Drawn frame by
-/// frame from the clock, so no SwiftUI animation transaction can leak into the
-/// layout. (Tried and dropped the same day: a 1.4 s stepped crossfade,
-/// constant-speed odometer columns that always showed half digits, a crossfade
-/// morph that ghosted two numbers, and a whole-number reel.)
+/// The brain-age placeholder: blurred digits that each roll on their own,
+/// loosely, like a reel settling (owner, 2026-12-19: "individual animations
+/// but just clean and smooth", then "now its too robotic"). Each digit waits
+/// an uneven time, then spins one to five places with a fast start and a soft
+/// stop that overshoots a touch and settles. The waits and spins come from a
+/// fixed pseudo-random schedule per digit, so the motion is irregular but the
+/// same on every screen. Soft top and bottom edges. Drawn frame by frame from
+/// the clock, so no SwiftUI animation transaction can leak into the layout.
+/// (Tried and dropped the same day: a stepped crossfade, constant-speed
+/// odometer columns, a crossfade morph, a whole-number reel, evenly timed
+/// per-digit steps.)
 struct RollingDigits: View {
     var size: CGFloat
     var blur: CGFloat = 7
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private struct Reel {
-        let digits: [Int]
-        let step: Double     // seconds per digit
-        let slide: Double    // seconds of that spent moving
-        let delay: Double    // start offset, so reels don't move in lockstep
+    private struct Move {
+        let rest: Double     // seconds still before moving
+        let slide: Double    // seconds moving
+        let travel: Int      // places rolled
     }
 
-    // Tens 2-5 and ones 0-9 keep the teaser between 20 and 59.
+    private struct Reel {
+        let digits: [Int]
+        let moves: [Move]
+        let delay: Double
+        let cycle: Double    // seconds for all moves
+        let cycleTravel: Int // places for all moves
+
+        init(digits: [Int], seed: UInt64, rest: ClosedRange<Double>, travels: [Int], delay: Double) {
+            var x = seed
+            func next() -> Double {             // LCG, fixed so every screen matches
+                x = x &* 6364136223846793005 &+ 1442695040888963407
+                return Double(x >> 11) / Double(1 << 53)
+            }
+            var list: [Move] = []
+            for _ in 0..<24 {
+                let travel = travels[Int(next() * Double(travels.count))]
+                let wait = rest.lowerBound + next() * (rest.upperBound - rest.lowerBound)
+                list.append(Move(rest: wait, slide: 0.42 + 0.13 * Double(travel), travel: travel))
+            }
+            self.digits = digits
+            self.moves = list
+            self.delay = delay
+            self.cycle = list.reduce(0) { $0 + $1.rest + $1.slide }
+            self.cycleTravel = list.reduce(0) { $0 + $1.travel }
+        }
+
+        /// Rolled position (in places) at time t.
+        func position(at t: Double) -> Double {
+            let shifted = t + delay
+            let loops = (shifted / cycle).rounded(.down)
+            var into = shifted - loops * cycle
+            var pos = loops * Double(cycleTravel)
+            for m in moves {
+                if into < m.rest { return pos }
+                into -= m.rest
+                if into < m.slide {
+                    // Overshoot is capped at 6% of a place, however far it spins.
+                    let e = RollingDigits.settle(into / m.slide)
+                    let travel = Double(m.travel)
+                    return pos + travel * min(e, 1) + min(0.06, travel * max(0, e - 1))
+                }
+                into -= m.slide
+                pos += Double(m.travel)
+            }
+            return pos
+        }
+    }
+
+    // Tens 2-5 and ones 0-9 keep the teaser between 20 and 59. Single places
+    // are weighted by repeating them in `travels`.
     private static let reels = [
-        Reel(digits: [2, 4, 3, 5, 2, 3, 4], step: 2.6, slide: 0.8, delay: 0.35),
-        Reel(digits: [7, 1, 9, 4, 0, 6, 3, 8, 2, 5], step: 1.1, slide: 0.6, delay: 0),
+        Reel(digits: [2, 3, 4, 5], seed: 0x5EED_0001, rest: 1.3...3.4, travels: [1, 1, 1, 2], delay: 0.7),
+        Reel(digits: Array(0...9), seed: 0x5EED_0002, rest: 0.35...1.5, travels: [1, 1, 1, 2, 2, 3, 5], delay: 0),
     ]
+
+    /// Fast start, soft stop with a small overshoot (ease-out-back, gentle).
+    static func settle(_ p: Double) -> Double {
+        let c1 = 1.4, c3 = c1 + 1, q = p - 1
+        return 1 + c3 * q * q * q + c1 * q * q
+    }
 
     var body: some View {
         Group {
@@ -336,19 +391,16 @@ struct RollingDigits: View {
 
     private func column(_ reel: Reel, at t: Double) -> some View {
         let h = size
-        let phase = (t + reel.delay) / reel.step
-        let i = Int(phase.rounded(.down))
-        let into = (phase - Double(i)) * reel.step          // seconds into this step
-        let rest = reel.step - reel.slide
-        let p = into <= rest ? 0 : (into - rest) / reel.slide
-        let eased = 0.5 - 0.5 * cos(.pi * p)
+        let pos = reel.position(at: t)
+        let base = pos.rounded(.down)
+        let frac = pos - base
         let n = reel.digits.count
-        let current = ((i % n) + n) % n
+        let i = ((Int(base) % n) + n) % n
         return VStack(spacing: 0) {
-            Text(verbatim: "\(reel.digits[current])").frame(height: h)
-            Text(verbatim: "\(reel.digits[(current + 1) % n])").frame(height: h)
+            Text(verbatim: "\(reel.digits[i])").frame(height: h)
+            Text(verbatim: "\(reel.digits[(i + 1) % n])").frame(height: h)
         }
-        .offset(y: -h * eased)
+        .offset(y: -h * frac)
         .frame(height: h, alignment: .top)
         .clipped()
         .mask {

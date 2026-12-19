@@ -51,8 +51,9 @@ Newest first inside each section. Dates are absolute.
   date, streak in the top bar; a ring hero (72 ticks fill with today's minutes against the
   20-minute goal, a slowly turning dot orbit, brain age in the middle, blurred + "Find out yours"
   until measured; the blurred number rolls digit by digit (`RollingDigits` in Theme.swift: each
-  digit its own reel that rests, then eases up into the next; ones ~1.1 s, tens ~2.6 s, offset;
-  soft edges, 20-59; owner wants individual digits, clean and smooth)) with Start for the next recommended exercise; the **Screen
+  digit its own reel on a fixed pseudo-random schedule: uneven waits (ones 0.35-1.5 s, tens
+  1.3-3.4 s), spins of 1-5 places, fast start and a soft stop with a small capped overshoot;
+  soft edges, 20-59; owner wants individual digits, smooth, not robotic)) with Start for the next recommended exercise; the **Screen
   time** points card; the retest card when a measurement is due; Recommended (the site's
   homeRecommendedIds: N-Back, RRT, Mental Math, Fallacy; done today sinks with a check).
 - **Screen time for points (2026-12-19):** the site's economy (`ScreenTime/ScreenTimeModel.swift`):
