@@ -11,9 +11,6 @@ enum AppTab: Hashable {
 // button on My brain, like the site's account card.
 struct RootView: View {
     @Environment(AppModel.self) private var model
-    @AppStorage("onboarded") private var onboarded = false
-    // `-onboarding 1` forces the intro; `-onboarded 1` suppresses it for screenshots.
-    @State private var showOnboarding = UserDefaults.standard.bool(forKey: "onboarding")
     // `-tab exercises` as a launch argument opens on that tab (used by the screenshot script).
     @State private var tab: AppTab = {
         switch UserDefaults.standard.string(forKey: "tab") {
@@ -45,30 +42,11 @@ struct RootView: View {
                         .environment(model)
                 }
         }
-        .overlay {
-            // A second presentation needs its own host view.
-            Color.clear
-                .allowsHitTesting(false)
-                .fullScreenCover(isPresented: $showOnboarding) {
-                    OnboardingView { startTest in
-                        onboarded = true
-                        showOnboarding = false
-                        if startTest { takeTest() }
-                    }
-                }
-        }
-        .onAppear { if !onboarded { showOnboarding = true } }
-        .onChange(of: onboarded) { _, done in if !done { showOnboarding = true } }
         .onChange(of: model.openExercises) { _, open in
             guard open else { return }
             model.openExercises = false
             tab = .exercises
         }
-    }
-
-    private func takeTest() {
-        tab = .brain
-        model.openMeasure = true
     }
 }
 

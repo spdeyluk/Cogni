@@ -8,7 +8,6 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var confirmReset = false
     @AppStorage("appearance") private var appearance = "light"
-    @AppStorage("onboarded") private var onboarded = false
     @AppStorage("reminders") private var reminders = true
     // `-settings studies` (screenshots) opens straight on Studies.
     @State private var path: [String] = UserDefaults.standard.string(forKey: "settings") == "studies" ? ["studies"] : []
@@ -76,7 +75,6 @@ struct SettingsView: View {
                         get: { model.attempt != nil },
                         set: { model.attempt = $0 ? AppModel.sampleAttempt() : nil }
                     ))
-                    Button("Replay onboarding") { onboarded = false }
                 }
                 .listRowBackground(Color.card)
                     #endif
