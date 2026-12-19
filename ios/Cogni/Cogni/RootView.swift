@@ -36,6 +36,15 @@ struct RootView: View {
         .fullScreenCover(isPresented: $model.paywallPresented) {
             PaywallView(onClose: { model.paywallPresented = false })
         }
+        .background {
+            // The exercise player: full screen over the tabs.
+            Color.clear
+                .allowsHitTesting(false)
+                .fullScreenCover(item: $model.activePlay) { play in
+                    ExercisePlayer(play: play) { model.activePlay = nil }
+                        .environment(model)
+                }
+        }
         .overlay {
             // A second presentation needs its own host view.
             Color.clear

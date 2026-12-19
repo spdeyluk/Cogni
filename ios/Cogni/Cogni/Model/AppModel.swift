@@ -157,31 +157,6 @@ enum ExerciseCategory: String, CaseIterable, Identifiable {
     func includes(_ exercise: Exercise) -> Bool { self == .all || exercise.tags.contains(rawValue) }
 }
 
-struct Friend: Identifiable, Hashable {
-    let id: String
-    var name: String
-    var handle: String
-}
-
-struct FriendScore: Identifiable, Hashable {
-    let friend: Friend
-    var score: Int
-    var id: String { friend.id }
-}
-
-// What a finished session hands to the result screen.
-struct SessionResult: Hashable {
-    var exerciseId: String
-    var score: Int
-    var level: String
-    var best: Int
-    var average: Int
-    var accuracy: Int
-    var trials: Int
-    var minutes: Int
-    var friends: [FriendScore]
-}
-
 // A routine is an ordered stack of exercise blocks, each with its minutes.
 struct RoutineBlock: Identifiable, Hashable {
     let exerciseId: String
@@ -218,7 +193,10 @@ final class AppModel {
     var displayName: String { didSet { UserDefaults.standard.set(displayName, forKey: "profileName") } }
     var handle: String { didSet { UserDefaults.standard.set(handle, forKey: "profileHandle") } }
     var sittings: [Sitting]
-    var daysTrained = 0
+    /// Every exercise run, newest last (Application Support until accounts sync it).
+    var exerciseSessions: [ExerciseRecord]
+    /// The exercise or playlist on screen; RootView presents the player for it.
+    var activePlay: ExercisePlay?
     // The Pass offer. Presented app-wide from RootView; a sheet asks for it
     // after it dismisses, so the cover can take the screen.
     var paywallPresented = false
@@ -246,6 +224,12 @@ final class AppModel {
         attempt = defaults.object(forKey: "attempt") == nil ? AttemptStore.load()
             : defaults.bool(forKey: "attempt") ? AppModel.sampleAttempt() : nil
         openMeasure = defaults.string(forKey: "test") != nil
+        // `-noSessions 1`: an empty training record (screenshots).
+        exerciseSessions = defaults.bool(forKey: "noSessions") ? [] : ExerciseStore.load()
+        // `-play <id>`: open that exercise's player at launch (screenshots).
+        if let id = defaults.string(forKey: "play"), ExerciseRegistry.game(id) != nil {
+            activePlay = .single(id)
+        }
     }
 
     func requestPass(afterDismiss: Bool = false) {
@@ -276,6 +260,56 @@ final class AppModel {
     /// Items served by the last sitting, avoided next time while the bank allows.
     var avoidIds: Set<String> {
         Set(latest?.report?.responses.map(\.itemId) ?? [])
+    }
+
+    // MARK: Exercises
+
+    @discardableResult
+    func recordExercise(_ exerciseId: String, outcome: ExerciseOutcome, durationMs: Int) -> ExerciseRecord {
+        let xp = ExerciseXP.award(exerciseId: exerciseId, durationMs: durationMs, endedEarly: outcome.endedEarly)
+        let record = ExerciseRecord(exerciseId: exerciseId, outcome: outcome, durationMs: durationMs, xp: xp)
+        exerciseSessions.append(record)
+        ExerciseStore.save(exerciseSessions)
+        return record
+    }
+
+    func records(for exerciseId: String) -> [ExerciseRecord] {
+        exerciseSessions.filter { $0.exerciseId == exerciseId }
+    }
+
+    /// The best finished run (lowest time where lower is better).
+    func bestRecord(for exerciseId: String) -> ExerciseRecord? {
+        let scored = records(for: exerciseId).filter { !$0.endedEarly && $0.score != nil }
+        return scored.max { a, b in
+            a.higherIsBetter ? a.score! < b.score! : a.score! > b.score!
+        }
+    }
+
+    func sessionsThisWeek(for exerciseId: String? = nil) -> Int {
+        let start = Calendar.current.dateInterval(of: .weekOfYear, for: .now)?.start ?? .now
+        return exerciseSessions.filter { $0.date >= start && (exerciseId == nil || $0.exerciseId == exerciseId) }.count
+    }
+
+    var totalXP: Int { exerciseSessions.reduce(0) { $0 + $1.xp } }
+
+    /// Calendar days with at least one run.
+    var activeDays: Set<Date> {
+        Set(exerciseSessions.map { Calendar.current.startOfDay(for: $0.date) })
+    }
+
+    /// Consecutive days trained up to today (or up to yesterday, so a streak
+    /// isn't lost before today's session).
+    var dayStreak: Int {
+        let days = activeDays
+        let cal = Calendar.current
+        var day = cal.startOfDay(for: .now)
+        if !days.contains(day) { day = cal.date(byAdding: .day, value: -1, to: day) ?? day }
+        var streak = 0
+        while days.contains(day) {
+            streak += 1
+            day = cal.date(byAdding: .day, value: -1, to: day) ?? day
+        }
+        return streak
     }
 
     // MARK: The measurement
@@ -386,33 +420,7 @@ final class AppModel {
                  minutes: 4, symbol: "hourglass", free: false, tier: .light)
     ]
 
-    static let friends: [Friend] = [
-        Friend(id: "nora", name: "Nora", handle: "nora.k"),
-        Friend(id: "tomasz", name: "Tomasz", handle: "tomasz"),
-        Friend(id: "mina", name: "Mina", handle: "mina"),
-        Friend(id: "elliot", name: "Elliot", handle: "elliot")
-    ]
 
-    // A deterministic stand-in for a real session, until the exercises run.
-    static func sampleResult(for exercise: Exercise) -> SessionResult {
-        var h: UInt32 = 2_166_136_261
-        for b in exercise.id.utf8 { h = (h ^ UInt32(b)) &* 16_777_619 }
-        func next() -> Int { h = h &* 1_103_515_245 &+ 12345; return Int((h >> 16) & 0x7fff) }
-        let score = 62 + next() % 33
-        let best = max(score, score - 3 + next() % 9)
-        let level: String = switch exercise.id {
-        case "nback": "2-back"
-        case "rrt": "3 premises"
-        case "cct", "ict": "Level \(3 + next() % 3)"
-        default: "Round \(4 + next() % 5)"
-        }
-        return SessionResult(
-            exerciseId: exercise.id, score: score, level: level, best: best,
-            average: score - 3 - next() % 9, accuracy: 70 + next() % 28, trials: 24 + next() % 30,
-            minutes: exercise.minutes,
-            friends: []   // the ladder returns with accounts; no invented friends until then
-        )
-    }
 
     static func exercise(_ id: String) -> Exercise? { exercises.first { $0.id == id } }
 

@@ -11,9 +11,8 @@ struct ExercisesView: View {
     }
 
     @Environment(AppModel.self) private var model
-    // Launch arguments for screenshots: `-section routines`, `-result nback`.
+    // Launch argument for screenshots: `-section routines`.
     @State private var section: Section = Section(rawValue: UserDefaults.standard.string(forKey: "section") ?? "") ?? .exercises
-    @State private var resultPreview: Exercise? = AppModel.exercise(UserDefaults.standard.string(forKey: "result") ?? "")
 
     var body: some View {
         NavigationStack {
@@ -36,14 +35,6 @@ struct ExercisesView: View {
             }
             .background(.screen)
             .navigationTitle("Explore exercises")
-            .sheet(item: $resultPreview) { exercise in
-                NavigationStack {
-                    SessionResultView(exercise: exercise, result: AppModel.sampleResult(for: exercise)) { resultPreview = nil }
-                        .navigationTitle("Result")
-                        .navigationBarTitleDisplayMode(.inline)
-                }
-                .presentationDetents([.large])
-            }
         }
     }
 }
@@ -127,14 +118,16 @@ private struct ExerciseCard: View {
     }
 }
 
-// The exercise brief. Start runs the exercise; until the games are in, it
-// goes straight to a sample result so the whole loop can be felt.
+// The exercise brief: what it trains, your record on it, Start. Start closes
+// the sheet and RootView opens the player.
 private struct ExerciseSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     let exercise: Exercise
     let locked: Bool
-    @State private var showResult = false
+
+    private var best: ExerciseRecord? { model.bestRecord(for: exercise.id) }
+    private var last: ExerciseRecord? { model.records(for: exercise.id).last }
 
     var body: some View {
         NavigationStack {
@@ -157,11 +150,11 @@ private struct ExerciseSheet: View {
                         .foregroundStyle(.muted)
                 }
                 VStack(spacing: 0) {
-                    row("Your best", locked ? "—" : "\(AppModel.sampleResult(for: exercise).best)")
+                    row("Your best", best.map { "\($0.metricValue) \($0.metricLabel)" } ?? "Not played yet")
                     Divider()
-                    row("Sessions this week", locked ? "—" : "3")
+                    row("Sessions this week", "\(model.sessionsThisWeek(for: exercise.id))")
                     Divider()
-                    row("Friends on the ladder", "\(AppModel.friends.count)")
+                    row("Last played", last.map { $0.date.formatted(.relative(presentation: .named)) } ?? "Never")
                 }
                 .cogniCard(padding: 14)
                 Spacer()
@@ -171,7 +164,7 @@ private struct ExerciseSheet: View {
                         .foregroundStyle(.muted)
                 }
                 Button {
-                    if locked { model.requestPass(afterDismiss: true); dismiss() } else { showResult = true }
+                    if locked { model.requestPass(afterDismiss: true); dismiss() } else { start() }
                 } label: {
                     Label(locked ? "Get Cogni Pro" : "Start", systemImage: locked ? "lock.fill" : "arrow.right")
                         .frame(maxWidth: .infinity)
@@ -187,12 +180,15 @@ private struct ExerciseSheet: View {
                     Button("Cancel") { dismiss() }
                 }
             }
-            .navigationDestination(isPresented: $showResult) {
-                SessionResultView(exercise: exercise, result: AppModel.sampleResult(for: exercise)) { dismiss() }
-                    .navigationTitle("Result")
-                    .navigationBarTitleDisplayMode(.inline)
-                    .navigationBarBackButtonHidden()
-            }
+        }
+    }
+
+    private func start() {
+        let id = exercise.id
+        dismiss()
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(350))
+            model.activePlay = .single(id)
         }
     }
 
@@ -397,6 +393,13 @@ private struct RoutineSheet: View {
                     Button {
                         if locked { model.requestPass(afterDismiss: true) }
                         dismiss()
+                        if !locked {
+                            let play = ExercisePlay.playlist(routine)
+                            Task { @MainActor in
+                                try? await Task.sleep(for: .milliseconds(350))
+                                model.activePlay = play
+                            }
+                        }
                     } label: {
                         Label(locked ? "Get Cogni Pro" : "Start routine", systemImage: locked ? "lock.fill" : "arrow.right")
                             .frame(maxWidth: .infinity)
