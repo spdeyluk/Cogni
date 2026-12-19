@@ -1,12 +1,13 @@
 import SwiftUI
 
 enum AppTab: Hashable {
-    case brain, exercises
+    case home, brain, exercises
 }
 
-// The site's two sections, same order as its top bar: My brain, Exercises.
-// Studies is not a tab (owner, 2026-12-19): it sits in Settings › About, like
-// the site's sidebar Explore section. The tab bar is the system one: it floats
+// Home · My brain · Exercises (owner, 2026-12-19): Home is what to do today,
+// then the site's two sections in its order. Studies is not a tab: it sits in
+// Settings › About, like the site's sidebar Explore section.
+// The tab bar is the system one: it floats
 // on Liquid Glass and shrinks on scroll. Settings live behind the person
 // button on My brain, like the site's account card.
 struct RootView: View {
@@ -14,14 +15,18 @@ struct RootView: View {
     // `-tab exercises` as a launch argument opens on that tab (used by the screenshot script).
     @State private var tab: AppTab = {
         switch UserDefaults.standard.string(forKey: "tab") {
+        case "brain": .brain
         case "exercises": .exercises
-        default: .brain
+        default: .home
         }
     }()
 
     var body: some View {
         @Bindable var model = model
         TabView(selection: $tab) {
+            Tab("Home", systemImage: "house.fill", value: .home) {
+                HomeView()
+            }
             Tab("My brain", systemImage: "brain.head.profile", value: .brain) {
                 MyBrainView()
             }
@@ -41,6 +46,11 @@ struct RootView: View {
                     ExercisePlayer(play: play) { model.activePlay = nil }
                         .environment(model)
                 }
+        }
+        // "Take the test" from Home or Studies: My brain consumes the flag and
+        // opens Measure; the root only has to show the tab.
+        .onChange(of: model.openMeasure, initial: true) { _, open in
+            if open { tab = .brain }
         }
         .onChange(of: model.openExercises) { _, open in
             guard open else { return }

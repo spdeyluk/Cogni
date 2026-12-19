@@ -98,7 +98,7 @@ xcrun simctl launch <udid> com.spidey.cogni -onboarded 1 -brain measure
 xcrun simctl io <udid> screenshot shot.png
 ```
 
-Launch arguments for screenshots and debugging: `-tab brain|exercises`,
+Launch arguments for screenshots and debugging: `-tab brain|exercises` (default Home),
 `-settings about|studies` (opens Settings, or Studies inside it),
 `-play <exercise id>` (opens the exercise player), `-introSeen 1` (skip how to play),
 `-autobegin 1` (skip setup), `-autoplay 1` (the game plays itself to its result),

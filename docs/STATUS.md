@@ -46,8 +46,13 @@ Newest first inside each section. Dates are absolute.
 
 ## iOS app (ios/Cogni, native SwiftUI)
 
-- Since 2026-12-17 the app has the site's structure in native components: tabs **My brain ·
-  Exercises** (system Liquid Glass bars, kled Lab theme in `Theme.swift`, everything
+- Since 2026-12-17 the app has the site's structure in native components; since 2026-12-19 the
+  tabs are **Home · My brain · Exercises** (owner). Home (`Screens/HomeView.swift`) = the site's
+  phone home: greeting + date, streak in the top bar, a Today card (minutes against the 20-minute
+  daily goal as a ring, this week's trained days, Start for the next recommended exercise), the
+  measurement card while this month's measurement is due, and Recommended (the site's
+  homeRecommendedIds: N-Back, RRT, Mental Math, Fallacy; done today sinks with a check). Tabs use
+  system Liquid Glass bars, kled Lab theme in `Theme.swift`, everything
   free). My brain has a segmented Overview / Measure / Data: Overview = profile hero + Edit
   profile sheet, brain-age card, activity year, "Where your practice goes" (empty until exercises
   run); Measure = the site's measurement (About you → board with the lifestyle questions and
@@ -146,6 +151,10 @@ Newest first inside each section. Dates are absolute.
 
 ## Decision log
 
+- **2026-12-19** iOS tabs are Home · My brain · Exercises (owner: "for the mobile app a home page
+  then my brain and then exercises"). The web keeps its two sections. Home opens by default;
+  "take the test" from Home or Studies switches to My brain › Measure (My brain clears the
+  request a turn later so the root sees it). `-autoplay` runs are never saved.
 - **2026-12-19** iOS: every exercise playable (shared player + 12 native ports), fake sample results
   and invented friends removed, real session records drive My brain and Data, playlist builder,
   site dark palette, onboarding intro removed. Owner's Mac overheated with five parallel helpers:

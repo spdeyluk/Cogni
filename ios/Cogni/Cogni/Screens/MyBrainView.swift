@@ -57,8 +57,10 @@ struct MyBrainView: View {
 
     private func consumeOpenMeasure() {
         guard model.openMeasure else { return }
-        model.openMeasure = false
         page = .measure
+        // Cleared on the next turn, so the root has seen the request and
+        // switched to this tab first (it may come from Home).
+        Task { model.openMeasure = false }
     }
 }
 
