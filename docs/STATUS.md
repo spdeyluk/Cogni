@@ -395,3 +395,5 @@ Newest first inside each section. Dates are absolute.
 - **2026-11-21** Tester link in every update. Web skin copied FaceIQ Labs (superseded 2026-12-09).
 - **2026-11-08** Push after every commit, origin over SSH.
 - **2026-07-25** getcogni.app live: Cloudflare DNS → Railway, www redirects to apex.
+
+- 2026-12-20: iOS tab icon for My brain is now `brain.fill` (plain brain, filled like the other tabs) instead of `brain.head.profile`.
