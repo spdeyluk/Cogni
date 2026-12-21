@@ -52,6 +52,9 @@ struct HomeView: View {
                 .padding(.top, 4)
                 .padding(.bottom, 24)
             }
+            // `-homeBottom 1` opens scrolled to the end (screenshots of the
+            // shop's status row and the Recommended list).
+            .defaultScrollAnchor(UserDefaults.standard.bool(forKey: "homeBottom") ? .bottom : .top)
             .background(Color.screen.ignoresSafeArea())
             .navigationTitle(greeting)
             .toolbar {
@@ -272,14 +275,19 @@ private struct ScreenTimeCard: View {
     @State private var picking = false
     @State private var draft = FamilyActivitySelection()
     @State private var confirm: Int?
+    @State private var pendingBuy: Int?
 
     private var st: ScreenTimeModel { model.screenTime }
     private var balance: Int { model.pointsBalance }
 
+    // A small shop (owner, 2026-12-21: "under that you can buy screen time,
+    // with points you get from doing the exercises"): balance, then the three
+    // buys always on show, each with a bar that fills as you earn toward it.
+    // Before any apps are chosen a buy starts the setup and then asks.
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
-                Eyebrow("Screen time")
+                Eyebrow("Buy screen time")
                 Spacer()
                 if st.isSetUp {
                     Button("Edit apps") { openPicker() }
@@ -288,20 +296,27 @@ private struct ScreenTimeCard: View {
                 }
             }
 
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(verbatim: "\(balance)")
-                    .font(.system(size: 40, weight: .light).monospacedDigit())
-                    .foregroundStyle(.ink)
-                    .contentTransition(.numericText())
-                Text("points").font(.subheadline).foregroundStyle(.muted)
-                Spacer(minLength: 8)
-                Text("\(balance / ScreenTimeModel.pointsPerMinute) min")
-                    .font(.subheadline.monospacedDigit())
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(verbatim: "\(balance)")
+                        .font(.system(size: 40, weight: .light).monospacedDigit())
+                        .foregroundStyle(.ink)
+                        .contentTransition(.numericText())
+                    Text(balance == 1 ? "point" : "points").font(.subheadline).foregroundStyle(.muted)
+                }
+                Text(balance < ScreenTimeModel.cost(ScreenTimeModel.unlockOptions[0])
+                     ? "Earn points by training. A 5-minute exercise pays about 60."
+                     : "Worth up to \(balance / ScreenTimeModel.pointsPerMinute) minutes of screen time.")
+                    .font(.subheadline)
                     .foregroundStyle(.muted)
-                    .accessibilityLabel("worth \(balance / ScreenTimeModel.pointsPerMinute) minutes")
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
-            if st.isSetUp { setUpBody } else { setupPrompt }
+            HStack(spacing: 8) {
+                ForEach(ScreenTimeModel.unlockOptions, id: \.self) { m in buyTile(m) }
+            }
+
+            statusRow
 
             if let problem = st.problem {
                 Text(problem)
@@ -311,7 +326,11 @@ private struct ScreenTimeCard: View {
             }
         }
         .cogniCard()
-        .sheet(isPresented: $picking) { pickerSheet }
+        .sheet(isPresented: $picking, onDismiss: {
+            // A buy that started the setup goes on once apps are chosen.
+            if let m = pendingBuy, st.isSetUp { confirm = m }
+            pendingBuy = nil
+        }) { pickerSheet }
         .confirmationDialog(confirmTitle, isPresented: Binding(get: { confirm != nil }, set: { if !$0 { confirm = nil } }),
                             titleVisibility: .visible) {
             if let m = confirm {
@@ -332,8 +351,63 @@ private struct ScreenTimeCard: View {
         return "Spend \(ScreenTimeModel.cost(m)) points?"
     }
 
-    // Locked / unlocked status, then the three unlock buttons.
-    @ViewBuilder private var setUpBody: some View {
+    private func buyTile(_ m: Int) -> some View {
+        let cost = ScreenTimeModel.cost(m)
+        let progress = min(1, Double(balance) / Double(cost))
+        let ok = balance >= cost && m <= st.remainingMinutesToday
+        return Button { buy(m) } label: {
+            VStack(spacing: 8) {
+                VStack(spacing: 2) {
+                    Text(st.isUnlocked ? "+\(m) min" : "\(m) min")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(ok ? Color.cogniInk : Color.cogniMuted)
+                    Text(verbatim: "\(cost) pts")
+                        .font(.caption2.monospacedDigit())
+                        .foregroundStyle(.muted)
+                }
+                Capsule()
+                    .fill(Color.cogniLine)
+                    .frame(height: 3)
+                    .overlay(alignment: .leading) {
+                        GeometryReader { g in
+                            Capsule()
+                                .fill(Color.cogniMuted)
+                                .frame(width: g.size.width * progress)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    // Only while still earning toward it; space kept so the
+                    // three tiles stay one height.
+                    .opacity(progress >= 1 ? 0 : 1)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.top, 11)
+            .padding(.bottom, 10)
+            .background(Color.cogniRaised, in: .rect(cornerRadius: 12, style: .continuous))
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .disabled(!ok)
+        .animation(.smooth, value: progress)
+        .accessibilityLabel(ok ? "Unlock \(m) minutes for \(cost) points"
+                               : "\(m) minutes, \(cost) points. You have \(balance).")
+    }
+
+    private func buy(_ m: Int) {
+        if st.isSetUp { confirm = m; return }
+        pendingBuy = m
+        startSetup()
+    }
+
+    private func startSetup() {
+        Task {
+            let ok = st.authorized ? true : await st.requestAuthorization()
+            if ok { openPicker() } else { pendingBuy = nil }
+        }
+    }
+
+    // Under the shop: what is locked, or the unlock running, or the setup.
+    @ViewBuilder private var statusRow: some View {
         HStack(spacing: 10) {
             Image(systemName: st.isUnlocked ? "lock.open.fill" : "lock.fill")
                 .font(.system(size: 13, weight: .semibold))
@@ -350,7 +424,7 @@ private struct ScreenTimeCard: View {
                 Spacer()
                 Button("Lock now") { st.lockNow() }
                     .buttonStyle(.cogniQuiet(.compact))
-            } else {
+            } else if st.isSetUp {
                 VStack(alignment: .leading, spacing: 1) {
                     Text("\(st.selectionCount) app\(st.selectionCount == 1 ? "" : "s") locked")
                         .font(.subheadline.weight(.medium)).foregroundStyle(.ink)
@@ -359,54 +433,18 @@ private struct ScreenTimeCard: View {
                         .foregroundStyle(.muted)
                 }
                 Spacer()
-            }
-        }
-
-        HStack(spacing: 8) {
-            ForEach(ScreenTimeModel.unlockOptions, id: \.self) { m in
-                let cost = ScreenTimeModel.cost(m)
-                let ok = balance >= cost && m <= st.remainingMinutesToday
-                Button { confirm = m } label: {
-                    VStack(spacing: 2) {
-                        Text(st.isUnlocked ? "+\(m) min" : "\(m) min")
-                            .font(.subheadline.weight(.medium))
-                        Text(verbatim: "\(cost) pts")
-                            .font(.caption2.monospacedDigit())
-                            .opacity(0.7)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 10)
-                    .foregroundStyle(ok ? Color.cogniInk : Color.cogniFaint)
-                    .background(Color.cogniRaised, in: .rect(cornerRadius: 12, style: .continuous))
-                    .contentShape(.rect)
+            } else {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("No apps locked yet").font(.subheadline.weight(.medium)).foregroundStyle(.ink)
+                    Text("Pick your distractions")
+                        .font(.caption)
+                        .foregroundStyle(.muted)
                 }
-                .buttonStyle(.plain)
-                .disabled(!ok)
-                .accessibilityLabel("Unlock \(m) minutes for \(cost) points")
+                Spacer()
+                Button("Choose apps") { startSetup() }
+                    .buttonStyle(.cogniQuiet(.compact))
             }
         }
-
-        Text(balance < ScreenTimeModel.cost(15)
-             ? "Train to earn: a 5-minute session pays about 60 points."
-             : "Every exercise you finish adds points.")
-            .font(.caption)
-            .foregroundStyle(.muted)
-    }
-
-    @ViewBuilder private var setupPrompt: some View {
-        Text("Pick the apps that pull you in. They stay locked until you spend points you earn by training. 5 points open a minute.")
-            .font(.subheadline)
-            .foregroundStyle(.muted)
-            .fixedSize(horizontal: false, vertical: true)
-        Button {
-            Task {
-                let ok = st.authorized ? true : await st.requestAuthorization()
-                if ok { openPicker() }
-            }
-        } label: {
-            Text("Choose apps to lock").frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.cogniPill)
     }
 
     private func openPicker() {
@@ -421,7 +459,7 @@ private struct ScreenTimeCard: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel", role: .cancel) { picking = false }
+                        Button("Cancel", role: .cancel) { pendingBuy = nil; picking = false }
                     }
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Done") {

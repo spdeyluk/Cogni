@@ -398,3 +398,4 @@ Newest first inside each section. Dates are absolute.
 
 - 2026-12-20: iOS tab icon for My brain is now `brain.fill` (plain brain, filled like the other tabs) instead of `brain.head.profile`.
 - 2026-12-21: iOS exercise cards no longer show the tier bars + minutes row, and the exercise brief subtitle drops the minutes (owner disliked it; matches the web rule "no duration"). The brief still shows the tier; Home's recommended list still shows bars + minutes.
+- 2026-12-21: Home's Screen Time card is now a shop ("Buy screen time"): balance + "worth N minutes" (or how to earn), the three buys (15/30/60 min, 75/150/300 pts) always visible with a bar filling toward ones you can't afford yet, then a status row (N apps locked / Unlocked + Lock now / No apps locked yet + Choose apps). A buy before setup runs the setup, then asks to confirm. New launch arg `-homeBottom 1`.
