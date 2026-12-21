@@ -5,26 +5,11 @@ import SwiftUI
 // like ring thing and the brain age in the middle", then "the system where you
 // get points to unlock more screen time"). Ring hero with today's minutes
 // against the site's 20-minute goal, the screen-time points card, the
-// measurement reminder when a retest is due. The site's Recommended shortlist
-// (homeRecommendedIds) only picks the ring's Start exercise: the list itself
-// left Home (owner, 2026-12-21). The person and their history live on
-// My brain; the full catalogue on Exercises.
+// measurement reminder when a retest is due. No exercise picks here (owner,
+// 2026-12-21: the Recommended list and the Start button both left Home);
+// the catalogue is the Exercises tab, the person and their history My brain.
 struct HomeView: View {
     @Environment(AppModel.self) private var model
-
-    private let recommendedIds = ["nback", "rrt", "mentalmath", "fallacy"]
-
-    private var todayRecords: [ExerciseRecord] {
-        model.exerciseSessions.filter { Calendar.current.isDateInToday($0.date) }
-    }
-
-    private var recommendations: [(exercise: Exercise, doneToday: Bool)] {
-        let done = Set(todayRecords.map(\.exerciseId))
-        return recommendedIds
-            .compactMap { AppModel.exercise($0) }
-            .map { ($0, done.contains($0.id)) }
-            .sorted { !$0.doneToday && $1.doneToday }
-    }
 
     var body: some View {
         NavigationStack {
@@ -32,8 +17,7 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     BrainRingHero(
                         minutes: model.trainedMinutesToday,
-                        goal: AppModel.dailyGoalMinutes,
-                        next: recommendations.first { !$0.doneToday }?.exercise ?? recommendations.first?.exercise
+                        goal: AppModel.dailyGoalMinutes
                     )
                     .padding(.bottom, 10)
                     ScreenTimeCard()
@@ -82,7 +66,6 @@ private struct BrainRingHero: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let minutes: Double
     let goal: Double
-    let next: Exercise?
 
     @State private var shown = 0.0
     @State private var spin = false
@@ -136,14 +119,6 @@ private struct BrainRingHero: View {
                 }
             }
             .accessibilityElement(children: .combine)
-
-            if let next {
-                Button { model.activePlay = .single(next.id) } label: {
-                    Text(minutes >= goal ? "Keep going: \(next.name)" : "Start \(next.name)")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.cogniPill)
-            }
         }
         .padding(.top, 6)
     }
