@@ -5,9 +5,10 @@ import SwiftUI
 // like ring thing and the brain age in the middle", then "the system where you
 // get points to unlock more screen time"). Ring hero with today's minutes
 // against the site's 20-minute goal, the screen-time points card, the
-// measurement reminder when a retest is due, and the site's Recommended
-// shortlist (homeRecommendedIds), done-today rows sinking. The person and
-// their history live on My brain; the full catalogue on Exercises.
+// measurement reminder when a retest is due. The site's Recommended shortlist
+// (homeRecommendedIds) only picks the ring's Start exercise: the list itself
+// left Home (owner, 2026-12-21). The person and their history live on
+// My brain; the full catalogue on Exercises.
 struct HomeView: View {
     @Environment(AppModel.self) private var model
 
@@ -40,14 +41,13 @@ struct HomeView: View {
                     if model.latest != nil, model.testDueThisMonth {
                         MeasurementDueCard(firstTime: false)
                     }
-                    RecommendedList(items: recommendations)
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 4)
                 .padding(.bottom, 24)
             }
             // `-homeBottom 1` opens scrolled to the end (screenshots of the
-            // shop's status row and the Recommended list).
+            // shop's status row).
             .defaultScrollAnchor(UserDefaults.standard.bool(forKey: "homeBottom") ? .bottom : .top)
             .background(Color.screen.ignoresSafeArea())
             // No date or greeting (owner, 2026-12-21): the ring opens the
@@ -494,73 +494,6 @@ private struct MeasurementDueCard: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-    }
-}
-
-// The shortlist: four exercises with the best evidence plus mental math.
-// Done today moves down and shows a check, so the list stays a stable four.
-private struct RecommendedList: View {
-    @Environment(AppModel.self) private var model
-    let items: [(exercise: Exercise, doneToday: Bool)]
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Recommended").font(.labHeading).foregroundStyle(.ink)
-                Spacer()
-                Button("All exercises") { model.openExercises = true }
-                    .font(.subheadline)
-                    .foregroundStyle(.muted)
-            }
-            .padding(.horizontal, 4)
-            .padding(.top, 6)
-
-            VStack(spacing: 0) {
-                ForEach(Array(items.enumerated()), id: \.element.exercise.id) { i, item in
-                    Button { model.activePlay = .single(item.exercise.id) } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: item.exercise.symbol)
-                                .font(.system(size: 15, weight: .medium))
-                                .foregroundStyle(Color.cogniAccent)
-                                .frame(width: 38, height: 38)
-                                .background(Color.cogniRaised, in: .rect(cornerRadius: 10, style: .continuous))
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(item.exercise.name)
-                                    .font(.subheadline.weight(.medium))
-                                    .foregroundStyle(.ink)
-                                    .lineLimit(1)
-                                HStack(spacing: 6) {
-                                    TierBars(lit: item.exercise.tier.bars)
-                                        .accessibilityLabel(item.exercise.tier.title)
-                                    Text("\(item.exercise.domain) · \(item.exercise.minutes) min")
-                                        .font(.caption)
-                                        .foregroundStyle(.muted)
-                                }
-                            }
-                            Spacer(minLength: 8)
-                            if item.doneToday {
-                                Label("Done", systemImage: "checkmark")
-                                    .labelStyle(.iconOnly)
-                                    .font(.system(size: 13, weight: .semibold))
-                                    .foregroundStyle(.muted)
-                                    .accessibilityLabel("Done today")
-                            } else {
-                                Image(systemName: "play.fill")
-                                    .font(.system(size: 11))
-                                    .foregroundStyle(.muted)
-                            }
-                        }
-                        .padding(.vertical, 11)
-                        .contentShape(.rect)
-                    }
-                    .buttonStyle(.plain)
-                    if i < items.count - 1 { Divider().padding(.leading, 50) }
-                }
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 3)
-            .background(Color.cogniCard, in: .rect(cornerRadius: 16, style: .continuous))
-        }
     }
 }
 

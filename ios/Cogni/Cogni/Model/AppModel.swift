@@ -134,7 +134,7 @@ enum ExerciseTier: String, CaseIterable, Identifiable {
 
 // One exercise card, as the site's Explore exercises grid shows it: the domain
 // tags (which the category chips filter on) and the name. Tier and minutes
-// stay in the model: the brief shows the tier, Home's list shows both.
+// stay in the model: the brief shows the tier.
 struct Exercise: Identifiable, Hashable {
     let id: String
     var name: String
