@@ -13,12 +13,6 @@ struct HomeView: View {
 
     private let recommendedIds = ["nback", "rrt", "mentalmath", "fallacy"]
 
-    private var greeting: String {
-        let hour = Calendar.current.component(.hour, from: .now)
-        let part = hour < 5 ? "Good night" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening"
-        return model.displayName == "Guest" ? part : "\(part), \(model.displayName)"
-    }
-
     private var todayRecords: [ExerciseRecord] {
         model.exerciseSessions.filter { Calendar.current.isDateInToday($0.date) }
     }
@@ -56,15 +50,10 @@ struct HomeView: View {
             // shop's status row and the Recommended list).
             .defaultScrollAnchor(UserDefaults.standard.bool(forKey: "homeBottom") ? .bottom : .top)
             .background(Color.screen.ignoresSafeArea())
-            .navigationTitle(greeting)
+            // No date or greeting (owner, 2026-12-21): the ring opens the
+            // page; the bar only carries the streak.
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-                        .font(.subheadline)
-                        .foregroundStyle(.muted)
-                        .fixedSize()
-                }
-                .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .topBarTrailing) {
                     // Plain, like the date: iOS squeezes a label into a small
                     // circle of glass, which cut the flame off.
