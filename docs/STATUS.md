@@ -397,3 +397,4 @@ Newest first inside each section. Dates are absolute.
 - **2026-07-25** getcogni.app live: Cloudflare DNS → Railway, www redirects to apex.
 
 - 2026-12-20: iOS tab icon for My brain is now `brain.fill` (plain brain, filled like the other tabs) instead of `brain.head.profile`.
+- 2026-12-21: iOS exercise cards no longer show the tier bars + minutes row, and the exercise brief subtitle drops the minutes (owner disliked it; matches the web rule "no duration"). The brief still shows the tier; Home's recommended list still shows bars + minutes.

@@ -102,14 +102,6 @@ private struct ExerciseCard: View {
                         .font(.subheadline.weight(.medium))
                         .lineLimit(2, reservesSpace: true)
                         .multilineTextAlignment(.leading)
-                    HStack(spacing: 8) {
-                        TierBars(lit: exercise.tier.bars)
-                            .accessibilityLabel(exercise.tier.title)
-                        Text("\(exercise.minutes) min")
-                            .font(.caption)
-                            .foregroundStyle(.muted)
-                    }
-                    .padding(.top, 2)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -138,7 +130,7 @@ private struct ExerciseSheet: View {
                         Orb(symbol: exercise.symbol, size: 52)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(exercise.name).font(.labTitle).foregroundStyle(.ink)
-                            Text("\(exercise.tags.joined(separator: " · ")) · \(exercise.minutes) min")
+                            Text(exercise.tags.joined(separator: " · "))
                                 .font(.subheadline)
                                 .foregroundStyle(.muted)
                         }
