@@ -247,7 +247,7 @@ private struct BrainAgeCard: View {
                 if let estimate {
                     Text(verbatim: "\(estimate.age)").font(.system(size: 30).monospacedDigit())
                 } else {
-                    RollingDigits(size: 30, blur: 6)
+                    RollingDigits(size: 30, blur: 6.6)
                 }
             }
             .frame(width: 84, height: 84)

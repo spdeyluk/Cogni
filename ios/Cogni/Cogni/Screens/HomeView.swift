@@ -165,7 +165,7 @@ private struct BrainRingHero: View {
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 140)
             } else {
-                RollingDigits(size: 64, blur: 7)
+                RollingDigits(size: 64, blur: 7.7)
                 Button("Find out yours") { model.openMeasure = true }
                     .buttonStyle(.cogniQuiet(.compact))
                     .padding(.top, 2)
@@ -251,7 +251,7 @@ private struct ScreenTimeCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
-                Eyebrow("Buy screen time")
+                Eyebrow("Get screen time")
                 Spacer()
                 if st.isSetUp {
                     Button("Edit apps") { openPicker() }

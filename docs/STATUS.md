@@ -402,3 +402,4 @@ Newest first inside each section. Dates are absolute.
 - 2026-12-21: Home has no date or greeting any more (owner asked why both were there); the ring opens the page, the bar carries only the streak.
 - 2026-12-21: Home's Recommended list removed (owner: "i dont rlly want this in the home page"). homeRecommendedIds still picks the ring's Start exercise. Home now fits one screen: ring, Start, shop.
 - 2026-12-21: Home's Start N-Back button removed too (owner: "i dont want the n back thing there"); homeRecommendedIds no longer used on iOS. Home = ring + shop (+ retest card when due).
+- 2026-12-23: RollingDigits no longer overshoots: each digit eases in and out (smootherstep) and stops dead on the number, max 3 places per spin (owner: digits "weirdly fall in place"). Blur up 10% (Home 7.7, My brain 6.6). Shop eyebrow is now "Get screen time".
