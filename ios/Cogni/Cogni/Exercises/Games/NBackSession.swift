@@ -191,7 +191,7 @@ final class NBackSession {
 
         let alarms = counts.falseAlarms == 1 ? "1 false alarm" : "\(counts.falseAlarms) false alarms"
         let dPrime = score.dPrime.formatted(.number.precision(.fractionLength(2)))
-        var sub = "\(counts.hits) of \(counts.targets) matches caught · \(alarms) · d′ \(dPrime)"
+        var sub = "\(counts.hits) of \(counts.targets) matches caught, \(alarms), d′ \(dPrime)"
         if final, let next = nextLevel, next != settings.n {
             sub += next > settings.n ? "\nNext round moves up to \(next)-back." : "\nNext round eases to \(next)-back."
         }
@@ -213,8 +213,8 @@ final class NBackSession {
     }
 
     private func status(cue: Int) -> String {
-        if let planned = plannedTrials { return "\(settings.n)-back · \(cue) / \(planned)" }
-        return "\(settings.n)-back · \(cue)"
+        if let planned = plannedTrials { return "\(settings.n)-back, \(cue) / \(planned)" }
+        return "\(settings.n)-back, \(cue)"
     }
 
     // MARK: Feedback

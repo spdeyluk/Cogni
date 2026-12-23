@@ -82,7 +82,6 @@ extension Font {
     static let labNumber = Font.system(size: 64, weight: .regular)
     static let labBody = Font.system(size: 15, weight: .regular)
     static let labSmall = Font.system(size: 13, weight: .regular)
-    static let labTag = Font.system(size: 11, weight: .medium, design: .monospaced)
 }
 
 enum LabAppearance {
@@ -183,10 +182,11 @@ struct Eyebrow: View {
         self.tint = tint
     }
 
+    // Was kled's mono-caps tag. The app has no all-caps labels since
+    // 2026-12-23 (owner's Less UI rules, app only): a small plain label.
     var body: some View {
-        Text(text.uppercased())
-            .font(.labTag)
-            .kerning(0.8)
+        Text(text)
+            .font(.footnote.weight(.medium))
             .foregroundStyle(tint)
     }
 }
@@ -205,9 +205,8 @@ struct Pill: View {
     }
 
     var body: some View {
-        Text(text.uppercased())
-            .font(.labTag)
-            .kerning(0.6)
+        Text(text)
+            .font(.caption.weight(.medium))
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .background(filled ? AnyShapeStyle(Color.cogniAccent) : AnyShapeStyle(Color.cogniRaised),

@@ -149,7 +149,7 @@ struct ExercisePlayer: View {
                     ForEach(Array(intro.steps.enumerated()), id: \.offset) { i, step in
                         HStack(alignment: .firstTextBaseline, spacing: 14) {
                             Text("\(i + 1)")
-                                .font(.labTag)
+                                .font(.caption.weight(.medium).monospacedDigit())
                                 .foregroundStyle(.muted)
                                 .frame(width: 22, height: 22)
                                 .background(Color.cogniRaised, in: Circle())

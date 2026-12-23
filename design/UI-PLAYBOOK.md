@@ -246,10 +246,13 @@ machine-made UI and wants it followed. In our words, the parts that apply:
 **Where this meets the kled grammar**
 - The travelling-light border on the measurement box is the owner's own
   request and stays (see "The one flashy element").
-- Mono-caps eyebrow labels and "·" separators are kled grammar and are still
-  all over the site and app. The list says no eyebrows, no all caps and no
-  separators. New and reworked screens go without them (iOS Measure page,
-  2026-12-23); whether to strip the rest is the owner's call, not yet made.
+- Mono-caps eyebrow labels and "·" separators are kled grammar. Owner's
+  decision (2026-12-23): **the iPhone app drops both, the site keeps them.**
+  In the app `Eyebrow` and `Pill` are plain sentence-case labels, lists are
+  joined with commas, and an eyebrow that only repeats the heading under it is
+  deleted. No mono font, no CHC codes on screen.
+- Primary buttons stay white on dark (owner looked at slate, grey, violet and
+  outline and chose "the original", 2026-12-23).
 
 ## Checklist before shipping a surface
 

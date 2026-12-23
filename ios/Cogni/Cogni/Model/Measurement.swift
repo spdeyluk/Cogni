@@ -59,18 +59,6 @@ enum Measurement {
     }
 
     static var totalMinutes: Int { subtests.reduce(0) { $0 + minutes($1) } }
-
-    /// The CHC code the site prints beside each index.
-    static func chc(_ ability: Ability) -> String {
-        switch ability {
-        case .vci: "Gc"
-        case .fri: "Gf"
-        case .vsi: "Gv"
-        case .qri: "Gq"
-        case .wmi: "Gsm"
-        case .psi: "Gs"
-        }
-    }
 }
 
 // MARK: - Questionnaires (src/app/survey.js)

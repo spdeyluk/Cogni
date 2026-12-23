@@ -221,7 +221,7 @@ private struct ExerciseSheet: View {
                         Orb(symbol: exercise.symbol, size: 52)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(exercise.name).font(.labTitle).foregroundStyle(.ink)
-                            Text(exercise.tags.joined(separator: " · "))
+                            Text(exercise.tags.joined(separator: ", "))
                                 .font(.subheadline)
                                 .foregroundStyle(.muted)
                         }
@@ -377,7 +377,7 @@ private struct RoutineCard: View {
                             .font(.subheadline)
                             .foregroundStyle(.muted)
                             .multilineTextAlignment(.leading)
-                        Text("\(routine.blocks.count) blocks · \(routine.minutes) min")
+                        Text("\(routine.blocks.count) blocks, \(routine.minutes) min")
                             .font(.caption.weight(.medium))
                             .foregroundStyle(.muted)
                             .padding(.top, 2)
@@ -447,7 +447,7 @@ private struct RoutineSheet: View {
                         Orb(symbol: routine.symbol, size: 52)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(routine.name).font(.labTitle)
-                            Text("\(routine.blocks.count) blocks · about \(routine.minutes) minutes")
+                            Text("\(routine.blocks.count) blocks, about \(routine.minutes) minutes")
                                 .font(.subheadline)
                                 .foregroundStyle(.muted)
                         }
@@ -580,7 +580,7 @@ private struct PlaylistBuilder: View {
                     .onMove { blocks.move(fromOffsets: $0, toOffset: $1) }
                     .onDelete { blocks.remove(atOffsets: $0) }
                 } header: {
-                    Text(blocks.isEmpty ? "In this playlist" : "In this playlist · \(blocks.reduce(0) { $0 + $1.minutes }) min")
+                    Text(blocks.isEmpty ? "In this playlist" : "In this playlist, \(blocks.reduce(0) { $0 + $1.minutes }) min")
                 } footer: {
                     if blocks.count > 1 { Text("Drag to reorder. Swipe to remove.") }
                 }
@@ -601,7 +601,7 @@ private struct PlaylistBuilder: View {
                                     .background(Color.cogniRaised, in: .rect(cornerRadius: 8, style: .continuous))
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(exercise.name).font(.subheadline).foregroundStyle(.ink).lineLimit(1)
-                                    Text(exercise.tags.joined(separator: " · ")).font(.caption).foregroundStyle(.muted)
+                                    Text(exercise.tags.joined(separator: ", ")).font(.caption).foregroundStyle(.muted)
                                 }
                                 Spacer()
                                 Image(systemName: "plus.circle")

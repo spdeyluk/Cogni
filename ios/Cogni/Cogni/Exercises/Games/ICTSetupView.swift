@@ -133,7 +133,7 @@ struct ICTSetupView: View {
         // Fixation, a typical answer and the pause after it, per trial.
         let seconds = Double(totalTrials) * (Double(fixationMs) + 450 + 560) / 1000
         let minutes = max(0.5, (seconds / 30).rounded() / 2)
-        return "\(totalTrials) trials · about \(cctMinutes(minutes)) · \(stopProbability)% stops"
+        return "\(totalTrials) trials, about \(cctMinutes(minutes)), \(stopProbability)% stops"
     }
 
     var body: some View {

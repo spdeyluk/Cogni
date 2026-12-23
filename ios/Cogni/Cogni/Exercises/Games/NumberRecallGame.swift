@@ -189,7 +189,7 @@ final class NumberRecallEngine {
             number = (0..<(level + 2)).map { _ in String(Int.random(in: 0...9)) }.joined()
             entry = ""
             phase = .show
-            context.status = "Level \(level) · \(MiniKit.livesText(lives))"
+            context.status = "Level \(level), \(MiniKit.livesText(lives))"
             guard await MiniKit.pause(1100 + number.count * 350) else { return }
 
             phase = .entry
@@ -206,7 +206,7 @@ final class NumberRecallEngine {
                 lives -= 1
                 misses += 1
                 phase = .wrong
-                context.status = "Level \(level) · \(MiniKit.livesText(lives))"
+                context.status = "Level \(level), \(MiniKit.livesText(lives))"
                 // The site ends at once on the last miss; showing the number
                 // first lets the player see what it was.
                 guard await MiniKit.pause(1200) else { return }

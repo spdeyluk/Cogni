@@ -208,7 +208,7 @@ struct NBackSetupView: View {
     private var summary: String {
         let cues = modalities.map(\.name).joined(separator: ", ")
         let length = noLimit ? "no time limit" : "\(minutes) min"
-        return "\(cues) · \(length)"
+        return "\(cues), \(length)"
     }
 
     private var difficultyCard: some View {

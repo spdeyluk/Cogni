@@ -31,10 +31,10 @@ struct PaywallView: View {
     }
 
     private static let timeline: [Step] = [
-        Step(symbol: "checkmark.circle", title: "Day 1 · Your baseline", body: "A short test sets your starting focus, memory and speed."),
-        Step(symbol: "hourglass", title: "Day 3 · Training buys time", body: "Every minute you train adds to a screen-time balance you control."),
-        Step(symbol: "scope", title: "Week 2 · Better focus, easier learning", body: "Attention holds longer and new material sticks in fewer passes."),
-        Step(symbol: "chart.line.uptrend.xyaxis", title: "Week 4 · Your first report", body: "See what improved, how much time you took back, and what to train next.")
+        Step(symbol: "checkmark.circle", title: "Day 1: Your baseline", body: "A short test sets your starting focus, memory and speed."),
+        Step(symbol: "hourglass", title: "Day 3: Training buys time", body: "Every minute you train adds to a screen-time balance you control."),
+        Step(symbol: "scope", title: "Week 2: Better focus, easier learning", body: "Attention holds longer and new material sticks in fewer passes."),
+        Step(symbol: "chart.line.uptrend.xyaxis", title: "Week 4: Your first report", body: "See what improved, how much time you took back, and what to train next.")
     ]
 
     private static let includes = [

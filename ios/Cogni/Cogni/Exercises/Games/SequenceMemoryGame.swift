@@ -96,7 +96,7 @@ final class SequenceMemoryEngine {
             wrongTile = nil
             numbersShown = true
             accepting = true
-            context.status = "Level \(level) · \(MiniKit.livesText(lives))"
+            context.status = "Level \(level), \(MiniKit.livesText(lives))"
             if context.autoplay { await autoplayRound() }
             guard let cleared = await inbox.next() else { return }
 
@@ -106,7 +106,7 @@ final class SequenceMemoryEngine {
                 guard await MiniKit.pause(600) else { return }
             } else {
                 misses += 1
-                context.status = "Level \(level) · \(MiniKit.livesText(lives))"
+                context.status = "Level \(level), \(MiniKit.livesText(lives))"
                 if lives <= 0 {
                     guard await MiniKit.pause(700) else { return }
                     context.finish(outcome())

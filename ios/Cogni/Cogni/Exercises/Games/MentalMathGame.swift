@@ -499,7 +499,7 @@ final class MentalMathRun {
     }
 
     private func status(_ context: ExerciseContext) {
-        context.status = "Question \(min(index + 1, Self.total)) of \(Self.total) · \(correct) correct"
+        context.status = "Question \(min(index + 1, Self.total)) of \(Self.total), \(correct) correct"
     }
 
     func summary(answered: Int) -> ExerciseOutcome {

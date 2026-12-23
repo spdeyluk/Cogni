@@ -77,7 +77,7 @@ struct CCTSetupView: View {
         let pace = adaptive
             ? "\(cctSeconds(startInterval)) → \(cctSeconds(minInterval))"
             : "\(cctSeconds(startInterval)) fixed"
-        return "\(cctMinutes(minutes)) · \(cueMode == "text" ? "Text" : "Voice") · \(pace)"
+        return "\(cctMinutes(minutes)), \(cueMode == "text" ? "Text" : "Voice"), \(pace)"
     }
 
     var body: some View {

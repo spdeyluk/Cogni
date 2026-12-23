@@ -93,8 +93,7 @@ struct TestRunnerView: View {
                         .font(.labSmall)
                         .foregroundStyle(.ink)
                     Text(progressLabel)
-                        .font(.labTag)
-                        .kerning(0.6)
+                        .font(.caption.monospacedDigit())
                         .foregroundStyle(.muted)
                 }
                 Spacer()
@@ -165,7 +164,7 @@ private struct BriefView: View {
             VStack(alignment: .leading, spacing: 16) {
                 Orb(symbol: s.ability.symbol, size: 52)
                     .padding(.top, 18)
-                Eyebrow("\(s.ability.title) · \(detail(s))", tint: .cogniAccent)
+                Eyebrow("\(s.ability.title), \(detail(s))", tint: .cogniAccent)
                 Text(s.name)
                     .font(.labHero)
                     .foregroundStyle(.ink)
@@ -199,7 +198,7 @@ private struct BriefView: View {
     private func detail(_ s: SubtestSpec) -> String {
         if s.isSpan { return "\(s.spanConditions?.count ?? 3) rounds" }
         if s.isSpeed { return s.windowMs ?? 120_000 <= 60_000 ? "One minute" : "Two minutes" }
-        return "\(s.questions ?? 0) questions · ~\(s.minutes) min"
+        return "\(s.questions ?? 0) questions, about \(s.minutes) min"
     }
 }
 

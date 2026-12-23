@@ -123,9 +123,9 @@ final class TestSession {
 
     var spanConditionLabel: String {
         switch span.condition {
-        case "backward": "Digits · backward"
-        case "sequencing": "Digits · in order"
-        default: "Digits · forward"
+        case "backward": "Digits backward"
+        case "sequencing": "Digits in order"
+        default: "Digits forward"
         }
     }
 

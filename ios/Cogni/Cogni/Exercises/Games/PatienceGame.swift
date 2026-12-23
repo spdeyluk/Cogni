@@ -379,7 +379,7 @@ final class PatienceRun {
                 context.status = "Remember this word"
             } else {
                 let s = Int((Double(timeLeft.components.seconds) + Double(timeLeft.components.attoseconds) / 1e18).rounded())
-                context.status = String(format: "%02d:%02d left · %d caught", s / 60, s % 60, hits)
+                context.status = String(format: "%02d:%02d left, %d caught", s / 60, s % 60, hits)
             }
             let total = Double(duration.components.seconds) + Double(duration.components.attoseconds) / 1e18
             let elapsed = ContinuousClock.now - started
@@ -419,7 +419,7 @@ final class PatienceRun {
             incorrect: misses + falseAlarms,
             accuracy: accuracy,
             completedTrials: stimuli,
-            sub: "\(falseAlarms) early press\(falseAlarms == 1 ? "" : "es") · your word was “\(target)”."
+            sub: "\(falseAlarms) early press\(falseAlarms == 1 ? "" : "es"). Your word was “\(target)”."
         )
     }
 

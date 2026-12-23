@@ -182,7 +182,7 @@ final class WordMemoryEngine {
         }
     }
 
-    private var status: String { "Score \(score) · \(MiniKit.livesText(lives))" }
+    private var status: String { "Score \(score), \(MiniKit.livesText(lives))" }
 
     private func nextWord() {
         let canNew = !available.isEmpty

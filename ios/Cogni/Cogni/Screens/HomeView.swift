@@ -132,7 +132,7 @@ private struct BrainRingHero: View {
     private var subline: String {
         let bonus = AppModel.dailyGoalBonus
         if minutes >= goal { return "+\(bonus) bonus points earned today" }
-        if minutes > 0 { return "\(Int(minutes.rounded())) of \(Int(goal)) min · close the ring for +\(bonus)" }
+        if minutes > 0 { return "\(Int(minutes.rounded())) of \(Int(goal)) min. Close the ring for +\(bonus)." }
         return "Close the ring for +\(bonus) bonus points"
     }
 

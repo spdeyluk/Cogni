@@ -178,7 +178,7 @@ private struct StudyCard: View {
                     .foregroundStyle(.ink)
                     .multilineTextAlignment(.leading)
                     .padding(.top, 18)
-                Text(verbatim: "\(paper.authors) · \(paper.year) · \(paper.journal)")
+                Text(verbatim: "\(paper.authors), \(paper.year), \(paper.journal)")
                     .font(.subheadline)
                     .foregroundStyle(.muted)
                     .lineLimit(2)

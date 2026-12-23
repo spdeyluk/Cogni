@@ -603,7 +603,7 @@ final class FallacyRun {
             accuracy: accuracy,
             avgSpeedMs: avg,
             completedTrials: total,
-            sub: final ? "Tier \(tier) · \(correct)/\(max(1, total)) correct" : nil
+            sub: final ? "Tier \(tier), \(correct)/\(max(1, total)) correct" : nil
         )
     }
 

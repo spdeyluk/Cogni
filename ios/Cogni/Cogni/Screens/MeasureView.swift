@@ -256,7 +256,7 @@ struct MeasureSection: View {
         }
         .cogniCard()
 
-        boardSection("Lifestyle", "Sleep · food · exercise") {
+        boardSection("Lifestyle", "Sleep, food, exercise") {
             Button {
                 afterSurvey = .nothing
                 survey = .lifestyle
@@ -270,7 +270,7 @@ struct MeasureSection: View {
         ForEach(Ability.allCases) { ability in
             let specs = subtests.filter { $0.ability == ability }
             if !specs.isEmpty {
-                boardSection(ability.title, Measurement.chc(ability)) {
+                boardSection(ability.title, "") {
                     ForEach(specs) { spec in
                         let result = attempt.result(for: spec.id)
                         Button { detail = spec } label: {
@@ -294,7 +294,9 @@ struct MeasureSection: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 Text(title).font(.subheadline.weight(.medium))
-                Text(meta).font(.labTag).foregroundStyle(.muted)
+                if !meta.isEmpty {
+                    Text(meta).font(.caption).foregroundStyle(.muted)
+                }
             }
             .padding(.horizontal, 4)
             VStack(spacing: 0) { rows() }
@@ -554,7 +556,7 @@ private struct SubtestDetailSheet: View {
 
     private func doneText(_ result: SubtestResult) -> String {
         if result.partial || result.abandoned { return "Stopped early — scored on \(result.answered) answers" }
-        return result.score.map { "Completed · \(spec.ability.short) \($0)" } ?? "Completed"
+        return result.score.map { "Completed, \(spec.ability.short) \($0)" } ?? "Completed"
     }
 
     private func fact(_ label: String, _ value: String) -> some View {

@@ -156,7 +156,6 @@ private struct FirstTrainingCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 6) {
-                Eyebrow("Training")
                 Text("Start your first exercise").font(.labHeading).foregroundStyle(.ink)
                 Text("A few minutes a day. Your streak, activity and progress fill in from here.")
                     .font(.subheadline)
@@ -270,7 +269,6 @@ private struct ActivityCard: View {
         let lastYear = counts.filter { $0.key > calendar.date(byAdding: .day, value: -365, to: today)! }
         let sessions = lastYear.values.reduce(0, +)
         VStack(alignment: .leading, spacing: 12) {
-            Eyebrow("Activity")
             Text("\(sessions) session\(sessions == 1 ? "" : "s") in the last year").font(.labHeading)
             Canvas { context, size in
                 let weeks = 53, gap: CGFloat = 2
@@ -330,7 +328,6 @@ private struct PracticeCard: View {
     var body: some View {
         let w = weights
         VStack(alignment: .leading, spacing: 12) {
-            Eyebrow("Training")
             Text("Where your practice goes").font(.labHeading).foregroundStyle(.ink)
             VStack(spacing: 9) {
                 ForEach(Array(areas.enumerated()), id: \.offset) { i, area in
@@ -447,7 +444,7 @@ private struct ExerciseProgressRow: View {
                 .background(Color.cogniRaised, in: .rect(cornerRadius: 9, style: .continuous))
             VStack(alignment: .leading, spacing: 1) {
                 Text(exercise.name).font(.subheadline.weight(.medium)).foregroundStyle(.ink).lineLimit(1)
-                Text("\(best.map { "Best \($0.metricValue)" } ?? "No finished run") · \(records.count) session\(records.count == 1 ? "" : "s")")
+                Text("\(best.map { "Best \($0.metricValue)" } ?? "No finished run"), \(records.count) session\(records.count == 1 ? "" : "s")")
                     .font(.caption)
                     .foregroundStyle(.muted)
                     .lineLimit(1)

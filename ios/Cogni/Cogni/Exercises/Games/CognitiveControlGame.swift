@@ -274,7 +274,7 @@ struct CognitiveControlGame: ExerciseGame {
     private func updateStatus() {
         let left = Int(session.timeLeft.components.seconds)
         let clock = String(format: "%d:%02d", left / 60, left % 60)
-        context.status = "\(session.results.count) answered · \(clock)"
+        context.status = "\(session.results.count) answered, \(clock)"
         context.progress = session.elapsedFraction
     }
 

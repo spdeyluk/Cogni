@@ -31,7 +31,7 @@ struct TestResultView: View {
         let rarity = Scoring.rarity(percentile: report.percentile)
         let band = Scoring.band(score: report.score)
         return VStack(alignment: .leading, spacing: 10) {
-            Eyebrow("\(report.batteryKind.name) · \(report.completedAt.shortDay) · \(report.minutes) min")
+            Eyebrow("\(report.batteryKind.name), \(report.completedAt.shortDay)")
             HStack(alignment: .center, spacing: 14) {
                 Text(verbatim: "\(report.score)")
                     .font(.labNumber)
@@ -39,7 +39,7 @@ struct TestResultView: View {
                     .monospacedDigit()
                 VStack(alignment: .leading, spacing: 3) {
                     Text(report.descriptor).font(.labHeading).foregroundStyle(.ink)
-                    Text("\(percentileText(report.percentile)) percentile · \(rarity.top ? "top" : "bottom") 1 in \(rarity.oneIn)")
+                    Text("\(percentileText(report.percentile)) percentile, \(rarity.top ? "top" : "bottom") 1 in \(rarity.oneIn)")
                         .font(.labSmall).foregroundStyle(.muted)
                 }
             }
@@ -94,7 +94,7 @@ struct TestResultView: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 1) {
                             Text(c.key.name).font(.labBody).foregroundStyle(.ink)
-                            Text("\(c.indices.map(\.short).joined(separator: " · ")) · 95% \(c.ciLow)–\(c.ciHigh)")
+                            Text("\(c.indices.map(\.short).joined(separator: ", ")), 95% \(c.ciLow)–\(c.ciHigh)")
                                 .font(.labSmall).foregroundStyle(.muted)
                         }
                         Spacer()
@@ -149,12 +149,12 @@ struct TestResultView: View {
     private func subtestDetail(_ s: SubtestResult, _ spec: SubtestSpec?) -> String {
         if let d = s.detail, spec?.isSpan == true {
             let parts = ["forward", "backward", "sequencing"].compactMap { k in d[k].map { "\(k) \(Int($0))" } }
-            return parts.isEmpty ? "No rounds completed" : parts.joined(separator: " · ")
+            return parts.isEmpty ? "No rounds completed" : parts.joined(separator: ", ")
         }
         if let d = s.detail, spec?.isSpeed == true {
-            return "\(Int(d["correct"] ?? 0)) right · \(Int(d["incorrect"] ?? 0)) wrong · net \(Int(d["net"] ?? 0))"
+            return "\(Int(d["correct"] ?? 0)) right, \(Int(d["incorrect"] ?? 0)) wrong, net \(Int(d["net"] ?? 0))"
         }
-        if let q = spec?.questions { return "\(s.answered) of \(q) answered\(s.partial ? " · partial" : "")" }
+        if let q = spec?.questions { return "\(s.answered) of \(q) answered\(s.partial ? ", partial" : "")" }
         return "\(s.answered) answered"
     }
 
