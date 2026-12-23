@@ -55,8 +55,7 @@ struct RelationalReasoningGame: ExerciseGame {
             }
             .animation(.easeOut(duration: 0.2), value: run.trialIndex)
 
-            RRTResultStrip(results: run.results, total: run.trialCount,
-                           current: run.phase == .done ? nil : run.results.count)
+            RRTResultStrip(results: run.results, total: run.plannedTrials, active: run.phase != .done)
 
             HStack(spacing: 14) {
                 answerButton(true)
@@ -73,6 +72,15 @@ struct RelationalReasoningGame: ExerciseGame {
         .task(id: run.phase) {
             context.status = run.status
             await run.drive { context.finish($0) }
+        }
+        // A session on the clock keeps the top bar's time left live. No
+        // progress line: it would sit right above the per-trial timer bar.
+        .task {
+            guard run.timeLimit != nil else { return }
+            while !Task.isCancelled {
+                context.status = run.status
+                try? await Task.sleep(for: .milliseconds(250))
+            }
         }
         .sensoryFeedback(trigger: run.results.count) { _, _ in
             guard let last = run.results.last else { return nil }
@@ -102,7 +110,11 @@ final class RRTRun {
         case done
     }
 
-    let trialCount: Int
+    /// Trials in the session; nil when it ends on the clock instead.
+    let plannedTrials: Int?
+    /// Seconds the session runs for; nil when it ends on a trial count.
+    let timeLimit: Double?
+    private var sessionStartedAt: Date?
     let autoplay: Bool
     private(set) var config: RRTConfig
     private(set) var phase: Phase = .ready
@@ -115,11 +127,13 @@ final class RRTRun {
     private(set) var frozenFraction: Double = 1
 
     init(settings: RRTSettings, minutes: Int?, autoplay: Bool) {
-        var config = settings.config(minutes: minutes)
-        // The robot keeps its run short enough for a quick screenshot.
+        var config = settings.config()
+        // The robot keeps its run short enough for a quick screenshot:
+        // 12 trials, or 30 seconds on the clock.
         if autoplay { config.trialCount = min(config.trialCount, 12) }
         self.config = config
-        trialCount = config.trialCount
+        timeLimit = settings.timeLimit(block: minutes).map { autoplay ? min($0, 30) : $0 }
+        plannedTrials = timeLimit == nil ? config.trialCount : nil
         self.autoplay = autoplay
     }
 
@@ -134,11 +148,27 @@ final class RRTRun {
         switch phase {
         case .ready: 0
         case .question(let i), .feedback(let i): i
-        case .done: trialCount - 1
+        case .done: max(0, results.count - 1)
         }
     }
 
-    var status: String { "\(trialIndex + 1) of \(trialCount)" }
+    /// Top bar: "3 of 12", or the time left when the session is on the clock.
+    var status: String {
+        guard let timeLimit else { return "\(trialIndex + 1) of \(plannedTrials ?? 0)" }
+        let left = Int((timeLimit - secondsElapsed).rounded(.up))
+        return String(format: "%d:%02d left", max(0, left) / 60, max(0, left) % 60)
+    }
+
+    private var secondsElapsed: Double {
+        sessionStartedAt.map { Date.now.timeIntervalSince($0) } ?? 0
+    }
+
+    /// A counted session ends after its last trial; a timed one ends with the
+    /// trial that was on screen when the clock ran out.
+    private func isLast(_ index: Int) -> Bool {
+        if let plannedTrials { return index + 1 >= plannedTrials }
+        return secondsElapsed >= (timeLimit ?? 0)
+    }
 
     func timerFraction(at date: Date) -> Double {
         guard isAsking, let trial else { return frozenFraction }
@@ -184,7 +214,7 @@ final class RRTRun {
         case .feedback(let index):
             try? await Task.sleep(for: .milliseconds(700))
             guard !Task.isCancelled, phase == .feedback(index) else { return }
-            if index + 1 >= trialCount {
+            if isLast(index) {
                 phase = .done
                 if let outcome = outcome() { finish(outcome) }
             } else {
@@ -202,6 +232,7 @@ final class RRTRun {
     }
 
     private func startTrial(_ index: Int) {
+        if sessionStartedAt == nil { sessionStartedAt = .now }
         trial = RRTEngine.generateTrial(config)
         picked = nil
         frozenFraction = 1
@@ -344,16 +375,26 @@ private struct RRTTimerBar: View {
 }
 
 /// .rrt-result-strip: one segment per trial, right or wrong as they land.
+/// A session on the clock has no total, so it shows the latest answers and
+/// the trial in play in a fixed number of segments.
 private struct RRTResultStrip: View {
     let results: [RRTResult]
-    let total: Int
-    let current: Int?
+    /// Planned trials; nil for a session on the clock.
+    let total: Int?
+    /// Whether a trial is still to be answered.
+    let active: Bool
+
+    private static let window = 12
 
     var body: some View {
-        let dense = total > 30
+        let slots = total ?? Self.window
+        let shown = total == nil ? Array(results.suffix(Self.window - 1)) : results
+        let current = active ? shown.count : nil
+        let right = results.filter(\.correct).count
+        let dense = slots > 30
         HStack(spacing: dense ? 2 : 4) {
-            ForEach(0..<total, id: \.self) { index in
-                let style = segment(index)
+            ForEach(0..<slots, id: \.self) { index in
+                let style = segment(index, shown: shown, current: current)
                 RoundedRectangle(cornerRadius: dense ? 2 : 3, style: .continuous)
                     .fill(style.fill)
                     .overlay {
@@ -367,12 +408,13 @@ private struct RRTResultStrip: View {
         .frame(maxWidth: .infinity)
         .animation(.easeOut(duration: 0.2), value: results.count)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(results.filter(\.correct).count) right, \(results.filter { !$0.correct }.count) wrong, \(total - results.count) to go")
+        .accessibilityLabel(total.map { "\(right) right, \(results.count - right) wrong, \($0 - results.count) to go" }
+                            ?? "\(right) right, \(results.count - right) wrong")
     }
 
-    private func segment(_ index: Int) -> (fill: Color, stroke: Color) {
-        if index < results.count {
-            let tint = results[index].correct ? RRTPalette.good : RRTPalette.bad
+    private func segment(_ index: Int, shown: [RRTResult], current: Int?) -> (fill: Color, stroke: Color) {
+        if index < shown.count {
+            let tint = shown[index].correct ? RRTPalette.good : RRTPalette.bad
             return (tint.opacity(0.18), tint)
         }
         if index == current { return (.cogniLine, .cogniMuted) }

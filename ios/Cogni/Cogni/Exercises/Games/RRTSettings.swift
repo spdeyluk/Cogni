@@ -5,6 +5,8 @@ import SwiftUI
 // calm card list. Choices persist under "ex.rrt.*".
 
 enum RRTKeys {
+    static let lengthMode = "ex.rrt.lengthMode"
+    static let trials = "ex.rrt.trials"
     static let minutes = "ex.rrt.minutes"
     static let premises = "ex.rrt.premises"
     static let timerOn = "ex.rrt.timerOn"
@@ -17,14 +19,28 @@ enum RRTKeys {
     static let showAdvanced = "ex.rrt.showAdvanced"
 }
 
+/// How a session's length is set: a number of trials, or a real clock.
+/// One or the other, never both (owner, 2026-12-23: "12 trials is not 6
+/// minutes"). The site turns minutes into a trial count at one trial per
+/// timer length, which overstates the time for anyone who answers early.
+enum RRTLength: String, CaseIterable, Identifiable {
+    case trials, minutes
+
+    var id: String { rawValue }
+    var title: String { rawValue.capitalized }
+}
+
 /// The saved settings, read once when a run starts.
 struct RRTSettings {
     // Defaults: the sheet opens on Medium, the site's highlighted level, and
-    // the site's 6-minute session (12 trials at 30 s).
+    // the site's default session of 12 trials.
+    static let defaultTrials = 12
     static let defaultMinutes = 6
     static let defaultVocabularies = RRTVocabulary.meaningful.rawValue
     static let defaultModes = "\(RRTMode.distinction.rawValue),\(RRTMode.linear.rawValue)"
 
+    var lengthMode = RRTLength.trials
+    var trials = defaultTrials
     var minutes = defaultMinutes
     var premises = 2
     var timerOn = true
@@ -43,6 +59,8 @@ struct RRTSettings {
         func bool(_ key: String, _ fallback: Bool) -> Bool {
             defaults.object(forKey: key) == nil ? fallback : defaults.bool(forKey: key)
         }
+        s.lengthMode = RRTLength(rawValue: defaults.string(forKey: RRTKeys.lengthMode) ?? "") ?? .trials
+        s.trials = min(max(int(RRTKeys.trials, defaultTrials), 1), 60)
         s.minutes = min(max(int(RRTKeys.minutes, defaultMinutes), 1), 30)
         s.premises = min(max(int(RRTKeys.premises, 2), 2), 6)
         s.timerOn = bool(RRTKeys.timerOn, true)
@@ -74,18 +92,18 @@ struct RRTSettings {
         T.allCases.filter { values.contains($0) }.map(\.rawValue).joined(separator: ",")
     }
 
-    /// updateRrtTrialCountFromSessionTime: minutes over seconds per trial
-    /// (the timer, or 30 s when it is off), 1...60.
-    static func trialCount(minutes: Double, timerOn: Bool, timerSeconds: Int) -> Int {
-        let perTrial = timerOn ? Double(min(max(timerSeconds, 5), 90)) : 30
-        return min(max(Int((minutes * 60 / perTrial).rounded()), 1), 60)
+    /// Seconds a run lasts when it ends on the clock; nil when it ends on a
+    /// trial count. A playlist block always runs for its own minutes.
+    func timeLimit(block blockMinutes: Int?) -> Double? {
+        if let blockMinutes { return Double(blockMinutes) * 60 }
+        return lengthMode == .minutes ? Double(minutes) * 60 : nil
     }
 
-    /// readRrtConfig for a run. `minutes` is a playlist block's length.
-    func config(minutes blockMinutes: Int?) -> RRTConfig {
+    /// readRrtConfig for a run.
+    func config() -> RRTConfig {
         var config = RRTConfig()
         config.premiseCount = premises
-        config.trialCount = RRTSettings.trialCount(minutes: Double(blockMinutes ?? minutes), timerOn: timerOn, timerSeconds: timerSeconds)
+        config.trialCount = trials
         config.timerEnabled = timerOn
         config.timerSeconds = timerSeconds
         config.vocabularies = vocabularies
@@ -148,6 +166,8 @@ enum RRTDifficulty: String, CaseIterable, Identifiable {
 struct RRTSetupView: View {
     let begin: () -> Void
 
+    @AppStorage(RRTKeys.lengthMode) private var lengthModeRaw = RRTLength.trials.rawValue
+    @AppStorage(RRTKeys.trials) private var trials = RRTSettings.defaultTrials
     @AppStorage(RRTKeys.minutes) private var minutes = RRTSettings.defaultMinutes
     @AppStorage(RRTKeys.premises) private var premises = 2
     @AppStorage(RRTKeys.timerOn) private var timerOn = true
@@ -162,7 +182,7 @@ struct RRTSetupView: View {
 
     private var vocabularies: [RRTVocabulary] { RRTSettings.vocabularies(from: vocabulariesRaw) }
     private var modes: Set<RRTMode> { RRTSettings.modes(from: modesRaw) }
-    private var trials: Int { RRTSettings.trialCount(minutes: Double(minutes), timerOn: timerOn, timerSeconds: timerSeconds) }
+    private var lengthMode: RRTLength { RRTLength(rawValue: lengthModeRaw) ?? .trials }
 
     /// The preset the current settings match exactly, if any.
     private var preset: RRTDifficulty? {
@@ -206,11 +226,32 @@ struct RRTSetupView: View {
                 }
 
                 RRTSection("Session") {
-                    RRTStepperRow(title: "Length", detail: "\(trials) trials",
-                                  value: "\(minutes) min",
-                                  canDecrement: minutes > 1, canIncrement: minutes < 30,
-                                  decrement: { tap { minutes = Self.step(minutes, down: true, stops: Self.minuteStops) } },
-                                  increment: { tap { minutes = Self.step(minutes, down: false, stops: Self.minuteStops) } })
+                    // Length is a trial count or a real clock, picked here.
+                    HStack(spacing: 8) {
+                        ForEach(RRTLength.allCases) { mode in
+                            Button { tap { lengthModeRaw = mode.rawValue } } label: {
+                                Text(mode.title).frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(RRTSegmentStyle(selected: lengthMode == mode))
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 16)
+                    .padding(.bottom, 4)
+                    if lengthMode == .trials {
+                        RRTStepperRow(title: "Length", detail: nil,
+                                      value: "\(trials) trials",
+                                      canDecrement: trials > Self.trialStops[0],
+                                      canIncrement: trials < Self.trialStops[Self.trialStops.count - 1],
+                                      decrement: { tap { trials = Self.step(trials, down: true, stops: Self.trialStops) } },
+                                      increment: { tap { trials = Self.step(trials, down: false, stops: Self.trialStops) } })
+                    } else {
+                        RRTStepperRow(title: "Length", detail: nil,
+                                      value: "\(minutes) min",
+                                      canDecrement: minutes > 1, canIncrement: minutes < 30,
+                                      decrement: { tap { minutes = Self.step(minutes, down: true, stops: Self.minuteStops) } },
+                                      increment: { tap { minutes = Self.step(minutes, down: false, stops: Self.minuteStops) } })
+                    }
                     RRTRowDivider()
                     RRTToggleRow(title: "Timer per trial",
                                  detail: timerOn ? "Running out counts as a miss" : "Take as long as you need",
@@ -370,6 +411,7 @@ struct RRTSetupView: View {
     // The site's 5 / 10 / 15 min presets sit on this ladder; the custom field
     // becomes the in-between stops.
     private static let minuteStops = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30]
+    private static let trialStops = [5, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60]
 
     private static func step(_ value: Int, down: Bool, stops: [Int]) -> Int {
         if down { return stops.last { $0 < value } ?? stops[0] }
