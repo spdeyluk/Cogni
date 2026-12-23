@@ -356,18 +356,21 @@ struct ChipButtonStyle: ButtonStyle {
     }
 }
 
-/// The brain-age placeholder: blurred digits that each roll on their own,
-/// loosely, like a reel settling (owner, 2026-12-19: "individual animations
-/// but just clean and smooth", then "now its too robotic"). Each digit waits
-/// an uneven time, then glides one to three places, easing in and out with no
-/// overshoot, so it stops dead on the digit (2026-12-23: the ease-out-back
-/// settle read as digits "weirdly falling in place"). The waits and spins come from a
-/// fixed pseudo-random schedule per digit, so the motion is irregular but the
-/// same on every screen. Soft top and bottom edges. Drawn frame by frame from
-/// the clock, so no SwiftUI animation transaction can leak into the layout.
-/// (Tried and dropped the same day: a stepped crossfade, constant-speed
-/// odometer columns, a crossfade morph, a whole-number reel, evenly timed
-/// per-digit steps.)
+/// The brain-age placeholder: blurred digits that each roll on their own
+/// (owner, 2026-12-19: "individual animations but just clean and smooth").
+/// The motion is the site's reel (lab.css bm-roll): one place at a time, a
+/// slow move of about a second on its ease-in-out curve, then a short hold.
+/// What differs from the site is that the two digits keep their own time:
+/// the ones turn steadily, the tens less often, and every hold and move is a
+/// little different, from a fixed pseudo-random schedule per digit so every
+/// screen matches. The digits are in a shuffled order so it never counts up.
+/// Soft top and bottom edges. Drawn frame by frame from the clock, so no
+/// SwiftUI animation transaction can leak into the layout.
+/// Tried and dropped: a stepped crossfade, constant-speed odometer columns,
+/// a crossfade morph, a whole-number reel, evenly timed per-digit steps
+/// ("too robotic"), quick spins of 1-5 places that overshot ("weirdly fall in
+/// place"), the same without overshoot ("still too stiff": short fast moves
+/// between long rests).
 struct RollingDigits: View {
     var size: CGFloat
     var blur: CGFloat = 7
@@ -375,8 +378,7 @@ struct RollingDigits: View {
 
     private struct Move {
         let rest: Double     // seconds still before moving
-        let slide: Double    // seconds moving
-        let travel: Int      // places rolled
+        let slide: Double    // seconds moving one place
     }
 
     private struct Reel {
@@ -384,25 +386,22 @@ struct RollingDigits: View {
         let moves: [Move]
         let delay: Double
         let cycle: Double    // seconds for all moves
-        let cycleTravel: Int // places for all moves
 
-        init(digits: [Int], seed: UInt64, rest: ClosedRange<Double>, travels: [Int], delay: Double) {
+        init(digits: [Int], seed: UInt64, rest: ClosedRange<Double>, slide: ClosedRange<Double>, delay: Double) {
             var x = seed
             func next() -> Double {             // LCG, fixed so every screen matches
                 x = x &* 6364136223846793005 &+ 1442695040888963407
                 return Double(x >> 11) / Double(1 << 53)
             }
             var list: [Move] = []
-            for _ in 0..<24 {
-                let travel = travels[Int(next() * Double(travels.count))]
-                let wait = rest.lowerBound + next() * (rest.upperBound - rest.lowerBound)
-                list.append(Move(rest: wait, slide: 0.42 + 0.13 * Double(travel), travel: travel))
+            for _ in 0..<(digits.count * 3) {   // a whole number of turns, so it loops cleanly
+                list.append(Move(rest: rest.lowerBound + next() * (rest.upperBound - rest.lowerBound),
+                                 slide: slide.lowerBound + next() * (slide.upperBound - slide.lowerBound)))
             }
             self.digits = digits
             self.moves = list
             self.delay = delay
             self.cycle = list.reduce(0) { $0 + $1.rest + $1.slide }
-            self.cycleTravel = list.reduce(0) { $0 + $1.travel }
         }
 
         /// Rolled position (in places) at time t.
@@ -410,30 +409,41 @@ struct RollingDigits: View {
             let shifted = t + delay
             let loops = (shifted / cycle).rounded(.down)
             var into = shifted - loops * cycle
-            var pos = loops * Double(cycleTravel)
+            var pos = loops * Double(moves.count)
             for m in moves {
                 if into < m.rest { return pos }
                 into -= m.rest
-                if into < m.slide {
-                    return pos + Double(m.travel) * RollingDigits.glide(into / m.slide)
-                }
+                if into < m.slide { return pos + RollingDigits.ease(into / m.slide) }
                 into -= m.slide
-                pos += Double(m.travel)
+                pos += 1
             }
             return pos
         }
     }
 
-    // Tens 2-5 and ones 0-9 keep the teaser between 20 and 59. Single places
-    // are weighted by repeating them in `travels`.
+    // Tens 2-5 and ones 0-9 keep the teaser between 20 and 59. The site holds
+    // 0.42 s and moves for 0.98 s; the ranges sit around those.
     private static let reels = [
-        Reel(digits: [2, 3, 4, 5], seed: 0x5EED_0001, rest: 1.3...3.4, travels: [1, 1, 1, 2], delay: 0.7),
-        Reel(digits: Array(0...9), seed: 0x5EED_0002, rest: 0.35...1.5, travels: [1, 1, 1, 2, 2, 3], delay: 0),
+        Reel(digits: [2, 4, 3, 5], seed: 0x5EED_0001, rest: 1.1...2.6, slide: 1.1...1.35, delay: 0.9),
+        Reel(digits: [7, 1, 9, 4, 6, 2, 8, 3, 0, 5], seed: 0x5EED_0002, rest: 0.3...0.8, slide: 0.9...1.1, delay: 0),
     ]
 
-    /// Soft start, soft stop, never past the target (smootherstep).
-    static func glide(_ p: Double) -> Double {
-        p * p * p * (p * (p * 6 - 15) + 10)
+    /// The site's curve, cubic-bezier(0.45, 0, 0.55, 1): a gentle ease in and
+    /// out. Solved for the curve parameter by Newton's method, then read off y.
+    static func ease(_ p: Double) -> Double {
+        let x1 = 0.45, x2 = 0.55, y1 = 0.0, y2 = 1.0
+        func bez(_ u: Double, _ a: Double, _ b: Double) -> Double {
+            let v = 1 - u
+            return 3 * v * v * u * a + 3 * v * u * u * b + u * u * u
+        }
+        var u = p
+        for _ in 0..<5 {
+            let v = 1 - u
+            let dx = 3 * v * v * x1 + 6 * v * u * (x2 - x1) + 3 * u * u * (1 - x2)
+            guard abs(dx) > 1e-6 else { break }
+            u -= (bez(u, x1, x2) - p) / dx
+        }
+        return bez(min(max(u, 0), 1), y1, y2)
     }
 
     var body: some View {

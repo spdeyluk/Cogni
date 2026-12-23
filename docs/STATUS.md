@@ -410,3 +410,4 @@ Newest first inside each section. Dates are absolute.
   - Buttons pinned to the bottom of full screens sit 28pt above the safe area (`CogniLayout.bottomBar`), was 12.
   - Screen Time: a failed authorization now says why (`ScreenTimeModel.explain`); in the simulator it says locking only works on a real iPhone.
   - OPEN: owner dislikes white primary buttons (site + app) and the My brain tab icon; options sheet shown, awaiting a pick.
+- 2026-12-23: RollingDigits settled (owner: "yes now its clean"): the site's reel motion per digit (one place at a time, ~1 s move on cubic-bezier(0.45,0,0.55,1), short hold), each digit on its own slightly uneven schedule, digits in shuffled order. Do not go back to quick multi-place spins or overshoot.
