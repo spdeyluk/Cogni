@@ -176,7 +176,7 @@ struct ExercisePlayer: View {
             } label: { Text("Start").frame(maxWidth: .infinity) }
             .buttonStyle(.cogniPill)
             .padding(.horizontal, 20)
-            .padding(.bottom, 12)
+            .padding(.bottom, CogniLayout.bottomBar)
             .background(Color.cogniScreen)
         }
     }
@@ -442,7 +442,7 @@ struct ExerciseResultView: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.horizontal, 20)
-            .padding(.bottom, 12)
+            .padding(.bottom, CogniLayout.bottomBar)
             .background(Color.cogniScreen)
         }
     }

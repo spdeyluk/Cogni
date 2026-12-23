@@ -190,7 +190,8 @@ private struct BriefView: View {
             Button { session.begin() } label: { Text("Begin").frame(maxWidth: .infinity) }
                 .buttonStyle(.cogniPill)
                 .padding(.horizontal, 20)
-                .padding(.vertical, 12)
+                .padding(.top, 12)
+                .padding(.bottom, CogniLayout.bottomBar)
                 .background(.screen)
         }
     }

@@ -38,6 +38,20 @@ extension Color {
     nonisolated static var cogniCard: Color { dynamic(light: ui(239, 240, 243), dark: ui(30, 30, 30)) }
     nonisolated static var cogniRaised: Color { dynamic(light: ui(228, 230, 235), dark: ui(40, 40, 40)) }
     nonisolated static var cogniLine: Color { dynamic(light: ui(220, 222, 228), dark: ui(48, 48, 48)) }
+    /// A switch that is on. The accent is near-white in dark mode, which made
+    /// an on switch a white knob on a white track (owner, 2026-12-23).
+    nonisolated static var cogniSwitch: Color { dynamic(light: ui(80, 92, 122), dark: ui(98, 112, 156)) }
+    /// The darker strip at the bottom of a site-style card (lab.css .opp-foot).
+    nonisolated static var cogniFoot: Color { dynamic(light: ui(231, 233, 238), dark: ui(36, 36, 36)) }
+    /// The travelling-light border's stops (lab.css --bm-ring), rest colour first.
+    nonisolated static var glowRing: [Color] {
+        [dynamic(light: ui(214, 217, 224), dark: ui(50, 53, 60)),
+         dynamic(light: ui(170, 178, 200), dark: ui(86, 96, 121)),
+         dynamic(light: ui(110, 122, 153), dark: ui(163, 174, 203)),
+         dynamic(light: ui(52, 62, 92), dark: ui(239, 240, 243)),
+         dynamic(light: ui(124, 108, 214), dark: ui(184, 174, 232)),
+         dynamic(light: ui(176, 170, 214), dark: ui(94, 88, 128))]
+    }
     nonisolated static var cogniInk: Color { dynamic(light: ui(14, 16, 20), dark: ui(239, 240, 243)) }
     nonisolated static var cogniInkStrong: Color { dynamic(light: ui(21, 37, 78), dark: ui(239, 240, 243)) }
     nonisolated static var cogniMuted: Color { dynamic(light: ui(115, 124, 149), dark: ui(150, 157, 175)) }
@@ -80,6 +94,14 @@ enum LabAppearance {
     }
 }
 
+// MARK: - Layout
+
+enum CogniLayout {
+    /// Space under a button pinned to the bottom of a full screen, above the
+    /// home indicator's safe area. 12 sat too low (owner, 2026-12-23).
+    static let bottomBar: CGFloat = 28
+}
+
 // MARK: - Card
 //
 // A kled card: light grey surface on the off-white page, 16pt continuous
@@ -97,6 +119,55 @@ struct CogniCard: ViewModifier {
 extension View {
     func cogniCard(padding: CGFloat = 18) -> some View {
         modifier(CogniCard(padding: padding))
+    }
+
+    func cogniGlowCard(padding: CGFloat = 18) -> some View {
+        modifier(GlowRingCard(padding: padding))
+    }
+}
+
+// The site's measurement box (lab.css .brain-measure; owner, 2026-12-23: "the
+// same styling as this box on the site"): a 1.5pt ring painted with a conic
+// gradient that turns once every 6 s, so one soft light travels around a grey
+// hairline, and the same gradient blurred behind it as a halo. Drawn from the
+// clock; under Reduce Motion the light rests at the bottom edge.
+struct GlowRingCard: ViewModifier {
+    var padding: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private static let period = 6.0
+
+    private func ring(at date: Date) -> AngularGradient {
+        let turn = reduceMotion ? 0.26
+            : date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: Self.period) / Self.period
+        let c = Color.glowRing
+        // CSS conic gradients start at 12 o'clock, SwiftUI's at 3 o'clock.
+        return AngularGradient(stops: [
+            .init(color: c[0], location: 0),
+            .init(color: c[0], location: 100.0 / 360),
+            .init(color: c[1], location: 160.0 / 360),
+            .init(color: c[2], location: 215.0 / 360),
+            .init(color: c[3], location: 255.0 / 360),
+            .init(color: c[4], location: 290.0 / 360),
+            .init(color: c[5], location: 330.0 / 360),
+            .init(color: c[0], location: 1),
+        ], center: .center, angle: .degrees(turn * 360 - 90))
+    }
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+        content
+            .padding(padding)
+            .background {
+                TimelineView(.animation(minimumInterval: 1.0 / 60, paused: reduceMotion)) { context in
+                    let ring = ring(at: context.date)
+                    ZStack {
+                        shape.fill(ring).blur(radius: 16).opacity(0.3)
+                        shape.fill(Color.cogniCard)
+                        shape.strokeBorder(ring, lineWidth: 1.5)
+                    }
+                }
+            }
     }
 }
 

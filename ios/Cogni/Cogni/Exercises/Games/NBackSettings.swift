@@ -182,7 +182,7 @@ struct NBackSetupView: View {
             Button(action: begin) { Text("Start").frame(maxWidth: .infinity) }
                 .buttonStyle(.cogniPill)
                 .padding(.horizontal, 20)
-                .padding(.bottom, 12)
+                .padding(.bottom, CogniLayout.bottomBar)
                 .background(Color.cogniScreen)
         }
         .sensoryFeedback(.selection, trigger: hapticSignature)
@@ -397,7 +397,7 @@ struct NBackSetupView: View {
                 Text("Moves the level after each finished round.").font(.labSmall).foregroundStyle(.muted)
             }
         }
-        .tint(.cogniAccent)
+        .tint(.cogniSwitch)
         if autoProgression {
             NBackSliderRow(title: "Move up at", value: "\(advanceThreshold)%",
                            number: $advanceThreshold, range: 55...100, step: 1, caption: nil)

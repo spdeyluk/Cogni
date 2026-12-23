@@ -92,9 +92,32 @@ final class ScreenTimeModel {
             problem = nil
         } catch {
             authorized = false
-            problem = "Screen Time access wasn't given. Turn it on in Settings › Screen Time, then try again."
+            problem = Self.explain(error)
         }
         return authorized
+    }
+
+    /// Why access failed, in plain words. The simulator can never grant it
+    /// (owner, 2026-12-23: "weird i have the setting enabled", on the simulator).
+    private static func explain(_ error: Error) -> String {
+        #if targetEnvironment(simulator)
+        return "Locking apps doesn't work in the simulator. Run Cogni on your iPhone to set it up."
+        #else
+        switch error as? FamilyControlsError {
+        case .authorizationCanceled:
+            return "You didn't allow Screen Time access. Tap Choose apps to try again."
+        case .restricted:
+            return "Screen Time is restricted on this iPhone, so Cogni can't lock apps here."
+        case .authorizationConflict:
+            return "Another app already manages Screen Time on this iPhone. Turn that off first."
+        case .networkError:
+            return "Couldn't reach Apple to confirm. Check your connection and try again."
+        case .invalidAccountType, .authenticationMethodUnavailable:
+            return "Screen Time needs this iPhone signed in to iCloud with a passcode set."
+        default:
+            return "Screen Time access wasn't given. Turn it on in Settings › Screen Time, then try again."
+        }
+        #endif
     }
 
     /// Saves the picked apps and locks them right away (ends any unlock).

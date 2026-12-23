@@ -85,10 +85,10 @@ private struct BrainOverview: View {
 }
 
 // The person and their three numbers: a quiet header row, then one strip of
-// stats. IQ joins once measured.
+// stats. IQ joins once measured. Editing the name lives behind the top-right
+// icon only (Settings › profile row; owner, 2026-12-23).
 private struct ProfileHero: View {
     @Environment(AppModel.self) private var model
-    @State private var editing = false
 
     var body: some View {
         VStack(spacing: 14) {
@@ -106,8 +106,6 @@ private struct ProfileHero: View {
                     Text("@\(model.handle)").font(.subheadline).foregroundStyle(.muted)
                 }
                 Spacer(minLength: 8)
-                Button("Edit") { editing = true }
-                    .buttonStyle(.cogniQuiet(.compact))
             }
             HStack(spacing: 0) {
                 if let latest = model.latest {
@@ -125,7 +123,6 @@ private struct ProfileHero: View {
             .background(Color.cogniCard, in: .rect(cornerRadius: 16, style: .continuous))
         }
         .padding(.top, 4)
-        .sheet(isPresented: $editing) { EditProfileSheet() }
     }
 
     private var divider: some View {
@@ -193,47 +190,10 @@ private struct FirstTrainingCard: View {
     }
 }
 
-private struct EditProfileSheet: View {
-    @Environment(AppModel.self) private var model
-    @Environment(\.dismiss) private var dismiss
-    @State private var name = ""
-    @State private var handle = ""
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    TextField("Display name", text: $name)
-                        .textContentType(.name)
-                    TextField("Username", text: $handle)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                } footer: {
-                    Text("Shown on your profile.")
-                }
-            }
-            .navigationTitle("Edit profile")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
-                        let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
-                        let h = handle.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "@", with: "")
-                        if !n.isEmpty { model.displayName = n }
-                        if !h.isEmpty { model.handle = h.lowercased() }
-                        dismiss()
-                    }
-                }
-            }
-            .onAppear { name = model.displayName; handle = model.handle }
-        }
-        .presentationDetents([.medium])
-    }
-}
-
 // Brain age: blurred and rolling until a measurement and the age band exist
-// (renderBrainPromo).
+// (renderBrainPromo). Laid out as the site's box is on a phone: the tile and
+// the copy side by side, the button full width under them, inside the
+// travelling-light border.
 private struct BrainAgeCard: View {
     @Environment(AppModel.self) private var model
     var onMeasure: () -> Void
@@ -241,32 +201,39 @@ private struct BrainAgeCard: View {
     var body: some View {
         let estimate = model.brainAge
         let tested = model.latest != nil
-        HStack(alignment: .top, spacing: 14) {
-            VStack(spacing: 4) {
-                Text("Brain age").font(.caption2).foregroundStyle(.muted)
-                if let estimate {
-                    Text(verbatim: "\(estimate.age)").font(.system(size: 30).monospacedDigit())
-                } else {
-                    RollingDigits(size: 30, blur: 6.6)
+        VStack(spacing: 14) {
+            HStack(alignment: .center, spacing: 14) {
+                VStack(spacing: 4) {
+                    Text("Brain age").font(.caption.weight(.medium)).foregroundStyle(.muted)
+                    if let estimate {
+                        Text(verbatim: "\(estimate.age)").font(.system(size: 32, weight: .medium).monospacedDigit())
+                    } else {
+                        RollingDigits(size: 32, blur: 6.6)
+                    }
                 }
-            }
-            .frame(width: 84, height: 84)
-            .background(.raised, in: .rect(cornerRadius: 14, style: .continuous))
+                .frame(width: 88, height: 84)
+                .background(Color.cogniFoot, in: .rect(cornerRadius: 12, style: .continuous))
 
-            VStack(alignment: .leading, spacing: 6) {
-                Eyebrow("Cognitive measurement")
-                Text(title(estimate, tested: tested)).font(.labHeading)
-                Text(copy(estimate, tested: tested))
-                    .font(.subheadline)
-                    .foregroundStyle(.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                Button(estimate == nil ? "Reveal my brain age" : "Measure again", action: onMeasure)
-                    .buttonStyle(.cogniPill(.compact))
-                    .padding(.top, 4)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Cognitive measurement")
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(.muted)
+                    Text(title(estimate, tested: tested))
+                        .font(.system(size: 19, weight: .medium))
+                        .foregroundStyle(.ink)
+                    Text(copy(estimate, tested: tested))
+                        .font(.subheadline)
+                        .foregroundStyle(.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
             }
-            Spacer(minLength: 0)
+            Button(action: onMeasure) {
+                Text(estimate == nil ? "Reveal my brain age" : "Measure again").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.cogniPill)
         }
-        .cogniCard()
+        .cogniGlowCard(padding: 16)
     }
 
     private func title(_ e: BrainAge.Estimate?, tested: Bool) -> String {

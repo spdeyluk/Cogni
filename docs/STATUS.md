@@ -403,3 +403,10 @@ Newest first inside each section. Dates are absolute.
 - 2026-12-21: Home's Recommended list removed (owner: "i dont rlly want this in the home page"). homeRecommendedIds still picks the ring's Start exercise. Home now fits one screen: ring, Start, shop.
 - 2026-12-21: Home's Start N-Back button removed too (owner: "i dont want the n back thing there"); homeRecommendedIds no longer used on iOS. Home = ring + shop (+ retest card when due).
 - 2026-12-23: RollingDigits no longer overshoots: each digit eases in and out (smootherstep) and stops dead on the number, max 3 places per spin (owner: digits "weirdly fall in place"). Blur up 10% (Home 7.7, My brain 6.6). Shop eyebrow is now "Get screen time".
+- 2026-12-23 (iOS, owner feedback round):
+  - Exercises: cards now copy the site's `.opp-card` (one full-width column: colour-tile category tags, name, one-line blurb, darker foot with the four-pill tier meter + tier name; no minutes). `CategoryTag` + `TierBars` are the shared pieces. The chip row fades at whichever end has more to scroll. Playlist cards lost their row of exercise icons and the clock glyph.
+  - My brain: the brain-age box uses the site's travelling-light border + halo (`.cogniGlowCard()`, Theme.swift `GlowRingCard`) and the site's phone layout (tile + copy, full-width button). The Edit button left the header; name/username are edited only via the top-right icon › profile row (`EditProfilePage` in SettingsView.swift).
+  - Switches use `Color.cogniSwitch` (slate): the near-white accent made an on switch white on white.
+  - Buttons pinned to the bottom of full screens sit 28pt above the safe area (`CogniLayout.bottomBar`), was 12.
+  - Screen Time: a failed authorization now says why (`ScreenTimeModel.explain`); in the simulator it says locking only works on a real iPhone.
+  - OPEN: owner dislikes white primary buttons (site + app) and the My brain tab icon; options sheet shown, awaiting a pick.

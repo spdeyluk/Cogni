@@ -238,7 +238,7 @@ struct ICTSetupView: View {
                             CCTSettingRow(title: "Soft deadline", detail: "A right answer after it counts as too slow.") {
                                 Toggle("Soft deadline", isOn: $softDeadlineEnabled)
                                     .labelsHidden()
-                                    .tint(.cogniAccent)
+                                    .tint(.cogniSwitch)
                             }
                             CCTRowDivider()
                             CCTSettingRow(title: "Deadline") {

@@ -148,7 +148,7 @@ struct CCTSetupView: View {
                             CCTSettingRow(title: "Adaptive interval", detail: "Speeds up when you're right, slows when you're not.") {
                                 Toggle("Adaptive interval", isOn: $adaptive)
                                     .labelsHidden()
-                                    .tint(.cogniAccent)
+                                    .tint(.cogniSwitch)
                             }
                             CCTRowDivider()
                             CCTSettingRow(title: "Correct step", detail: "Faster after a right answer.") {

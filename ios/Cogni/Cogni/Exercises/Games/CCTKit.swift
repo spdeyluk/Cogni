@@ -399,7 +399,7 @@ struct CCTStartBar: View {
         }
         .padding(.horizontal, 20)
         .padding(.top, 10)
-        .padding(.bottom, 12)
+        .padding(.bottom, CogniLayout.bottomBar)
         .background(Color.cogniScreen)
     }
 }

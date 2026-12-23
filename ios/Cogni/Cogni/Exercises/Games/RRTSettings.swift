@@ -263,7 +263,7 @@ struct RRTSetupView: View {
                 .buttonStyle(.cogniPill)
                 .padding(.horizontal, 20)
                 .padding(.top, 8)
-                .padding(.bottom, 12)
+                .padding(.bottom, CogniLayout.bottomBar)
                 .background(Color.cogniScreen)
         }
         .sensoryFeedback(.selection, trigger: taps)
@@ -485,7 +485,7 @@ private struct RRTToggleRow: View {
         Toggle(isOn: $isOn) {
             RRTRowLabel(title: title, detail: detail)
         }
-        .tint(Color.cogniAccent)
+        .tint(Color.cogniSwitch)
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
         .frame(minHeight: 60)

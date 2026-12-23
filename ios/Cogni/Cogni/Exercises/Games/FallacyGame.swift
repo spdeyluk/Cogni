@@ -93,7 +93,7 @@ struct FallacyGame: ExerciseGame {
                 .buttonStyle(.cogniPill)
                 .padding(.horizontal, 20)
                 .padding(.top, 8)
-                .padding(.bottom, 12)
+                .padding(.bottom, CogniLayout.bottomBar)
                 .frame(maxWidth: 560)
                 .frame(maxWidth: .infinity)
                 .background(Color.cogniScreen)
@@ -267,7 +267,7 @@ struct FallacySetupView: View {
             Button(action: begin) { Text("Start").frame(maxWidth: .infinity) }
                 .buttonStyle(.cogniPill)
                 .padding(.horizontal, 20)
-                .padding(.bottom, 12)
+                .padding(.bottom, CogniLayout.bottomBar)
                 .background(Color.cogniScreen)
         }
         .sensoryFeedback(.selection, trigger: difficulty)

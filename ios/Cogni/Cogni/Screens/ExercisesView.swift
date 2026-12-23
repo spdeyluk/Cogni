@@ -46,7 +46,9 @@ private struct ExerciseLibrary: View {
     // `-exercise <id>` opens that exercise's sheet (screenshots).
     @State private var selected: Exercise? = AppModel.exercise(UserDefaults.standard.string(forKey: "exercise") ?? "")
     @State private var category: ExerciseCategory = .all
-    private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+    // The chip row fades out at whichever end has more to scroll to.
+    @State private var chipsAtStart = true
+    @State private var chipsAtEnd = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -62,8 +64,28 @@ private struct ExerciseLibrary: View {
                 .padding(.horizontal, 16)
             }
             .scrollIndicators(.hidden)
+            .onScrollGeometryChange(for: [Bool].self) { g in
+                [g.contentOffset.x <= 4, g.contentOffset.x >= g.contentSize.width - g.containerSize.width - 4]
+            } action: { _, ends in
+                withAnimation(.easeOut(duration: 0.2)) {
+                    chipsAtStart = ends[0]
+                    chipsAtEnd = ends[1]
+                }
+            }
+            .mask {
+                HStack(spacing: 0) {
+                    LinearGradient(colors: [.black.opacity(chipsAtStart ? 1 : 0), .black],
+                                   startPoint: .leading, endPoint: .trailing)
+                        .frame(width: 40)
+                    Color.black
+                    LinearGradient(colors: [.black, .black.opacity(chipsAtEnd ? 1 : 0)],
+                                   startPoint: .leading, endPoint: .trailing)
+                        .frame(width: 64)
+                }
+            }
             .padding(.horizontal, -16)
-            LazyVGrid(columns: columns, spacing: 12) {
+            // One column of full-width cards, like the site on a phone.
+            LazyVStack(spacing: 12) {
                 ForEach(AppModel.exercises.filter(category.includes)) { exercise in
                     ExerciseCard(exercise: exercise, locked: !exercise.free && !model.hasPass) { selected = exercise }
                 }
@@ -77,37 +99,106 @@ private struct ExerciseLibrary: View {
     }
 }
 
+// One exercise as the site draws it (lab.css .opp-card; owner, 2026-12-23:
+// "the exercise boxes could match more to the sites one"): the category tags
+// with their small colour tiles, the name, one line of what it is, then a
+// darker foot with the four-bar tier meter and the tier's name. No minutes
+// (owner, 2026-12-21).
 private struct ExerciseCard: View {
     let exercise: Exercise
     let locked: Bool
     var onOpen: () -> Void
 
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
         Button(action: onOpen) {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    ExerciseTile(symbol: exercise.symbol, locked: locked, size: 40)
-                    Spacer()
-                    if locked {
-                        Image(systemName: "lock.fill")
-                            .font(.caption.weight(.medium))
-                            .foregroundStyle(.muted)
+            VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: 10) {
+                        ForEach(Array(exercise.tags.enumerated()), id: \.offset) { index, tag in
+                            if index > 0 {
+                                Capsule().fill(Color.cogniLine).frame(width: 2, height: 14)
+                            }
+                            CategoryTag(name: tag)
+                        }
+                        Spacer(minLength: 0)
+                        if locked {
+                            Image(systemName: "lock.fill")
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(.muted)
+                        }
                     }
-                }
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(exercise.tags.joined(separator: " · "))
-                        .font(.caption2)
-                        .foregroundStyle(.muted)
                     Text(exercise.name)
-                        .font(.subheadline.weight(.medium))
-                        .lineLimit(2, reservesSpace: true)
-                        .multilineTextAlignment(.leading)
+                        .font(.system(size: 18, weight: .medium))
+                        .foregroundStyle(.ink)
+                        .padding(.top, 26)
+                    Text(exercise.blurb)
+                        .font(.subheadline)
+                        .foregroundStyle(.faint)
+                        .lineLimit(1)
+                        .padding(.top, 6)
                 }
+                .padding(18)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                HStack(spacing: 10) {
+                    TierBars(lit: exercise.tier.bars)
+                    Text(exercise.tier.title)
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(.ink)
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 18)
+                .frame(height: 44)
+                .frame(maxWidth: .infinity)
+                .background(Color.cogniFoot)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .cogniCard(padding: 14)
+            .background(.card)
+            .clipShape(shape)
+            .overlay { shape.strokeBorder(Color.primary.opacity(0.05), lineWidth: 1) }
+            .contentShape(shape)
         }
         .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(exercise.name), \(exercise.tags.joined(separator: ", ")), \(exercise.tier.title)\(locked ? ", locked" : "")")
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+// A category with the site's small colour tile (lab.css .lib-ic-*): the tile
+// is the colour sunk into near-black, the glyph the colour lifted toward white.
+struct CategoryTag: View {
+    let name: String
+    @Environment(\.colorScheme) private var scheme
+
+    private var style: (color: Color, symbol: String) {
+        switch name {
+        case "Memory": (Color(red: 0.486, green: 0.361, blue: 1), "square.grid.2x2.fill")
+        case "Focus": (Color(red: 0.184, green: 0.486, blue: 0.965), "smallcircle.filled.circle")
+        case "Verbal": (Color(red: 0.886, green: 0.286, blue: 0.541), "text.alignleft")
+        case "Math": (Color(red: 0.098, green: 0.663, blue: 0.455), "plus.forwardslash.minus")
+        case "Reasoning": (Color(red: 0.357, green: 0.357, blue: 0.839), "triangle.fill")
+        case "Spatial": (Color(red: 0.055, green: 0.647, blue: 0.718), "cube.fill")
+        case "Speed": (Color(red: 0.937, green: 0.353, blue: 0.298), "chevron.right.2")
+        default: (Color.cogniMuted, "circle.fill")
+        }
+    }
+
+    var body: some View {
+        let dark = scheme == .dark
+        HStack(spacing: 6) {
+            Image(systemName: style.symbol)
+                .font(.system(size: 8.5, weight: .bold))
+                .foregroundStyle(dark ? style.color.mix(with: .white, by: 0.12) : style.color)
+                .frame(width: 16, height: 16)
+                .background(dark ? Color(red: 0.027, green: 0.027, blue: 0.039).mix(with: style.color, by: 0.3)
+                                 : style.color.opacity(0.16),
+                            in: .rect(cornerRadius: 4.5, style: .continuous))
+                .accessibilityHidden(true)
+            Text(name)
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(.muted)
+        }
     }
 }
 
@@ -208,14 +299,16 @@ private struct ExerciseSheet: View {
 struct TierBars: View {
     let lit: Int
 
+    // The site's meter (lab.css .opp-bars): four pills, lit ones taller.
     var body: some View {
-        HStack(alignment: .bottom, spacing: 2) {
+        HStack(alignment: .center, spacing: 4) {
             ForEach(0..<4, id: \.self) { i in
-                RoundedRectangle(cornerRadius: 1, style: .continuous)
-                    .fill(i < lit ? Color.cogniAccent : Color.cogniLine)
-                    .frame(width: 3, height: CGFloat(5 + i * 2))
+                Capsule()
+                    .fill(i < lit ? Color.cogniInk : Color.primary.opacity(0.18))
+                    .frame(width: 5, height: i < lit ? 11 : 7)
             }
         }
+        .frame(height: 11)
     }
 }
 
@@ -284,7 +377,7 @@ private struct RoutineCard: View {
                             .font(.subheadline)
                             .foregroundStyle(.muted)
                             .multilineTextAlignment(.leading)
-                        Label("\(routine.blocks.count) blocks · \(routine.minutes) min", systemImage: "clock")
+                        Text("\(routine.blocks.count) blocks · \(routine.minutes) min")
                             .font(.caption.weight(.medium))
                             .foregroundStyle(.muted)
                             .padding(.top, 2)
@@ -294,14 +387,6 @@ private struct RoutineCard: View {
                         .font(.caption.weight(.medium))
                         .foregroundStyle(.faint)
                         .padding(.top, 4)
-                }
-                HStack(spacing: 6) {
-                    ForEach(routine.blocks) { block in
-                        if let exercise = AppModel.exercise(block.exerciseId) {
-                            ExerciseTile(symbol: exercise.symbol, locked: locked, size: 28)
-                        }
-                    }
-                    Spacer(minLength: 0)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

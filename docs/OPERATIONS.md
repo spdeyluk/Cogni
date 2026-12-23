@@ -104,7 +104,7 @@ Launch arguments for screenshots and debugging: `-tab brain|exercises` (default 
 `-screenTimeDemo 1|2` (Home's screen-time card as if two apps are locked; `2` = unlocked,
 23 min left; Screen Time itself is never touched),
 `-homeBottom 1` (Home opens scrolled to the end: the shop's status row),
-`-settings about|studies` (opens Settings, or Studies inside it),
+`-settings about|studies|profile` (opens Settings, or Studies / Edit profile inside it),
 `-play <exercise id>` (opens the exercise player), `-introSeen 1` (skip how to play),
 `-autobegin 1` (skip setup), `-autoplay 1` (the game plays itself to its result),
 `-noSessions 1` / `-sampleSessions 1` (empty / sample training record), `-exercise <id>`
