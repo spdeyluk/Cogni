@@ -10,7 +10,7 @@ no tool-specific magic; everything an agent needs to know is in the repo.
 | Infra, deploy, verify, Supabase/Stripe CLI, iOS build recipe | `docs/OPERATIONS.md` |
 | Measured kled.ai reference (the taste reference) | `design/kled-reference.md` |
 | How that grammar is applied in Cogni's dark web app, with CSS hooks | `design/UI-PLAYBOOK.md` |
-| Domain logic, scoring, psychometrics, data, claims language | `docs/ARCHITECTURE.md`, `docs/SCORING.md`, `docs/PSYCHOMETRICS.md`, `docs/DATA_COLLECTION.md`, `docs/SECURITY.md` |
+| Domain logic, scoring, psychometrics, data, claims language | `docs/ARCHITECTURE.md`, `docs/SCORING.md`, `docs/PSYCHOMETRICS.md`, `docs/DATA_COLLECTION.md`, `docs/MEASUREMENT.md` (what to record about every user, both platforms; spec, not built), `docs/SECURITY.md` |
 | Backend setup history | `SUPABASE_SETUP.md`, `supabase/STRIPE_SETUP.md` |
 
 **Keep `docs/STATUS.md` current.** At the end of every working session append what shipped,
