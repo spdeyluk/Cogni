@@ -24,6 +24,7 @@ struct StudiesView: View {
     }
 
     var body: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
                 StudiesHero(onTakeTest: onTakeTest, onExplore: onExplore)
@@ -33,7 +34,7 @@ struct StudiesView: View {
                     }
                 }
                 VStack(alignment: .leading, spacing: 14) {
-                    libraryHeader
+                    libraryHeader.id("library")
                     LazyVStack(spacing: 12) {
                         ForEach(shown) { paper in
                             StudyCard(paper: paper, domain: library.label(for: paper))
@@ -51,6 +52,14 @@ struct StudiesView: View {
             .padding(.top, 4)
             .padding(.bottom, 24)
         }
+        // `-scroll library` opens at the filter chips (screenshots, docs/OPERATIONS.md).
+        .task {
+            if UserDefaults.standard.string(forKey: "scroll") == "library" {
+                try? await Task.sleep(for: .milliseconds(300))
+                proxy.scrollTo("library", anchor: .top)
+            }
+        }
+        }
         .background(Color.cogniScreen)
         .navigationTitle("Studies")
         .navigationBarTitleDisplayMode(.inline)
@@ -62,17 +71,15 @@ struct StudiesView: View {
                 .font(.labTitle)
                 .foregroundStyle(.ink)
                 .padding(.horizontal, 4)
-            ScrollView(.horizontal) {
-                HStack(spacing: 8) {
-                    StudyChip(title: "All studies", selected: domain == nil) { pick(nil) }
-                    ForEach(library.domains) { d in
-                        StudyChip(title: d.label, selected: domain == d.id) { pick(d.id) }
-                    }
+            // Wraps like the Exercises category chips: nothing behind a
+            // sideways scroll.
+            FlowLayout(spacing: 8, lineSpacing: 8) {
+                StudyChip(title: "All studies", selected: domain == nil) { pick(nil) }
+                ForEach(library.domains) { d in
+                    StudyChip(title: d.label, selected: domain == d.id) { pick(d.id) }
                 }
             }
-            .scrollIndicators(.hidden)
-            .contentMargins(.horizontal, 16, for: .scrollContent)
-            .padding(.horizontal, -16)
+            .padding(.horizontal, 4)
             Text(verbatim: "\(shown.count) \(shown.count == 1 ? "study" : "studies")")
                 .font(.labSmall.weight(.medium))
                 .kerning(0.26)
