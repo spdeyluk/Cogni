@@ -28,7 +28,7 @@ struct RootView: View {
             Tab("Home", systemImage: "house.fill", value: .home) {
                 HomeView()
             }
-            Tab("My brain", image: "BrainTab", value: .brain) {
+            Tab("My brain", systemImage: "brain.head.profile", value: .brain) {
                 MyBrainView()
             }
             Tab("Exercises", systemImage: "square.grid.2x2.fill", value: .exercises) {
