@@ -209,6 +209,48 @@ fades up on arrival; hidden under 600px. The ring variable is declared per eleme
   (`exercises-open`, `studies-open`, ...). `[data-site-tab]` clicks call `enterApp()` then the
   handler; `.site-rail-nav` is moved into `#site-topnav` in pro mode.
 
+## Less UI (owner's rules, 2026-12-23, web and app)
+
+The owner shared a list of the corrections people make most often to
+machine-made UI and wants it followed. In our words, the parts that apply:
+
+**Text**
+- Cut every word the user can act without. No sublabels that explain the
+  obvious, no slogans or cute headings: plain, literal copy.
+- One name per concept everywhere. No codebase or science jargon on screen
+  (no CHC codes, no internal ids).
+- Each fact once per screen. Buttons name the exact action.
+- Do not join words with separators ("a · b", "a | b"); lay them out instead.
+
+**Less**
+- As little on screen as the job allows. Delete counts, timestamps, tiles and
+  bars the user cannot act on. Hide a section that does not apply yet.
+- Fewest borders, never nested. No coloured left borders.
+- A badge only for an exception the user must notice, never the default state.
+- Colour only for meaning. No decorative icons, no sparkles.
+
+**Layout and behaviour**
+- Related things close together, clear gaps between groups. A control sits
+  next to what it changes.
+- One dominant element and one filled primary button per screen.
+- Reserve space so nothing shifts on load, hover or selection.
+- Whole rows are tappable. Long lists show a summary first.
+
+**Process**
+- For a large redesign, show about three structurally different options and
+  wait for a pick before coding.
+- Critique the screen and delete more before showing it. Remove the dead code
+  behind anything removed.
+- A change to one page goes to its sibling pages too.
+
+**Where this meets the kled grammar**
+- The travelling-light border on the measurement box is the owner's own
+  request and stays (see "The one flashy element").
+- Mono-caps eyebrow labels and "·" separators are kled grammar and are still
+  all over the site and app. The list says no eyebrows, no all caps and no
+  separators. New and reworked screens go without them (iOS Measure page,
+  2026-12-23); whether to strip the rest is the owner's call, not yet made.
+
 ## Checklist before shipping a surface
 
 1. Radii: 10 / 12 / 16. No 999px pills, no borders on cards, hairline only on dialogs.

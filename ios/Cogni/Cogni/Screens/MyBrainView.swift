@@ -1,23 +1,24 @@
 import SwiftUI
 
-// The My brain tab, the site's /brain page: Overview · Measure · Data in a
-// segmented switch under the title (the site's brain tabs), settings behind
-// the person button (the site's account card and drawer).
+// The My brain tab, the site's /brain page. Two pages, Overview · Measure,
+// switched from the navigation bar itself: there is no "My brain" title, to
+// save the space (owner, 2026-12-23), and Data was folded into Overview the
+// same day ("there isnt really much in the overview page"). Settings sit
+// behind the person button (the site's account card and drawer).
 struct MyBrainView: View {
     enum Page: String, CaseIterable, Identifiable {
-        case overview, measure, data
+        case overview, measure
         var id: String { rawValue }
         var title: String {
             switch self {
             case .overview: "Overview"
             case .measure: "Measure"
-            case .data: "Data"
             }
         }
     }
 
     @Environment(AppModel.self) private var model
-    // `-brain measure|data` opens on that page (screenshots).
+    // `-brain measure` opens on that page (screenshots).
     @State private var page: Page = Page(rawValue: UserDefaults.standard.string(forKey: "brain") ?? "") ?? .overview
     @State private var showSettings = UserDefaults.standard.string(forKey: "settings") != nil
 
@@ -25,15 +26,9 @@ struct MyBrainView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    Picker("Page", selection: $page.animation(.snappy(duration: 0.25))) {
-                        ForEach(Page.allCases) { Text($0.title).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
-                    .padding(.bottom, 4)
                     switch page {
                     case .overview: BrainOverview(onMeasure: { withAnimation(.snappy) { page = .measure } })
                     case .measure: MeasureSection()
-                    case .data: BrainData()
                     }
                 }
                 .padding(.horizontal, 16)
@@ -44,7 +39,15 @@ struct MyBrainView: View {
             .defaultScrollAnchor(UserDefaults.standard.string(forKey: "scroll") == "bottom" ? .bottom : .top)
             .background(Color.screen.ignoresSafeArea())
             .navigationTitle("My brain")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Picker("Page", selection: $page.animation(.snappy(duration: 0.25))) {
+                        ForEach(Page.allCases) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    .frame(width: 216)
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Settings", systemImage: "person.crop.circle") { showSettings = true }
                 }
@@ -78,6 +81,7 @@ private struct BrainOverview: View {
                 FirstTrainingCard()
             } else {
                 ActivityCard(sessionDates: model.exerciseSessions.map(\.date))
+                BrainData()
                 PracticeCard()
             }
         }
@@ -92,21 +96,23 @@ private struct ProfileHero: View {
 
     var body: some View {
         VStack(spacing: 14) {
-            HStack(spacing: 14) {
+            // Centred (owner, 2026-12-23).
+            VStack(spacing: 10) {
                 Circle()
                     .fill(Color.cogniAccent)
-                    .frame(width: 52, height: 52)
+                    .frame(width: 68, height: 68)
                     .overlay(
                         Text(String(model.displayName.prefix(1)).uppercased())
-                            .font(.system(size: 22, weight: .medium))
+                            .font(.system(size: 28, weight: .medium))
                             .foregroundStyle(Color.cogniOnAccent)
                     )
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(spacing: 2) {
                     Text(model.displayName).font(.labTitle).foregroundStyle(.ink)
                     Text("@\(model.handle)").font(.subheadline).foregroundStyle(.muted)
                 }
-                Spacer(minLength: 8)
             }
+            .frame(maxWidth: .infinity)
+            .accessibilityElement(children: .combine)
             HStack(spacing: 0) {
                 if let latest = model.latest {
                     stat("\(latest.score)", "IQ")
@@ -169,7 +175,7 @@ private struct FirstTrainingCard: View {
                                     .background(Color.cogniRaised, in: .rect(cornerRadius: 10, style: .continuous))
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(exercise.name).font(.subheadline.weight(.medium)).foregroundStyle(.ink)
-                                    Text("\(exercise.domain) · \(exercise.minutes) min").font(.caption).foregroundStyle(.muted)
+                                    Text(exercise.domain).font(.caption).foregroundStyle(.muted)
                                 }
                                 Spacer()
                                 Image(systemName: "play.fill")
@@ -351,7 +357,7 @@ private struct PracticeCard: View {
     }
 }
 
-// MARK: - Data
+// MARK: - Data (part of Overview since 2026-12-23)
 
 // The site's training record, from the sessions saved on this iPhone.
 private struct BrainData: View {
