@@ -46,44 +46,20 @@ private struct ExerciseLibrary: View {
     // `-exercise <id>` opens that exercise's sheet (screenshots).
     @State private var selected: Exercise? = AppModel.exercise(UserDefaults.standard.string(forKey: "exercise") ?? "")
     @State private var category: ExerciseCategory = .all
-    // The chip row fades out at whichever end has more to scroll to.
-    @State private var chipsAtStart = true
-    @State private var chipsAtEnd = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            ScrollView(.horizontal) {
-                HStack(spacing: 6) {
-                    ForEach(ExerciseCategory.allCases) { c in
-                        Button(c.rawValue) {
-                            withAnimation(.snappy(duration: 0.25)) { category = c }
-                        }
-                        .buttonStyle(ChipButtonStyle(selected: category == c))
+            // All eight on screen, wrapping to a second line: a sideways
+            // scroll never read as scrollable, even with a fading edge
+            // (owner, 2026-12-23, twice).
+            FlowLayout(spacing: 6, lineSpacing: 6) {
+                ForEach(ExerciseCategory.allCases) { c in
+                    Button(c.rawValue) {
+                        withAnimation(.snappy(duration: 0.25)) { category = c }
                     }
-                }
-                .padding(.horizontal, 16)
-            }
-            .scrollIndicators(.hidden)
-            .onScrollGeometryChange(for: [Bool].self) { g in
-                [g.contentOffset.x <= 4, g.contentOffset.x >= g.contentSize.width - g.containerSize.width - 4]
-            } action: { _, ends in
-                withAnimation(.easeOut(duration: 0.2)) {
-                    chipsAtStart = ends[0]
-                    chipsAtEnd = ends[1]
+                    .buttonStyle(ChipButtonStyle(selected: category == c))
                 }
             }
-            .mask {
-                HStack(spacing: 0) {
-                    LinearGradient(colors: [.black.opacity(chipsAtStart ? 1 : 0), .black],
-                                   startPoint: .leading, endPoint: .trailing)
-                        .frame(width: 40)
-                    Color.black
-                    LinearGradient(colors: [.black, .black.opacity(chipsAtEnd ? 1 : 0)],
-                                   startPoint: .leading, endPoint: .trailing)
-                        .frame(width: 64)
-                }
-            }
-            .padding(.horizontal, -16)
             // One column of full-width cards, like the site on a phone.
             LazyVStack(spacing: 12) {
                 ForEach(AppModel.exercises.filter(category.includes)) { exercise in
