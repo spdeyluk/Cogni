@@ -368,12 +368,13 @@ struct CogniPillButtonStyle: ButtonStyle {
     }
 }
 
-// The measurement's own button carries the box's travelling light (owner,
-// 2026-12-26: "the gradient effect going around the boxes, add something of
-// that style in this button"). One comet of light runs round the button's
-// edge at an even speed, in the ring's colours: a soft halo behind the fill
-// and a thin streak on its rim. Same 6 s turn as the card's ring; it rests
-// under Reduce Motion. Only for the measurement's main action.
+// The measurement's own button (owner, 2026-12-26: "the gradient effect going
+// around the boxes, add something of that style in this button", then "i
+// meant like a gradient feel type of thing"). The fill is a soft gradient in
+// the ring's colours, near-white with lavender and a cool blue, whose patches
+// drift slowly; a faint halo of the same light travels round the edge behind
+// it. One 6 s cycle, like the card's ring; still under Reduce Motion. Only
+// for the measurement's main action.
 struct CogniGlowPillButtonStyle: ButtonStyle {
     var height: CGFloat = 44
     @Environment(\.isEnabled) private var isEnabled
@@ -382,8 +383,31 @@ struct CogniGlowPillButtonStyle: ButtonStyle {
 
     private static let period = 6.0
 
+    // Light fill for the dark app, slate fill for the light one; the label
+    // sits on all of them with plenty of contrast.
+    private static func tints(dark: Bool) -> (base: Color, warm: Color, cool: Color) {
+        dark ? (Color(red: 0.937, green: 0.941, blue: 0.953),
+                Color(red: 0.776, green: 0.741, blue: 0.965),
+                Color(red: 0.667, green: 0.741, blue: 0.929))
+             : (Color(red: 0.314, green: 0.361, blue: 0.478),
+                Color(red: 0.420, green: 0.376, blue: 0.640),
+                Color(red: 0.235, green: 0.318, blue: 0.520))
+    }
+
+    private static func fill(turn: Double, dark: Bool) -> MeshGradient {
+        let a = turn * 2 * .pi
+        let t = tints(dark: dark)
+        func x(_ rest: Double, _ phase: Double) -> Float { Float(rest + 0.11 * sin(a + phase)) }
+        return MeshGradient(width: 4, height: 2,
+                            points: [[0, 0], [x(0.33, 0), 0], [x(0.67, 2.1), 0], [1, 0],
+                                     [0, 1], [x(0.33, 4.2), 1], [x(0.67, 1.0), 1], [1, 1]],
+                            colors: [t.cool, t.base, t.warm, t.base,
+                                     t.warm, t.base, t.cool, t.warm])
+    }
+
     func makeBody(configuration: Configuration) -> some View {
         let dark = scheme == .dark
+        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
         configuration.label
             .labelStyle(.titleOnly)
             .font(.system(size: 16, weight: .medium))
@@ -393,7 +417,7 @@ struct CogniGlowPillButtonStyle: ButtonStyle {
             .padding(.horizontal, 22)
             .frame(minHeight: height)
             .background {
-                TimelineView(.animation(minimumInterval: 1.0 / 60, paused: reduceMotion)) { context in
+                TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { context in
                     let turn = reduceMotion ? 0.9
                         : context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: Self.period) / Self.period
                     ZStack {
@@ -401,16 +425,13 @@ struct CogniGlowPillButtonStyle: ButtonStyle {
                         GlowComet(turn: turn, colors: Color.glowRing(dark: dark), lineWidth: 6, cornerRadius: 10)
                             .padding(-2)
                             .blur(radius: 7)
-                            .opacity(dark ? 0.75 : 0.5)
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .fill(configuration.isPressed ? Color.cogniAccentDeep : Color.cogniAccent)
-                        // The streak rides the rim, in the tones that read on the fill.
-                        GlowComet(turn: turn, colors: Color.glowRing(dark: !dark), lineWidth: 1.5, cornerRadius: 10)
-                            .opacity(0.85)
+                            .opacity(dark ? 0.7 : 0.45)
+                        shape.fill(Self.fill(turn: turn, dark: dark))
+                        shape.fill(Color.black.opacity(configuration.isPressed ? 0.12 : 0))
                     }
                 }
             }
-            .contentShape(.rect(cornerRadius: 10, style: .continuous))
+            .contentShape(shape)
             .opacity(isEnabled ? 1 : 0.4)
             .animation(.easeOut(duration: 0.18), value: configuration.isPressed)
     }

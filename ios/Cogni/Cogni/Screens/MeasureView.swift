@@ -614,11 +614,14 @@ struct IQCurve: View {
     /// Shows a marker for the reader, drifting along the curve: not placed yet.
     var you = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    private struct Mark { let iq: Double; let label: String; let row: Int; let leading: Bool }
+    /// `lift`: how far above its point the label sits. Each label stays by
+    /// its own point, however tall the chart is (owner, 2026-12-26: the tail
+    /// label hung at the top of the chart, far "off the ground").
+    private struct Mark { let iq: Double; let label: String; let lift: Double; let leading: Bool }
     private let marks = [
-        Mark(iq: 100, label: "Average adult", row: 0, leading: false),
-        Mark(iq: 105, label: "Kim Kardashian", row: 1, leading: true),
-        Mark(iq: 155, label: "Elon Musk", row: 0, leading: false)
+        Mark(iq: 100, label: "Average", lift: 30, leading: false),
+        Mark(iq: 105, label: "Kim Kardashian", lift: 20, leading: true),
+        Mark(iq: 155, label: "Elon Musk", lift: 22, leading: false)
     ]
     private let lo = 55.0, hi = 160.0
 
@@ -648,9 +651,9 @@ struct IQCurve: View {
                 .stroke(Color.cogniFaint, lineWidth: 1.2)
                 ForEach(marks.indices, id: \.self) { i in
                     let m = marks[i]
-                    let labelY = 6 + Double(m.row) * 18
+                    let labelY = y(m.iq) - m.lift
                     Path { p in
-                        p.move(to: CGPoint(x: x(m.iq), y: labelY + 14))
+                        p.move(to: CGPoint(x: x(m.iq), y: labelY + 9))
                         p.addLine(to: CGPoint(x: x(m.iq), y: y(m.iq)))
                     }
                     .stroke(Color.cogniFaint, style: StrokeStyle(lineWidth: 1, dash: [2, 2]))
@@ -660,7 +663,7 @@ struct IQCurve: View {
                         .font(.caption2)
                         .fixedSize()
                         .frame(width: 160, alignment: m.leading ? .leading : .trailing)
-                        .position(x: m.leading ? x(m.iq) + 80 - 3 : x(m.iq) - 80 + 3, y: labelY + 6)
+                        .position(x: m.leading ? x(m.iq) + 80 - 3 : x(m.iq) - 80 + 3, y: labelY)
                 }
                 if you {
                     TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { timeline in
@@ -677,6 +680,6 @@ struct IQCurve: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("IQ scale with average 100. Average adult 100, Kim Kardashian 105, Elon Musk 155.")
+        .accessibilityLabel("IQ scale. Average 100, Kim Kardashian 105, Elon Musk 155.")
     }
 }
