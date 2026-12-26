@@ -44,13 +44,17 @@ extension Color {
     /// The darker strip at the bottom of a site-style card (lab.css .opp-foot).
     nonisolated static var cogniFoot: Color { dynamic(light: ui(231, 233, 238), dark: ui(36, 36, 36)) }
     /// The travelling-light border's stops (lab.css --bm-ring), rest colour first.
+    nonisolated private static let glowRingLight = [(214, 217, 224), (170, 178, 200), (110, 122, 153),
+                                                    (52, 62, 92), (124, 108, 214), (176, 170, 214)]
+    nonisolated private static let glowRingDark = [(50, 53, 60), (86, 96, 121), (163, 174, 203),
+                                                   (239, 240, 243), (184, 174, 232), (94, 88, 128)]
     nonisolated static var glowRing: [Color] {
-        [dynamic(light: ui(214, 217, 224), dark: ui(50, 53, 60)),
-         dynamic(light: ui(170, 178, 200), dark: ui(86, 96, 121)),
-         dynamic(light: ui(110, 122, 153), dark: ui(163, 174, 203)),
-         dynamic(light: ui(52, 62, 92), dark: ui(239, 240, 243)),
-         dynamic(light: ui(124, 108, 214), dark: ui(184, 174, 232)),
-         dynamic(light: ui(176, 170, 214), dark: ui(94, 88, 128))]
+        zip(glowRingLight, glowRingDark).map { l, d in dynamic(light: ui(l.0, l.1, l.2), dark: ui(d.0, d.1, d.2)) }
+    }
+    /// The ring's stops for one appearance, whatever the app's: the light on
+    /// a surface that is light in the dark app (the white button) and back.
+    nonisolated static func glowRing(dark: Bool) -> [Color] {
+        (dark ? glowRingDark : glowRingLight).map { rgb($0.0, $0.1, $0.2) }
     }
     nonisolated static var cogniInk: Color { dynamic(light: ui(14, 16, 20), dark: ui(239, 240, 243)) }
     nonisolated static var cogniInkStrong: Color { dynamic(light: ui(21, 37, 78), dark: ui(239, 240, 243)) }
@@ -136,6 +140,24 @@ struct FlowLayout: Layout {
             widest = max(widest, x - spacing)
         }
         return (points, widest, y + lineHeight)
+    }
+}
+
+// Gives its one child at least `minHeight` and proposes that height to it, so
+// a page inside a scroll view can fill the screen and let its flexible parts
+// take the spare room. (`.frame(minHeight:)` there makes the frame taller but
+// leaves the child at its ideal height.) Taller content keeps its own height.
+struct MinHeightLayout: Layout {
+    var minHeight: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let child = subviews.first else { return .zero }
+        let ideal = child.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil))
+        return CGSize(width: proposal.width ?? ideal.width, height: max(ideal.height, minHeight))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
     }
 }
 
@@ -346,6 +368,107 @@ struct CogniPillButtonStyle: ButtonStyle {
     }
 }
 
+// The measurement's own button carries the box's travelling light (owner,
+// 2026-12-26: "the gradient effect going around the boxes, add something of
+// that style in this button"). One comet of light runs round the button's
+// edge at an even speed, in the ring's colours: a soft halo behind the fill
+// and a thin streak on its rim. Same 6 s turn as the card's ring; it rests
+// under Reduce Motion. Only for the measurement's main action.
+struct CogniGlowPillButtonStyle: ButtonStyle {
+    var height: CGFloat = 44
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var scheme
+
+    private static let period = 6.0
+
+    func makeBody(configuration: Configuration) -> some View {
+        let dark = scheme == .dark
+        configuration.label
+            .labelStyle(.titleOnly)
+            .font(.system(size: 16, weight: .medium))
+            .kerning(0.16)
+            .lineLimit(1)
+            .foregroundStyle(Color.cogniOnAccent)
+            .padding(.horizontal, 22)
+            .frame(minHeight: height)
+            .background {
+                TimelineView(.animation(minimumInterval: 1.0 / 60, paused: reduceMotion)) { context in
+                    let turn = reduceMotion ? 0.9
+                        : context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: Self.period) / Self.period
+                    ZStack {
+                        // The halo shows outside the fill, on the card.
+                        GlowComet(turn: turn, colors: Color.glowRing(dark: dark), lineWidth: 6, cornerRadius: 10)
+                            .padding(-2)
+                            .blur(radius: 7)
+                            .opacity(dark ? 0.75 : 0.5)
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .fill(configuration.isPressed ? Color.cogniAccentDeep : Color.cogniAccent)
+                        // The streak rides the rim, in the tones that read on the fill.
+                        GlowComet(turn: turn, colors: Color.glowRing(dark: !dark), lineWidth: 1.5, cornerRadius: 10)
+                            .opacity(0.85)
+                    }
+                }
+            }
+            .contentShape(.rect(cornerRadius: 10, style: .continuous))
+            .opacity(isEnabled ? 1 : 0.4)
+            .animation(.easeOut(duration: 0.18), value: configuration.isPressed)
+    }
+}
+
+/// A streak of light along the edge of a rounded rectangle: the ring's
+/// colours laid head to tail over part of the perimeter, fading out at both
+/// ends. Drawn along the path, so it moves at one speed on a long thin shape
+/// (a conic gradient would flash the whole top edge at once).
+private struct GlowComet: View {
+    /// Where the head is, 0...1 round the edge.
+    var turn: Double
+    /// The ring's six stops; the first is the unlit hairline and is not drawn.
+    var colors: [Color]
+    var lineWidth: CGFloat
+    var cornerRadius: CGFloat
+
+    private static let length = 0.62      // share of the edge the light covers
+    private static let steps = 40
+    // Tail to head, placed as on the ring's conic gradient.
+    private static let places: [Double] = [0, 0.23, 0.44, 0.60, 0.73, 0.885, 1]
+    private static let alphas: [Double] = [0, 0.55, 0.9, 1, 0.9, 0.5, 0]
+
+    var body: some View {
+        Canvas { context, size in
+            let rect = CGRect(origin: .zero, size: size).insetBy(dx: lineWidth / 2, dy: lineWidth / 2)
+            guard rect.width > 0, rect.height > 0 else { return }
+            let path = Path(roundedRect: rect, cornerRadius: max(0, cornerRadius - lineWidth / 2), style: .continuous)
+            let stops = [colors[1], colors[1], colors[2], colors[3], colors[4], colors[5], colors[5]]
+            let style = StrokeStyle(lineWidth: lineWidth, lineCap: .butt)
+            // The pieces meet end to end. Added together in their own layer,
+            // the half-covered pixels at each join sum to one clean line
+            // (drawn over each other they left a tick at every join).
+            context.drawLayer { layer in
+                layer.blendMode = .plusLighter
+                for i in 0..<Self.steps {
+                    let f = (Double(i) + 0.5) / Double(Self.steps)
+                    let k = Self.places.lastIndex { $0 <= f } ?? 0
+                    let j = min(k + 1, stops.count - 1)
+                    let t = j == k ? 0 : (f - Self.places[k]) / (Self.places[j] - Self.places[k])
+                    let color = stops[k].mix(with: stops[j], by: t)
+                        .opacity(Self.alphas[k] + (Self.alphas[j] - Self.alphas[k]) * t)
+                    let from = turn - Self.length * (1 - Double(i) / Double(Self.steps))
+                    let start = from - from.rounded(.down)
+                    let end = start + Self.length / Double(Self.steps)
+                    if end <= 1 {
+                        layer.stroke(path.trimmedPath(from: start, to: end), with: .color(color), style: style)
+                    } else {
+                        layer.stroke(path.trimmedPath(from: start, to: 1), with: .color(color), style: style)
+                        layer.stroke(path.trimmedPath(from: 0, to: end - 1), with: .color(color), style: style)
+                    }
+                }
+            }
+        }
+        .allowsHitTesting(false)
+    }
+}
+
 struct CogniQuietButtonStyle: ButtonStyle {
     var size: CogniPillSize = .regular
     var arrow = false
@@ -365,6 +488,11 @@ struct CogniQuietButtonStyle: ButtonStyle {
 extension ButtonStyle where Self == CogniPillButtonStyle {
     static var cogniPill: CogniPillButtonStyle { CogniPillButtonStyle() }
     static func cogniPill(_ size: CogniPillSize) -> CogniPillButtonStyle { CogniPillButtonStyle(size: size) }
+}
+
+extension ButtonStyle where Self == CogniGlowPillButtonStyle {
+    static var cogniGlowPill: CogniGlowPillButtonStyle { CogniGlowPillButtonStyle() }
+    static func cogniGlowPill(height: CGFloat) -> CogniGlowPillButtonStyle { CogniGlowPillButtonStyle(height: height) }
 }
 
 extension ButtonStyle where Self == CogniQuietButtonStyle {

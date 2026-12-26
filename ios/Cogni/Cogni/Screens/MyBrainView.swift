@@ -21,6 +21,11 @@ struct MyBrainView: View {
     // `-brain measure` opens on that page (screenshots).
     @State private var page: Page = Page(rawValue: UserDefaults.standard.string(forKey: "brain") ?? "") ?? .overview
     @State private var showSettings = UserDefaults.standard.string(forKey: "settings") != nil
+    /// The scroll view's visible height, between the bars.
+    @State private var visibleHeight: CGFloat = 560
+
+    private static let topPadding: CGFloat = 4
+    private static let bottomPadding: CGFloat = 20
 
     var body: some View {
         NavigationStack {
@@ -28,13 +33,17 @@ struct MyBrainView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     switch page {
                     case .overview: BrainOverview(onMeasure: { withAnimation(.snappy) { page = .measure } })
-                    case .measure: MeasureSection()
+                    case .measure: MeasureSection(viewport: max(0, visibleHeight - Self.topPadding - Self.bottomPadding))
                     }
                 }
                 .padding(.horizontal, 16)
-                .padding(.top, 4)
-                .padding(.bottom, 24)
+                .padding(.top, Self.topPadding)
+                .padding(.bottom, Self.bottomPadding)
             }
+            // The Measure start screen fills the visible page exactly, and a
+            // page that fits does not rubber-band.
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { visibleHeight = $0 }
+            .scrollBounceBehavior(.basedOnSize)
             // `-scroll bottom` opens scrolled to the end (screenshots).
             .defaultScrollAnchor(UserDefaults.standard.string(forKey: "scroll") == "bottom" ? .bottom : .top)
             .background(Color.screen.ignoresSafeArea())
@@ -236,7 +245,7 @@ private struct BrainAgeCard: View {
             Button(action: onMeasure) {
                 Text(estimate == nil ? "Reveal my brain age" : "Measure again").frame(maxWidth: .infinity)
             }
-            .buttonStyle(.cogniPill)
+            .buttonStyle(.cogniGlowPill)
         }
         .cogniGlowCard(padding: 16)
     }

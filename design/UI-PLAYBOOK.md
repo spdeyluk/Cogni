@@ -137,6 +137,15 @@ fades up on arrival; hidden under 600px. The ring variable is declared per eleme
 `--bm-angle`, so it cannot sit on :root). Its third use (owner, 2026-12-16) is the curve card on My brain › Measure (`.mz-stage`,
 8 s turn, 22px halo at 22%). Do not reuse the ring anywhere else.
 
+**The measurement's button, iPhone app** (owner, 2026-12-26: "the gradient effect going around
+the boxes, add something of that style in this button"): `.cogniGlowPill` in Theme.swift. The
+white button keeps its fill; one comet of the ring's colours runs round its edge every 6 s, as
+a blurred halo behind the fill (the dark-surface stops) and a 1.5pt streak on the rim (the
+light-surface stops, which read on white). It is drawn along the path in 40 pieces, not as a
+conic gradient: on a long thin button a conic gradient lights the whole top edge at once. Used
+only for the measurement's main action ("Reveal my brain age", "Start the measurement", "Start
+a new measurement"); every other primary button stays the plain white pill. Not on the site yet.
+
 ## Page grammars
 
 - **Exercises** (`.exercise-page`, kled opportunities): centred 24px/500 title, 36px to the chip

@@ -7,6 +7,8 @@ import SwiftUI
 //    subtests grouped by index, in any order, each one sitting;
 //  • a finished measurement on record: take it again, and the previous scores.
 struct MeasureSection: View {
+    /// Height of the visible page, so the start screen can fill it exactly.
+    var viewport: CGFloat = 0
     @Environment(AppModel.self) private var model
 
     private enum AfterSurvey { case startAttempt, nothing, finish }
@@ -113,24 +115,94 @@ struct MeasureSection: View {
 
     // MARK: Nothing taken yet
     //
-    // The page reads like a lab report (owner, 2026-12-23: "look like a
-    // medical measurement"): the abilities as a panel, each on one scale with
-    // its reference range, the reading a dot on it. That panel is the one
-    // strong element; everything else is cut to what you need to start
-    // (owner's UI rules, design/UI-PLAYBOOK.md "Less UI"): no eyebrows, no
-    // badges, each fact once. Before a first measurement the panel is empty
-    // scales; afterwards the same layout fills in.
+    // The start screen (owner, 2026-12-26): one screen with no scrolling,
+    // built like a paywall. What the measurement is in a sentence, one strong
+    // picture (the IQ curve in the travelling-light box, with "you" still
+    // moving along it), what the report contains, and Start pinned at the
+    // bottom. The picture takes whatever height the phone has to spare; on a
+    // small phone or at large text sizes the page grows and scrolls instead
+    // of cutting anything off. Every line in the list is something the report
+    // really shows (TestResultView, the history, BrainAge).
 
     private var sales: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            header(latest: nil)
-            AbilityPanel(indices: [:])
-            stepsCard
-            scaleCard
+        MinHeightLayout(minHeight: viewport) { salesStack }
+    }
+
+    private var salesStack: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Cognitive measurement")
+                    .font(.system(size: 28, weight: .regular))
+                    .foregroundStyle(.ink)
+                Text("Your IQ, brain age and six abilities in about \(Measurement.totalMinutes + 2) minutes.")
+                    .font(.labBody)
+                    .foregroundStyle(.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.horizontal, 4)
+
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Where will you land?").font(.labHeading).foregroundStyle(.ink)
+                IQCurve(you: true)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .cogniGlowCard(padding: 16)
+            .frame(minHeight: 170, maxHeight: 270)
+            .layoutPriority(1)
+            .padding(.top, 18)
+
+            Grid(alignment: .topLeading, horizontalSpacing: 12, verticalSpacing: 14) {
+                ForEach(0..<Self.included.count / 2, id: \.self) { row in
+                    GridRow {
+                        included(Self.included[row * 2])
+                        included(Self.included[row * 2 + 1])
+                    }
+                }
+            }
+            .padding(.horizontal, 4)
+            .padding(.top, 22)
+
+            Spacer(minLength: 20)
+
+            Button { startMeasurement() } label: {
+                Text("Start the measurement").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.cogniGlowPill(height: 50))
+            Text("Not a clinical or diagnostic assessment.")
+                .font(.caption)
+                .foregroundStyle(.muted)
+                .frame(maxWidth: .infinity)
+                .padding(.top, 10)
         }
     }
 
-    private func header(latest: Sitting?) -> some View {
+    /// What a finished measurement gives you, in the order the report shows it.
+    private static let included: [(title: String, detail: String)] = [
+        ("IQ score", "With its 95% range"),
+        ("Percentile", "How rare your score is"),
+        ("Brain age", "Against your age group"),
+        ("Six abilities", "Each scored on its own"),
+        ("Profile", "Strongest and weakest"),
+        ("Monthly retest", "Track what changes"),
+    ]
+
+    private func included(_ item: (title: String, detail: String)) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Image(systemName: "checkmark")
+                .font(.system(size: 11, weight: .bold))
+                .foregroundStyle(Color.cogniSwitch)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(item.title).font(.subheadline.weight(.medium)).foregroundStyle(.ink)
+                Text(item.detail).font(.footnote).foregroundStyle(.muted)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    // The top of the page once there is a measurement on record.
+    private func header(_ latest: Sitting) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Cognitive measurement")
@@ -141,18 +213,16 @@ struct MeasureSection: View {
                     .foregroundStyle(.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if let latest {
-                Readings(cells: [
-                    ("IQ", "\(latest.score)"),
-                    ("Brain age", model.brainAge.map { "\($0.age)" } ?? "—"),
-                    ("Percentile", Self.ordinal(latest.percentile)),
-                ])
-            }
+            Readings(cells: [
+                ("IQ", "\(latest.score)"),
+                ("Brain age", model.brainAge.map { "\($0.age)" } ?? "—"),
+                ("Percentile", Self.ordinal(latest.percentile)),
+            ])
             VStack(alignment: .leading, spacing: 10) {
                 Button { startMeasurement() } label: {
-                    Text(latest == nil ? "Start the measurement" : "Start a new measurement").frame(maxWidth: .infinity)
+                    Text("Start a new measurement").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.cogniPill)
+                .buttonStyle(.cogniGlowPill)
                 Text("About \(Measurement.totalMinutes + 2) minutes. Not a clinical or diagnostic assessment.")
                     .font(.caption)
                     .foregroundStyle(.muted)
@@ -161,10 +231,7 @@ struct MeasureSection: View {
         .cogniCard()
     }
 
-    private func summary(_ latest: Sitting?) -> String {
-        guard let latest else {
-            return "Measures your IQ, six abilities and your brain age in one sitting."
-        }
+    private func summary(_ latest: Sitting) -> String {
         let when = "Measured \(latest.date.formatted(.dateTime.day().month(.wide))). \(latest.descriptor)."
         return model.testDueThisMonth ? "\(when) Your \(Date.now.monthName) measurement is due." : when
     }
@@ -173,53 +240,6 @@ struct MeasureSection: View {
         let f = NumberFormatter()
         f.numberStyle = .ordinal
         return f.string(from: NSNumber(value: n)) ?? "\(n)"
-    }
-
-    // The three parts, in order.
-    private var stepsCard: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("Steps").font(.labHeading)
-            VStack(alignment: .leading, spacing: 0) {
-                step(1, "About you", model.aboutDone ? "Answered" : "\(Survey.aboutYou.count) questions", last: false)
-                step(2, "Lifestyle", "Sleep, food and exercise", last: false)
-                step(3, "IQ test", "\(Measurement.subtests.count) subtests, in any order", last: true)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cogniCard()
-    }
-
-    private func step(_ n: Int, _ name: String, _ detail: String, last: Bool) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(spacing: 0) {
-                Text(verbatim: "\(n)")
-                    .font(.caption.weight(.medium).monospacedDigit())
-                    .foregroundStyle(.ink)
-                    .frame(width: 26, height: 26)
-                    .overlay(Circle().strokeBorder(Color.cogniFaint, lineWidth: 1))
-                if !last {
-                    Rectangle().fill(Color.cogniLine).frame(width: 1).frame(maxHeight: .infinity)
-                }
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(name).font(.subheadline.weight(.medium)).foregroundStyle(.ink)
-                Text(detail).font(.subheadline).foregroundStyle(.muted)
-            }
-            .padding(.top, 3)
-            .padding(.bottom, last ? 0 : 16)
-            Spacer(minLength: 0)
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityElement(children: .combine)
-    }
-
-    private var scaleCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("IQ scale").font(.labHeading)
-            IQCurve()
-                .frame(height: 150)
-        }
-        .cogniCard()
     }
 
     // MARK: Attempt under way
@@ -325,7 +345,7 @@ struct MeasureSection: View {
 
     private var hub: some View {
         VStack(alignment: .leading, spacing: 14) {
-            header(latest: model.latest)
+            if let latest = model.latest { header(latest) }
             AbilityPanel(indices: model.latest?.indices ?? [:])
 
             VStack(alignment: .leading, spacing: 0) {
@@ -409,7 +429,7 @@ private struct AbilityPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(indices.isEmpty ? "What it measures" : "Abilities")
+            Text("Abilities")
                 .font(.labHeading)
                 .padding(.bottom, 6)
             ForEach(Ability.allCases) { ability in
@@ -591,6 +611,9 @@ struct ProgressRing: View {
 // public marks. Labels sit on fixed rows so the close pair (100 and 105)
 // point away from each other instead of stacking.
 struct IQCurve: View {
+    /// Shows a marker for the reader, drifting along the curve: not placed yet.
+    var you = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private struct Mark { let iq: Double; let label: String; let row: Int; let leading: Bool }
     private let marks = [
         Mark(iq: 100, label: "Average adult", row: 0, leading: false),
@@ -638,6 +661,18 @@ struct IQCurve: View {
                         .fixedSize()
                         .frame(width: 160, alignment: m.leading ? .leading : .trailing)
                         .position(x: m.leading ? x(m.iq) + 80 - 3 : x(m.iq) - 80 + 3, y: labelY + 6)
+                }
+                if you {
+                    TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { timeline in
+                        // Glides between about 80 and 128, one sweep every 11 s.
+                        let phase = reduceMotion ? 0.25 : timeline.date.timeIntervalSinceReferenceDate / 11
+                        let iq = 104 + 24 * sin(phase * 2 * .pi)
+                        ZStack {
+                            Circle().fill(Color.cogniInk.opacity(0.16)).frame(width: 24, height: 24)
+                            Circle().fill(Color.cogniInk).frame(width: 9, height: 9)
+                        }
+                        .position(x: x(iq), y: y(iq))
+                    }
                 }
             }
         }
