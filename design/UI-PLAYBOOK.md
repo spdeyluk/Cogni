@@ -148,6 +148,28 @@ gradient, which on a long thin button lights the whole top edge at once). Dark l
 for the measurement's main action ("Reveal my brain age", "Start the measurement", "Start a new
 measurement"); every other primary button stays the plain white pill. Not on the site yet.
 
+## Exercise emblems (iPhone app, owner 2026-12-26)
+
+The owner pointed at a set of glossy medals ("these medals are so clean") and asked for
+"something clean for like the exercise banners and stuff". This is the second deliberate
+exception to the no-gradient rule, and it belongs to exercises only.
+
+Every exercise has an emblem, drawn in code (`Exercises/ExerciseEmblem.swift`, no image files):
+a soft-cornered token with a paler rim, a satin body that is deep at the top and milky at the
+bottom, faint rays of sheen, a one-pixel bevel, and a raised white glyph with a soft shadow.
+It carries three facts, so nothing on it is decoration:
+
+- **Shape = tier.** Hexagon "Most effective", diamond "Good carry-over", circle "Light work".
+- **Colour = first category**, the site's seven tag colours (`CategoryPalette`).
+- **Glyph = the exercise** (its SF Symbol; three have bolder stand-ins in `ExerciseEmblem.glyphs`).
+
+Where it appears: 58pt at the left of each exercise card (name and two lines of copy beside
+it, tier bars and the categories as plain text in the footer; the small coloured tag tiles are
+gone from the app), 96pt as the banner of the exercise sheet in a soft pool of its own colour,
+and 32 to 38pt in the lists on My brain and in the playlist builder. A new exercise gets an
+emblem by having a tier, a first tag and a symbol; do not draw one-off art. Not on the site yet;
+medals for achievements in the same style are an idea the owner raised, not built.
+
 ## Page grammars
 
 - **Exercises** (`.exercise-page`, kled opportunities): centred 24px/500 title, 36px to the chip

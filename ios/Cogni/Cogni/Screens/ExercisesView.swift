@@ -69,7 +69,8 @@ private struct ExerciseLibrary: View {
         }
         .sheet(item: $selected) { exercise in
             ExerciseSheet(exercise: exercise, locked: !exercise.free && !model.hasPass)
-                .presentationDetents([.medium, .large])
+                // Tall enough for the banner, the brief, the record and Start.
+                .presentationDetents([.fraction(0.76), .large])
                 .presentationDragIndicator(.visible)
         }
     }
@@ -89,42 +90,42 @@ private struct ExerciseCard: View {
         let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
         Button(action: onOpen) {
             VStack(alignment: .leading, spacing: 0) {
-                VStack(alignment: .leading, spacing: 0) {
-                    HStack(spacing: 10) {
-                        ForEach(Array(exercise.tags.enumerated()), id: \.offset) { index, tag in
-                            if index > 0 {
-                                Capsule().fill(Color.cogniLine).frame(width: 2, height: 14)
-                            }
-                            CategoryTag(name: tag)
-                        }
-                        Spacer(minLength: 0)
-                        if locked {
-                            Image(systemName: "lock.fill")
-                                .font(.caption.weight(.medium))
-                                .foregroundStyle(.muted)
-                        }
+                HStack(alignment: .center, spacing: 14) {
+                    ExerciseEmblem(exercise: exercise, size: 58)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(exercise.name)
+                            .font(.system(size: 18, weight: .medium))
+                            .foregroundStyle(.ink)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.leading)
+                        Text(exercise.blurb)
+                            .font(.subheadline)
+                            .foregroundStyle(.faint)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.leading)
                     }
-                    Text(exercise.name)
-                        .font(.system(size: 18, weight: .medium))
-                        .foregroundStyle(.ink)
-                        .padding(.top, 26)
-                    Text(exercise.blurb)
-                        .font(.subheadline)
-                        .foregroundStyle(.faint)
-                        .lineLimit(1)
-                        .padding(.top, 6)
+                    Spacer(minLength: 0)
+                    if locked {
+                        Image(systemName: "lock.fill")
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(.muted)
+                    }
                 }
-                .padding(18)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(16)
+                .frame(maxWidth: .infinity, minHeight: 96, alignment: .leading)
 
                 HStack(spacing: 10) {
                     TierBars(lit: exercise.tier.bars)
                     Text(exercise.tier.title)
                         .font(.footnote.weight(.medium))
                         .foregroundStyle(.ink)
-                    Spacer(minLength: 0)
+                    Spacer(minLength: 8)
+                    Text(exercise.tags.joined(separator: ", "))
+                        .font(.footnote)
+                        .foregroundStyle(.muted)
+                        .lineLimit(1)
                 }
-                .padding(.horizontal, 18)
+                .padding(.horizontal, 16)
                 .frame(height: 44)
                 .frame(maxWidth: .infinity)
                 .background(Color.cogniFoot)
@@ -138,43 +139,6 @@ private struct ExerciseCard: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(exercise.name), \(exercise.tags.joined(separator: ", ")), \(exercise.tier.title)\(locked ? ", locked" : "")")
         .accessibilityAddTraits(.isButton)
-    }
-}
-
-// A category with the site's small colour tile (lab.css .lib-ic-*): the tile
-// is the colour sunk into near-black, the glyph the colour lifted toward white.
-struct CategoryTag: View {
-    let name: String
-    @Environment(\.colorScheme) private var scheme
-
-    private var style: (color: Color, symbol: String) {
-        switch name {
-        case "Memory": (Color(red: 0.486, green: 0.361, blue: 1), "square.grid.2x2.fill")
-        case "Focus": (Color(red: 0.184, green: 0.486, blue: 0.965), "smallcircle.filled.circle")
-        case "Verbal": (Color(red: 0.886, green: 0.286, blue: 0.541), "text.alignleft")
-        case "Math": (Color(red: 0.098, green: 0.663, blue: 0.455), "plus.forwardslash.minus")
-        case "Reasoning": (Color(red: 0.357, green: 0.357, blue: 0.839), "triangle.fill")
-        case "Spatial": (Color(red: 0.055, green: 0.647, blue: 0.718), "cube.fill")
-        case "Speed": (Color(red: 0.937, green: 0.353, blue: 0.298), "chevron.right.2")
-        default: (Color.cogniMuted, "circle.fill")
-        }
-    }
-
-    var body: some View {
-        let dark = scheme == .dark
-        HStack(spacing: 6) {
-            Image(systemName: style.symbol)
-                .font(.system(size: 8.5, weight: .bold))
-                .foregroundStyle(dark ? style.color.mix(with: .white, by: 0.12) : style.color)
-                .frame(width: 16, height: 16)
-                .background(dark ? Color(red: 0.027, green: 0.027, blue: 0.039).mix(with: style.color, by: 0.3)
-                                 : style.color.opacity(0.16),
-                            in: .rect(cornerRadius: 4.5, style: .continuous))
-                .accessibilityHidden(true)
-            Text(name)
-                .font(.footnote.weight(.medium))
-                .foregroundStyle(.muted)
-        }
     }
 }
 
@@ -193,14 +157,26 @@ private struct ExerciseSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    HStack(spacing: 14) {
-                        Orb(symbol: exercise.symbol, size: 52)
-                        VStack(alignment: .leading, spacing: 2) {
+                    // The banner: the emblem in a pool of its own colour.
+                    VStack(spacing: 14) {
+                        ExerciseEmblem(exercise: exercise, size: 96)
+                        VStack(spacing: 3) {
                             Text(exercise.name).font(.labTitle).foregroundStyle(.ink)
+                                .multilineTextAlignment(.center)
                             Text(exercise.tags.joined(separator: ", "))
                                 .font(.subheadline)
                                 .foregroundStyle(.muted)
                         }
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 18)
+                    .padding(.bottom, 6)
+                    .background(alignment: .top) {
+                        RadialGradient(colors: [CategoryPalette.color(exercise.domain).opacity(0.30), .clear],
+                                       center: .center, startRadius: 0, endRadius: 150)
+                            .frame(width: 300, height: 300)
+                            .offset(y: -84)
+                            .allowsHitTesting(false)
                     }
                     Text(exercise.blurb)
                         .font(.labBody)
@@ -238,7 +214,9 @@ private struct ExerciseSheet: View {
                 }
                 .buttonStyle(.cogniPill)
                 .padding(.horizontal, 20)
+                .padding(.top, 8)
                 .padding(.bottom, 8)
+                .background(Color.cogniScreen)
             }
             .background(.screen)
             .navigationTitle("Exercise")
@@ -539,11 +517,7 @@ private struct PlaylistBuilder: View {
                     ForEach($blocks) { $block in
                         if let exercise = AppModel.exercise(block.exerciseId) {
                             HStack(spacing: 12) {
-                                Image(systemName: exercise.symbol)
-                                    .font(.system(size: 13, weight: .medium))
-                                    .foregroundStyle(Color.cogniAccent)
-                                    .frame(width: 30, height: 30)
-                                    .background(Color.cogniRaised, in: .rect(cornerRadius: 8, style: .continuous))
+                                ExerciseEmblem(exercise: exercise, size: 32)
                                 Text(exercise.name).font(.subheadline).lineLimit(1)
                                 Spacer(minLength: 4)
                                 Stepper(value: $block.minutes, in: 1...30) {
@@ -570,11 +544,7 @@ private struct PlaylistBuilder: View {
                             }
                         } label: {
                             HStack(spacing: 12) {
-                                Image(systemName: exercise.symbol)
-                                    .font(.system(size: 13, weight: .medium))
-                                    .foregroundStyle(.muted)
-                                    .frame(width: 30, height: 30)
-                                    .background(Color.cogniRaised, in: .rect(cornerRadius: 8, style: .continuous))
+                                ExerciseEmblem(exercise: exercise, size: 32)
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(exercise.name).font(.subheadline).foregroundStyle(.ink).lineLimit(1)
                                     Text(exercise.tags.joined(separator: ", ")).font(.caption).foregroundStyle(.muted)
