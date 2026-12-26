@@ -49,10 +49,7 @@ private struct ExerciseLibrary: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            // All eight on screen, wrapping to a second line: a sideways
-            // scroll never read as scrollable, even with a fading edge
-            // (owner, 2026-12-23, twice).
-            FlowLayout(spacing: 6, lineSpacing: 6) {
+            ChipRow(spacing: 6, margin: 16) {
                 ForEach(ExerciseCategory.allCases) { c in
                     Button(c.rawValue) {
                         withAnimation(.snappy(duration: 0.25)) { category = c }
@@ -157,26 +154,9 @@ private struct ExerciseSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    // The banner: the emblem in a pool of its own colour.
-                    VStack(spacing: 14) {
+                    EmblemBanner(title: exercise.name, subtitle: exercise.tags.joined(separator: ", "),
+                                 color: CategoryPalette.color(exercise.domain)) {
                         ExerciseEmblem(exercise: exercise, size: 96)
-                        VStack(spacing: 3) {
-                            Text(exercise.name).font(.labTitle).foregroundStyle(.ink)
-                                .multilineTextAlignment(.center)
-                            Text(exercise.tags.joined(separator: ", "))
-                                .font(.subheadline)
-                                .foregroundStyle(.muted)
-                        }
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 18)
-                    .padding(.bottom, 6)
-                    .background(alignment: .top) {
-                        RadialGradient(colors: [CategoryPalette.color(exercise.domain).opacity(0.30), .clear],
-                                       center: .center, startRadius: 0, endRadius: 150)
-                            .frame(width: 300, height: 300)
-                            .offset(y: -84)
-                            .allowsHitTesting(false)
                     }
                     Text(exercise.blurb)
                         .font(.labBody)
@@ -267,26 +247,12 @@ struct TierBars: View {
 }
 
 // The small icon square an exercise gets everywhere: teal when open, grey when locked.
-private struct ExerciseTile: View {
-    let symbol: String
-    var locked = false
-    var size: CGFloat = 40
-
-    var body: some View {
-        Image(systemName: symbol)
-            .font(.system(size: size * 0.45, weight: .semibold))
-            .foregroundStyle(locked ? AnyShapeStyle(.secondary) : AnyShapeStyle(Color.cogniAccent))
-            .frame(width: size, height: size)
-            .background(locked ? AnyShapeStyle(.primary.opacity(0.05)) : AnyShapeStyle(Color.cogniAccent.opacity(0.12)),
-                        in: .rect(cornerRadius: size * 0.3, style: .continuous))
-    }
-}
-
 // MARK: - Routines
 
 private struct RoutinesList: View {
     @Environment(AppModel.self) private var model
-    @State private var selected: Routine?
+    // `-routine <id>` opens that playlist's sheet (screenshots).
+    @State private var selected: Routine? = AppModel.routines.first { $0.id == UserDefaults.standard.string(forKey: "routine") }
     // `-builder 1` opens the playlist builder (screenshots).
     @State private var building = UserDefaults.standard.bool(forKey: "builder")
 
@@ -304,7 +270,7 @@ private struct RoutinesList: View {
         }
         .sheet(item: $selected) { routine in
             RoutineSheet(routine: routine, locked: !routine.free && !model.hasPass)
-                .presentationDetents([.medium, .large])
+                .presentationDetents([.fraction(0.76), .large])
                 .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $building) {
@@ -321,8 +287,8 @@ private struct RoutineCard: View {
     var body: some View {
         Button(action: onOpen) {
             VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .top, spacing: 12) {
-                    ExerciseTile(symbol: routine.symbol, locked: locked, size: 44)
+                HStack(alignment: .center, spacing: 14) {
+                    RoutineEmblem(routine: routine, size: 58)
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(spacing: 8) {
                             Text(routine.name).font(.labHeading)
@@ -340,7 +306,6 @@ private struct RoutineCard: View {
                     Image(systemName: locked ? "lock.fill" : "chevron.right")
                         .font(.caption.weight(.medium))
                         .foregroundStyle(.faint)
-                        .padding(.top, 4)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -397,14 +362,10 @@ private struct RoutineSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    HStack(spacing: 14) {
-                        Orb(symbol: routine.symbol, size: 52)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(routine.name).font(.labTitle)
-                            Text("\(routine.blocks.count) blocks, about \(routine.minutes) minutes")
-                                .font(.subheadline)
-                                .foregroundStyle(.muted)
-                        }
+                    EmblemBanner(title: routine.name,
+                                 subtitle: "\(routine.blocks.count) blocks, about \(routine.minutes) minutes",
+                                 color: RoutineEmblem.color(routine)) {
+                        RoutineEmblem(routine: routine, size: 96)
                     }
                     Text(routine.blurb)
                         .font(.subheadline)
@@ -418,7 +379,7 @@ private struct RoutineSheet: View {
                                         .monospacedDigit()
                                         .foregroundStyle(.muted)
                                         .frame(width: 16)
-                                    ExerciseTile(symbol: exercise.symbol, locked: locked, size: 32)
+                                    ExerciseEmblem(exercise: exercise, size: 32)
                                     VStack(alignment: .leading, spacing: 1) {
                                         Text(exercise.name).font(.subheadline.weight(.medium))
                                         Text(exercise.domain).font(.caption).foregroundStyle(.muted)
@@ -442,24 +403,30 @@ private struct RoutineSheet: View {
                             .font(.footnote)
                             .foregroundStyle(.muted)
                     }
-                    Button {
-                        if locked { model.requestPass(afterDismiss: true) }
-                        dismiss()
-                        if !locked {
-                            let play = ExercisePlay.playlist(routine)
-                            Task { @MainActor in
-                                try? await Task.sleep(for: .milliseconds(350))
-                                model.activePlay = play
-                            }
-                        }
-                    } label: {
-                        Label(locked ? "Get Cogni Pro" : "Start routine", systemImage: locked ? "lock.fill" : "arrow.right")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.cogniPill)
-                    .padding(.top, 4)
                 }
                 .padding(20)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            // Pinned, like the exercise sheet's: never under the list.
+            .safeAreaInset(edge: .bottom) {
+                Button {
+                    if locked { model.requestPass(afterDismiss: true) }
+                    dismiss()
+                    if !locked {
+                        let play = ExercisePlay.playlist(routine)
+                        Task { @MainActor in
+                            try? await Task.sleep(for: .milliseconds(350))
+                            model.activePlay = play
+                        }
+                    }
+                } label: {
+                    Text(locked ? "Get Cogni Pro" : "Start").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.cogniPill)
+                .padding(.horizontal, 20)
+                .padding(.top, 8)
+                .padding(.bottom, 8)
+                .background(Color.cogniScreen)
             }
             .background(.screen)
             .navigationTitle("Playlist")

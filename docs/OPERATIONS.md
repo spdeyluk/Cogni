@@ -110,7 +110,8 @@ Launch arguments for screenshots and debugging: `-tab brain|exercises` (default 
 `-noSessions 1` / `-sampleSessions 1` (empty / sample training record), `-exercise <id>`
 (that exercise's sheet), `-builder 1` (playlist builder),
 `-brain overview|measure`, `-scroll bottom` (My brain opens scrolled to the end), `-attempt 1|0` (a sample measurement half done / none), `-noSitting 1`, `-sample 1`,
-`-section routines` (Playlists),
+`-section routines` (Playlists), `-routine daily-detox` (that playlist's sheet),
+`-emblems 1` (debug builds: a sheet of every emblem instead of the app),
 `-paywall 1`, `-test 1` (opens My brain › Measure), `-subtest <id>`, `-autobegin 1`, `-autoplay 1`
 (a robot answers inside a running subtest).
 

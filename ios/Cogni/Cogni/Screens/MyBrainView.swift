@@ -111,17 +111,13 @@ private struct ProfileHero: View {
         VStack(spacing: 14) {
             // Centred (owner, 2026-12-23).
             VStack(spacing: 10) {
-                Circle()
-                    .fill(Color.cogniAccent)
-                    .frame(width: 68, height: 68)
-                    .overlay(
-                        Text(String(model.displayName.prefix(1)).uppercased())
-                            .font(.system(size: 28, weight: .medium))
-                            .foregroundStyle(Color.cogniOnAccent)
-                    )
+                ProfileEmblem(name: model.displayName, size: 76)
                 VStack(spacing: 2) {
                     Text(model.displayName).font(.labTitle).foregroundStyle(.ink)
-                    Text("@\(model.handle)").font(.subheadline).foregroundStyle(.muted)
+                    // A guest has no handle worth showing.
+                    if model.handle != "guest" {
+                        Text("@\(model.handle)").font(.subheadline).foregroundStyle(.muted)
+                    }
                 }
             }
             .frame(maxWidth: .infinity)

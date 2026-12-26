@@ -130,7 +130,7 @@ private struct BrainArcHero: View {
 
             if model.brainAge == nil {
                 Button("Find out yours") { model.openMeasure = true }
-                    .buttonStyle(.cogniQuiet(.compact))
+                    .buttonStyle(.cogniGlowPill(height: 40))
             }
         }
         .padding(.top, 10)

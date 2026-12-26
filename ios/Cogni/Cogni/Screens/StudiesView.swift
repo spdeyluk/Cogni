@@ -71,9 +71,8 @@ struct StudiesView: View {
                 .font(.labTitle)
                 .foregroundStyle(.ink)
                 .padding(.horizontal, 4)
-            // Wraps like the Exercises category chips: nothing behind a
-            // sideways scroll.
-            FlowLayout(spacing: 8, lineSpacing: 8) {
+            // One scrolling line, like the Exercises category chips.
+            ChipRow(spacing: 8, margin: 20) {
                 StudyChip(title: "All studies", selected: domain == nil) { pick(nil) }
                 ForEach(library.domains) { d in
                     StudyChip(title: d.label, selected: domain == d.id) { pick(d.id) }

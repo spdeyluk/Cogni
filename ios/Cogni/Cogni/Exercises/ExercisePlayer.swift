@@ -139,12 +139,19 @@ struct ExercisePlayer: View {
         let intro = game?.intro ?? ExerciseIntro(tag: "", title: exercise?.name ?? "", steps: [])
         return ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                VStack(alignment: .leading, spacing: 10) {
+                // Centred under the bar's title, emblem first.
+                VStack(spacing: 10) {
+                    if let exercise {
+                        ExerciseEmblem(exercise: exercise, size: 88)
+                            .padding(.bottom, 8)
+                    }
                     Eyebrow(intro.tag)
                     Text(intro.title)
                         .font(.labHero)
                         .foregroundStyle(.ink)
+                        .multilineTextAlignment(.center)
                 }
+                .frame(maxWidth: .infinity)
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(intro.steps.enumerated()), id: \.offset) { i, step in
                         HStack(alignment: .firstTextBaseline, spacing: 14) {
@@ -356,6 +363,7 @@ struct ExerciseResultView: View {
         ScrollView {
             VStack(spacing: 16) {
                 VStack(spacing: 14) {
+                    ExerciseEmblem(exercise: exercise, size: 64)
                     Eyebrow(exercise.name)
                     Text(record.headline)
                         .font(.labTitle)

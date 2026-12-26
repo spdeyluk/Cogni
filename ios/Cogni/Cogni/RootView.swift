@@ -23,8 +23,17 @@ struct RootView: View {
     }()
 
     var body: some View {
+        #if DEBUG
+        // `-emblems 1`: the emblem sheet instead of the app (art checks).
+        if UserDefaults.standard.bool(forKey: "emblems") { EmblemGallery() } else { tabs }
+        #else
+        tabs
+        #endif
+    }
+
+    private var tabs: some View {
         @Bindable var model = model
-        TabView(selection: $tab) {
+        return TabView(selection: $tab) {
             Tab("Home", systemImage: "house.fill", value: .home) {
                 HomeView()
             }

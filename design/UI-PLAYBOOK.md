@@ -146,7 +146,8 @@ side to side on a 6 s cycle (a mesh of drifting patches was "too cloudy"), with 
 of the ring's light travelling round the edge behind it (drawn along the path, not as a conic
 gradient, which on a long thin button lights the whole top edge at once). Dark label. Used only
 for the measurement's main action ("Reveal my brain age", "Start the measurement", "Start a new
-measurement"); every other primary button stays the plain white pill. Not on the site yet.
+measurement", and Home's "Find out yours" under the arc, owner 2026-12-26); every other primary
+button stays the plain white pill. Not on the site yet.
 
 ## Exercise emblems (iPhone app, owner 2026-12-26)
 
@@ -163,12 +164,38 @@ It carries three facts, so nothing on it is decoration:
 - **Colour = first category**, the site's seven tag colours (`CategoryPalette`).
 - **Glyph = the exercise** (its SF Symbol; three have bolder stand-ins in `ExerciseEmblem.glyphs`).
 
-Where it appears: 58pt at the left of each exercise card (name and two lines of copy beside
-it, tier bars and the categories as plain text in the footer; the small coloured tag tiles are
-gone from the app), 96pt as the banner of the exercise sheet in a soft pool of its own colour,
-and 32 to 38pt in the lists on My brain and in the playlist builder. A new exercise gets an
-emblem by having a tier, a first tag and a symbol; do not draw one-off art. Not on the site yet;
-medals for achievements in the same style are an idea the owner raised, not built.
+Two relatives in the same art: a **playlist** wears a seal with eight soft lobes
+(`RoutineEmblem`; the Daily detox is gold `#ED9921`, a person's own playlists steel `#6B7899`),
+and the **person** is a steel disc with their initial, or a figure while they are still "Guest"
+(`ProfileEmblem`, the avatar on My brain; a guest's "@guest" handle is not shown).
+
+**Glyphs are placed by their ink** (owner, 2026-12-26: "make sure the icons in the emblems and
+also the emblems themself are centered"). SF Symbols carry uneven padding and many are not
+centred in their own box, so `GlyphInk` draws each glyph once, finds the box of what was
+painted and its centre of mass, and the emblem sizes the glyph by that box (every glyph about
+the same area, a letter by its height) and moves it 60% of the way from box centre to centre of
+mass. Never drop a raw `Image(systemName:)` into an emblem. `-emblems 1` opens a sheet of every
+emblem with hairlines through the centres.
+
+Where it appears, always centred on its neighbours: 58pt at the left of each exercise and
+playlist card, centred on the text block (tier bars and the categories as plain text in the
+footer; the small coloured tag tiles are gone from the app); 96pt as the centred banner of the
+exercise and playlist sheets in a soft pool of its own colour (`EmblemBanner`), with Start
+pinned under the sheet; 88pt centred over the title on How to play; 64pt on the result screen;
+32 to 38pt in the lists on My brain, the playlist sheet and the playlist builder. A new
+exercise gets an emblem by having a tier, a first tag and a symbol; do not draw one-off art.
+Not on the site yet; medals for achievements in the same style are an idea the owner raised,
+not built.
+
+## Chip rows (iPhone app, owner 2026-12-26)
+
+Category and filter chips sit on **one line that scrolls sideways** (`ChipRow` in Theme.swift;
+Exercises categories, Studies filters). History, so nobody repeats it: a plain sideways row
+"doesn't really look scrollable", a fading edge "still doesn't feel scrollable", wrapping onto
+two lines was not wanted either ("instead of this stacking, have it scroll"). So the row says
+it scrolls: it runs through the page margin to the screen's edge, the chips fade out well
+before it, and while there is more an arrow stands on the cleared ground; tapping the arrow
+moves the row on. The left edge fades once the row has moved.
 
 ## Page grammars
 

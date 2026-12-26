@@ -105,41 +105,72 @@ enum CogniLayout {
     static let bottomBar: CGFloat = 28
 }
 
-// Lays children out left to right and wraps to the next line, so a set of
-// chips is all on screen instead of hidden behind a sideways scroll.
-struct FlowLayout: Layout {
+// One line of chips that scrolls sideways (owner, 2026-12-26: "instead of
+// this stacking, have it scroll"). A plain sideways row twice "didn't feel
+// scrollable", so the row says so itself: it runs off the screen's edge, the
+// chips fade out there, and while there is more an arrow sits on the fade;
+// tapping it moves the row on.
+struct ChipRow<Content: View>: View {
     var spacing: CGFloat = 6
-    var lineSpacing: CGFloat = 6
+    /// The page's side margin; the row runs through it to the screen's edges.
+    var margin: CGFloat = 16
+    @ViewBuilder var content: Content
 
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let placed = arrange(subviews, width: proposal.width ?? .infinity)
-        return CGSize(width: proposal.width ?? placed.width, height: placed.height)
-    }
+    @State private var position = ScrollPosition(edge: .leading)
+    @State private var offset: CGFloat = 0
+    @State private var reach: CGFloat = 0
+    @State private var width: CGFloat = 0
 
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let placed = arrange(subviews, width: bounds.width)
-        for (index, point) in placed.points.enumerated() {
-            subviews[index].place(at: CGPoint(x: bounds.minX + point.x, y: bounds.minY + point.y),
-                                  proposal: .unspecified)
+    var body: some View {
+        let more = offset < reach - 4
+        let back = offset > 4
+        ScrollView(.horizontal) {
+            HStack(spacing: spacing) { content }
+                .padding(.horizontal, margin)
         }
-    }
-
-    private func arrange(_ subviews: Subviews, width: CGFloat) -> (points: [CGPoint], width: CGFloat, height: CGFloat) {
-        var points: [CGPoint] = []
-        var x: CGFloat = 0, y: CGFloat = 0, lineHeight: CGFloat = 0, widest: CGFloat = 0
-        for subview in subviews {
-            let size = subview.sizeThatFits(.unspecified)
-            if x > 0, x + size.width > width {
-                x = 0
-                y += lineHeight + lineSpacing
-                lineHeight = 0
+        .scrollIndicators(.hidden)
+        .scrollPosition($position)
+        .onScrollGeometryChange(for: [CGFloat].self) { g in
+            [(g.contentOffset.x / 6).rounded() * 6,
+             max(0, g.contentSize.width - g.containerSize.width),
+             g.containerSize.width]
+        } action: { _, now in
+            offset = now[0]
+            reach = now[1]
+            width = now[2]
+        }
+        .mask {
+            HStack(spacing: 0) {
+                LinearGradient(colors: [.black.opacity(back ? 0 : 1), .black], startPoint: .leading, endPoint: .trailing)
+                    .frame(width: 28)
+                Color.black
+                // Gone well before the edge, so the arrow stands on clear ground.
+                LinearGradient(stops: [.init(color: .black, location: 0),
+                                       .init(color: .black.opacity(more ? 0 : 1), location: 0.55),
+                                       .init(color: .black.opacity(more ? 0 : 1), location: 1)],
+                               startPoint: .leading, endPoint: .trailing)
+                    .frame(width: 92)
             }
-            points.append(CGPoint(x: x, y: y))
-            x += size.width + spacing
-            lineHeight = max(lineHeight, size.height)
-            widest = max(widest, x - spacing)
         }
-        return (points, widest, y + lineHeight)
+        .overlay(alignment: .trailing) {
+            Button {
+                withAnimation(.snappy(duration: 0.35)) { position.scrollTo(x: min(reach, offset + width * 0.6)) }
+            } label: {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(.ink)
+                    .frame(width: 44, height: 34, alignment: .trailing)
+                    .padding(.trailing, margin)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .opacity(more ? 1 : 0)
+            .allowsHitTesting(more)
+            .accessibilityLabel("More")
+        }
+        .animation(.easeOut(duration: 0.2), value: more)
+        .animation(.easeOut(duration: 0.2), value: back)
+        .padding(.horizontal, -margin)
     }
 }
 
