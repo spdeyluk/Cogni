@@ -370,11 +370,11 @@ struct CogniPillButtonStyle: ButtonStyle {
 
 // The measurement's own button (owner, 2026-12-26: "the gradient effect going
 // around the boxes, add something of that style in this button", then "i
-// meant like a gradient feel type of thing"). The fill is a soft gradient in
-// the ring's colours, near-white with lavender and a cool blue, whose patches
-// drift slowly; a faint halo of the same light travels round the edge behind
-// it. One 6 s cycle, like the card's ring; still under Reduce Motion. Only
-// for the measurement's main action.
+// meant like a gradient feel type of thing"). The fill is one smooth gradient
+// in the ring's colours, cool blue to lavender with a light middle that
+// slides slowly from side to side; a faint halo of the same light travels
+// round the edge behind it. One 6 s cycle, like the card's ring; still under
+// Reduce Motion. Only for the measurement's main action.
 struct CogniGlowPillButtonStyle: ButtonStyle {
     var height: CGFloat = 44
     @Environment(\.isEnabled) private var isEnabled
@@ -394,15 +394,16 @@ struct CogniGlowPillButtonStyle: ButtonStyle {
                 Color(red: 0.235, green: 0.318, blue: 0.520))
     }
 
-    private static func fill(turn: Double, dark: Bool) -> MeshGradient {
-        let a = turn * 2 * .pi
+    // One smooth sweep from the cool tint to the warm one, light in the
+    // middle; the light spot slides a little left and right. (A mesh of
+    // drifting patches read as "too cloudy", owner 2026-12-26.)
+    private static func fill(turn: Double, dark: Bool) -> LinearGradient {
         let t = tints(dark: dark)
-        func x(_ rest: Double, _ phase: Double) -> Float { Float(rest + 0.11 * sin(a + phase)) }
-        return MeshGradient(width: 4, height: 2,
-                            points: [[0, 0], [x(0.33, 0), 0], [x(0.67, 2.1), 0], [1, 0],
-                                     [0, 1], [x(0.33, 4.2), 1], [x(0.67, 1.0), 1], [1, 1]],
-                            colors: [t.cool, t.base, t.warm, t.base,
-                                     t.warm, t.base, t.cool, t.warm])
+        let middle = 0.5 + 0.16 * sin(turn * 2 * .pi)
+        return LinearGradient(stops: [.init(color: t.cool, location: 0),
+                                      .init(color: t.base, location: middle),
+                                      .init(color: t.warm, location: 1)],
+                              startPoint: .leading, endPoint: .trailing)
     }
 
     func makeBody(configuration: Configuration) -> some View {

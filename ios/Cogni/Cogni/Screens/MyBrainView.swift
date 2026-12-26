@@ -57,8 +57,12 @@ struct MyBrainView: View {
                     .pickerStyle(.segmented)
                     .frame(width: 216)
                 }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Settings", systemImage: "person.crop.circle") { showSettings = true }
+                // Profile and settings open from Overview only: Measure keeps
+                // its bar to the page switch (owner, 2026-12-26).
+                if page == .overview {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Settings", systemImage: "person.crop.circle") { showSettings = true }
+                    }
                 }
             }
             .sheet(isPresented: $showSettings) { SettingsView() }

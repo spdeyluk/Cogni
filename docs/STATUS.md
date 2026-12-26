@@ -432,3 +432,4 @@ Newest first inside each section. Dates are absolute.
   - BUG fixed with it: Home's caption was drawn twice, one copy drifting, after coming back from another tab. Cause: the ring's `withAnimation(.linear(duration: 40).repeatForever)` in `onAppear` caught the caption's layout. The app now has no `repeatForever` animation; keep continuous motion in a TimelineView. Could not be reproduced from a cold launch, so the fix is by removing the cause, not by a before/after check.
   - `.cogniGlowPill` is now a drifting gradient fill (owner: "i meant like a gradient feel type of thing"), see UI-PLAYBOOK.
   - IQ curve: labels sit by their own points (Elon Musk's hung at the top of the taller chart) and "Average adult" is just "Average".
+- 2026-12-26 (iOS): the measurement button's gradient is one smooth sweep, not a mesh of patches (owner: "a bit too cloudy"). My brain › Measure has no profile icon in its bar; Settings opens from Overview only (owner).

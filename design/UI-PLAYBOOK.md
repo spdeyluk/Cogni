@@ -140,8 +140,9 @@ fades up on arrival; hidden under 600px. The ring variable is declared per eleme
 **The measurement's button, iPhone app** (owner, 2026-12-26: "the gradient effect going around
 the boxes, add something of that style in this button", then, on seeing a light running round
 the rim of the white button, "i meant like a gradient feel type of thing"): `.cogniGlowPill` in
-Theme.swift. The fill is a soft mesh gradient in the ring's colours (near-white `#EFF0F3`,
-lavender `#C6BDF6`, cool blue `#AABDED`) whose patches drift on a 6 s cycle, with a faint halo
+Theme.swift. The fill is one smooth left-to-right gradient in the ring's colours (cool blue
+`#AABDED`, near-white `#EFF0F3` in the middle, lavender `#C6BDF6`) whose light middle slides
+side to side on a 6 s cycle (a mesh of drifting patches was "too cloudy"), with a faint halo
 of the ring's light travelling round the edge behind it (drawn along the path, not as a conic
 gradient, which on a long thin button lights the whole top edge at once). Dark label. Used only
 for the measurement's main action ("Reveal my brain age", "Start the measurement", "Start a new
