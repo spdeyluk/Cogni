@@ -15,6 +15,11 @@ struct ShopView: View {
     @State private var draft = FamilyActivitySelection()
     @State private var confirm: Int?
     @State private var pendingBuy: Int?
+    /// The scroll view's visible height, between the bars.
+    @State private var visibleHeight: CGFloat = 600
+
+    private static let topPadding: CGFloat = 4
+    private static let bottomPadding: CGFloat = 14
 
     private var st: ScreenTimeModel { model.screenTime }
     private var balance: Int { model.minutesBalance }
@@ -22,30 +27,40 @@ struct ShopView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 28) {
-                    balanceHero
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("Unlock your apps for")
-                            .font(.subheadline)
-                            .foregroundStyle(.muted)
-                            .padding(.leading, 4)
-                        HStack(spacing: 8) {
-                            ForEach(ScreenTimeModel.unlockOptions, id: \.self) { m in buyTile(m) }
-                        }
-                        statusRow.cogniCard(padding: 14)
-                        if let problem = st.problem {
-                            Text(problem)
-                                .font(.caption)
+                // The page is as tall as the screen: the meter sits in the
+                // middle of the room above, the unlocks rest at the bottom
+                // by the thumb (owner, 2026-12-28, of everything stacked
+                // under the status bar: "the whole thing is too high"). On a
+                // small phone or at large text it grows and scrolls.
+                MinHeightLayout(minHeight: max(0, visibleHeight - Self.topPadding - Self.bottomPadding)) {
+                    VStack(spacing: 0) {
+                        Spacer(minLength: 8)
+                        balanceHero
+                        Spacer(minLength: 28)
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("Unlock your apps for")
+                                .font(.subheadline)
                                 .foregroundStyle(.muted)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .padding(.horizontal, 4)
+                                .padding(.leading, 4)
+                            HStack(spacing: 8) {
+                                ForEach(ScreenTimeModel.unlockOptions, id: \.self) { m in buyTile(m) }
+                            }
+                            statusRow.cogniCard(padding: 14)
+                            if let problem = st.problem {
+                                Text(problem)
+                                    .font(.caption)
+                                    .foregroundStyle(.muted)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .padding(.horizontal, 4)
+                            }
                         }
                     }
                 }
                 .padding(.horizontal, 16)
-                .padding(.top, 8)
-                .padding(.bottom, 24)
+                .padding(.top, Self.topPadding)
+                .padding(.bottom, Self.bottomPadding)
             }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { visibleHeight = $0 }
             .scrollBounceBehavior(.basedOnSize)
             .background(Color.screen.ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
