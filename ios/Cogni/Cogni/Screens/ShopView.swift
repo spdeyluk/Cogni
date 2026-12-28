@@ -55,19 +55,12 @@ struct ShopView: View {
             if let m = pendingBuy, st.isSetUp { confirm = m }
             pendingBuy = nil
         }) { pickerSheet }
-        .confirmationDialog(confirm.map { "Unlock your apps for \($0) minutes?" } ?? "",
-                            isPresented: Binding(get: { confirm != nil }, set: { if !$0 { confirm = nil } }),
-                            titleVisibility: .visible) {
-            if let m = confirm {
-                Button("Unlock") {
-                    if st.unlock(minutes: m, earned: model.tokensEarned) {
-                        UINotificationFeedbackGenerator().notificationOccurred(.success)
-                    }
-                }
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Costs \(ScreenTimeModel.cost(confirm ?? 0)) tokens. They lock again by themselves.")
+        // `-buy 60`: ask about that unlock at launch (screenshots).
+        .task {
+            let m = UserDefaults.standard.integer(forKey: "buy")
+            guard ScreenTimeModel.unlockOptions.contains(m), st.isSetUp else { return }
+            try? await Task.sleep(for: .milliseconds(600))
+            confirm = m
         }
     }
 
@@ -114,7 +107,7 @@ struct ShopView: View {
                 .padding(.leading, 4)
             HStack(alignment: .center, spacing: 10) {
                 ForEach(Array(ScreenTimeModel.unlockOptions.enumerated()), id: \.element) { index, m in
-                    unlockCard(m, level: index, featured: index == 1)
+                    unlockCard(m, level: index)
                 }
             }
             statusRow.cogniCard(padding: 14)
@@ -129,18 +122,20 @@ struct ShopView: View {
     }
 
     // One unlock as a card: its pile of coins, its price, and the minutes on
-    // a strip along the bottom; the middle one stands taller with a white
-    // strip (owner, 2026-12-28, with a picture of such cards: "can you do
-    // design like this for buying the time"). Lit once the balance covers it.
-    // A tap buys, after a question; before any apps are chosen it starts the
-    // setup first.
-    private func unlockCard(_ m: Int, level: Int, featured: Bool) -> some View {
+    // a strip along the bottom (owner, 2026-12-28, with a picture of such
+    // cards: "can you do design like this for buying the time"). Lit once the
+    // balance covers it. All three are equal until one is tapped: a taller
+    // middle card with a white strip read as "always selected". The tapped
+    // one turns white and the question comes out of it; before any apps are
+    // chosen the tap starts the setup first.
+    private func unlockCard(_ m: Int, level: Int) -> some View {
         let cost = ScreenTimeModel.cost(m)
         let ok = balance >= cost && m <= st.remainingMinutesToday
+        let picked = confirm == m
         return Button { buy(m) } label: {
             VStack(spacing: 0) {
                 TokenPile(level: level)
-                    .frame(height: featured ? 92 : 78)
+                    .frame(height: 84)
                     .padding(.horizontal, 6)
                     .padding(.top, 8)
                 TokenAmount(amount: cost, size: 15)
@@ -151,17 +146,30 @@ struct ShopView: View {
                     .font(.system(size: 16, weight: .semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                    .foregroundStyle(!ok ? Color.cogniFaint : featured ? Color.cogniOnAccent : Color.cogniInk)
+                    .foregroundStyle(!ok ? Color.cogniFaint : picked ? Color.cogniOnAccent : Color.cogniInk)
                     .frame(maxWidth: .infinity)
-                    .frame(height: featured ? 44 : 40)
-                    .background(ok && featured ? Color.cogniAccent : Color.cogniRaised)
+                    .frame(height: 42)
+                    .background(ok && picked ? Color.cogniAccent : Color.cogniRaised)
             }
             .background(Color.cogniCard)
             .clipShape(.rect(cornerRadius: 16, style: .continuous))
             .contentShape(.rect)
+            .animation(.easeOut(duration: 0.15), value: picked)
         }
         .buttonStyle(UnlockCardStyle())
         .disabled(!ok)
+        .confirmationDialog("Unlock your apps for \(m) minutes?",
+                            isPresented: Binding(get: { confirm == m }, set: { if !$0, confirm == m { confirm = nil } }),
+                            titleVisibility: .visible) {
+            Button("Unlock") {
+                if st.unlock(minutes: m, earned: model.tokensEarned) {
+                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Costs \(cost) tokens. They lock again by themselves.")
+        }
         .accessibilityLabel(ok ? "Unlock your apps for \(m) minutes, \(cost) tokens"
                                : "\(m) minutes, \(cost) tokens. You have \(balance).")
     }
