@@ -5,24 +5,32 @@ import ManagedSettings
 import UIKit
 
 // Training buys screen time (owner, 2026-12-19): the apps you pick stay locked
-// until you spend screen time earned by training. Since 2026-12-28 there are
-// no points: a minute trained pays three minutes of screen time (the daily
-// goal adds a bonus, see AppModel), unlocks come in 15 / 30 / 60 minutes and
-// cost exactly that, and at most 3 hours a day can be unlocked. The site
-// still counts coins; map them when accounts sync.
+// until you spend tokens earned by training. The currency is the token
+// (Token.swift; owner, 2026-12-28): a minute trained pays 3 tokens, the daily
+// goal adds a bonus (see AppModel), a token buys a minute, unlocks come in
+// 5 / 15 / 60 minutes, and at most 3 hours a day can be unlocked. (For a few
+// hours that day there was no currency at all, only minutes; the owner then
+// asked for the token and a price list.) The site still counts its own coins
+// at other rates; map them when accounts sync.
 //
-// The balance is derived, not stored: minutes earned by every saved session
+// The balance is derived, not stored: tokens earned by every saved session
 // minus what has been spent. The spend ledger lives in UserDefaults.
 @Observable
 final class ScreenTimeModel {
-    static let earnedPerTrainedMinute = 3
+    static let tokensPerTrainedMinute = 3
     static let dailyCapMinutes = 180
-    static let unlockOptions = [15, 30, 60]
+    static let unlockOptions = [5, 15, 60]
 
-    /// Older entries also carry a "points" figure on disk; it is not read.
+    /// The price of an unlock: a token a minute.
+    static func cost(_ minutes: Int) -> Int { minutes }
+
+    /// `tokens` is missing on entries written before the token (they cost a
+    /// token a minute, like now); older ones carry a "points" figure on disk
+    /// that is not read.
     struct Spend: Codable, Hashable {
         var date: Date
         var minutes: Int
+        var tokens: Int?
     }
 
     private(set) var authorized = false
@@ -56,10 +64,10 @@ final class ScreenTimeModel {
     var isSetUp: Bool { demo || (authorized && selectionCount > 0) }
     var isUnlocked: Bool { (unlockUntil ?? .distantPast) > .now }
 
-    var spentMinutes: Int { spends.reduce(0) { $0 + $1.minutes } }
+    var spentTokens: Int { spends.reduce(0) { $0 + ($1.tokens ?? $1.minutes) } }
 
-    /// Minutes left to spend, given the minutes earned so far.
-    func balance(earned: Int) -> Int { max(0, earned - spentMinutes) }
+    /// Tokens left to spend, given the tokens earned so far.
+    func balance(earned: Int) -> Int { max(0, earned - spentTokens) }
 
     var unlockedMinutesToday: Int {
         spends.filter { Calendar.current.isDateInToday($0.date) }.reduce(0) { $0 + $1.minutes }
@@ -128,12 +136,13 @@ final class ScreenTimeModel {
         refresh()
     }
 
-    /// Spends `minutes` of earned screen time on that much unlocked time.
-    /// Returns false (and spends nothing) if the balance or today's cap
-    /// doesn't allow it, or Screen Time refused the timer.
+    /// Spends tokens on `minutes` of unlocked time. Returns false (and spends
+    /// nothing) if the balance or today's cap doesn't allow it, or Screen
+    /// Time refused the timer.
     @discardableResult
     func unlock(minutes: Int, earned: Int) -> Bool {
-        guard isSetUp, minutes <= remainingMinutesToday, balance(earned: earned) >= minutes else { return false }
+        let cost = Self.cost(minutes)
+        guard isSetUp, minutes <= remainingMinutesToday, balance(earned: earned) >= cost else { return false }
         let now = Date.now
         // Extending a running unlock adds to its end.
         let start = max(now, unlockUntil ?? now)
@@ -142,9 +151,13 @@ final class ScreenTimeModel {
             let center = DeviceActivityCenter()
             center.stopMonitoring([CogniScreenTime.unlockActivity])
             let units: Set<Calendar.Component> = [.year, .month, .day, .hour, .minute, .second]
-            // DeviceActivity needs a window of at least 15 minutes; every option is.
+            // DeviceActivity refuses a window shorter than 15 minutes, and
+            // the 5-minute unlock is shorter: such a window is started in
+            // the past so it is long enough and still ends on time.
+            // NOT YET TRIED ON A DEVICE (the simulator has no Screen Time).
+            let windowStart = min(now, end.addingTimeInterval(-15 * 60))
             let schedule = DeviceActivitySchedule(
-                intervalStart: Calendar.current.dateComponents(units, from: now),
+                intervalStart: Calendar.current.dateComponents(units, from: windowStart),
                 intervalEnd: Calendar.current.dateComponents(units, from: end),
                 repeats: false)
             do {
@@ -155,7 +168,7 @@ final class ScreenTimeModel {
             }
             CogniScreenTime.clearShield(until: end)
         }
-        spends.append(Spend(date: now, minutes: minutes))
+        spends.append(Spend(date: now, minutes: minutes, tokens: cost))
         saveSpends()
         unlockUntil = end
         problem = nil

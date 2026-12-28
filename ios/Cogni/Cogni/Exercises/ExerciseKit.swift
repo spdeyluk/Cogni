@@ -141,12 +141,12 @@ struct ExerciseRecord: Codable, Identifiable, Hashable {
 
     var minutes: Double { Double(durationMs) / 60_000 }
 
-    /// Screen time this run paid, in minutes: three for each minute trained,
-    /// whatever the exercise, and nothing for a run ended early. Derived, so
-    /// it holds for runs saved before points were dropped (2026-12-28; those
-    /// carry an "xp" figure on disk that is no longer read).
-    var earnedMinutes: Int {
-        endedEarly ? 0 : Int((minutes * Double(ScreenTimeModel.earnedPerTrainedMinute)).rounded())
+    /// Tokens this run paid: three for each minute trained, whatever the
+    /// exercise, and nothing for a run ended early. Derived, so it holds for
+    /// runs saved under the old points rule (before 2026-12-28; those carry
+    /// an "xp" figure on disk that is no longer read).
+    var earnedTokens: Int {
+        endedEarly ? 0 : Int((minutes * Double(ScreenTimeModel.tokensPerTrainedMinute)).rounded())
     }
 }
 

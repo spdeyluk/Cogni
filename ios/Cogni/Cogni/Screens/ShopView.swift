@@ -2,13 +2,14 @@ import FamilyControls
 import SwiftUI
 
 // The Shop, the first tab (owner, 2026-12-28: "home could be renamed to shop
-// and its full purpose is now the shop to buy screen time and stuff"). One
-// number, the screen time you have to spend, inside the daily training
-// meter (owner, same day: "the daily training meter should exist in the shop
-// in some form"); the three unlocks; the apps that are locked. Training pays
-// in minutes of screen time, three for each minute trained. There are no
-// points (owner, same day), so a price is simply the minutes it unlocks. The
-// brain age and the streak are on My brain.
+// and its full purpose is now the shop to buy screen time and stuff"). Top to
+// bottom: the token balance inside the daily training meter ("the daily
+// training meter should exist in the shop in some form"), the earning rule
+// and Train, then the price list ("have the prices listed so you can buy 5
+// minutes, 15 minutes and 60 minutes") and the apps that are locked. Every
+// amount is in tokens and wears the token: the owner asked what a bare "1 min /
+// Screen time" and "earns 3" meant. The brain age and the streak are on My
+// brain.
 struct ShopView: View {
     @Environment(AppModel.self) private var model
     @State private var picking = false
@@ -18,42 +19,25 @@ struct ShopView: View {
     /// The scroll view's visible height, between the bars.
     @State private var visibleHeight: CGFloat = 600
 
-    private static let topPadding: CGFloat = 4
-    private static let bottomPadding: CGFloat = 14
+    private static let topPadding: CGFloat = 8
+    private static let bottomPadding: CGFloat = 20
 
     private var st: ScreenTimeModel { model.screenTime }
-    private var balance: Int { model.minutesBalance }
+    private var balance: Int { model.tokensBalance }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                // The page is as tall as the screen: the meter sits in the
-                // middle of the room above, the unlocks rest at the bottom
-                // by the thumb (owner, 2026-12-28, of everything stacked
-                // under the status bar: "the whole thing is too high"). On a
-                // small phone or at large text it grows and scrolls.
+                // One block in the middle of the screen (owner, 2026-12-28:
+                // stacked under the status bar it was "too high", with the
+                // unlocks resting on the tab bar "too low"). On a small phone
+                // or at large text it grows and scrolls.
                 MinHeightLayout(minHeight: max(0, visibleHeight - Self.topPadding - Self.bottomPadding)) {
                     VStack(spacing: 0) {
-                        Spacer(minLength: 8)
+                        Spacer(minLength: 0)
                         balanceHero
-                        Spacer(minLength: 28)
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text("Unlock your apps for")
-                                .font(.subheadline)
-                                .foregroundStyle(.muted)
-                                .padding(.leading, 4)
-                            HStack(spacing: 8) {
-                                ForEach(ScreenTimeModel.unlockOptions, id: \.self) { m in buyTile(m) }
-                            }
-                            statusRow.cogniCard(padding: 14)
-                            if let problem = st.problem {
-                                Text(problem)
-                                    .font(.caption)
-                                    .foregroundStyle(.muted)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                    .padding(.horizontal, 4)
-                            }
-                        }
+                        priceList.padding(.top, 30)
+                        Spacer(minLength: 0)
                     }
                 }
                 .padding(.horizontal, 16)
@@ -63,96 +47,117 @@ struct ShopView: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { visibleHeight = $0 }
             .scrollBounceBehavior(.basedOnSize)
             .background(Color.screen.ignoresSafeArea())
-            .navigationBarTitleDisplayMode(.inline)
+            // Nothing to show in a bar here; the room goes to the page.
+            .toolbar(.hidden, for: .navigationBar)
         }
         .sheet(isPresented: $picking, onDismiss: {
             // A buy that started the setup goes on once apps are chosen.
             if let m = pendingBuy, st.isSetUp { confirm = m }
             pendingBuy = nil
         }) { pickerSheet }
-        .confirmationDialog(confirm.map { "Unlock \($0) minutes?" } ?? "",
+        .confirmationDialog(confirm.map { "Unlock your apps for \($0) minutes?" } ?? "",
                             isPresented: Binding(get: { confirm != nil }, set: { if !$0 { confirm = nil } }),
                             titleVisibility: .visible) {
             if let m = confirm {
                 Button("Unlock") {
-                    if st.unlock(minutes: m, earned: model.minutesEarned) {
+                    if st.unlock(minutes: m, earned: model.tokensEarned) {
                         UINotificationFeedbackGenerator().notificationOccurred(.success)
                     }
                 }
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Your locked apps open for that long, then lock again by themselves.")
+            Text("Costs \(ScreenTimeModel.cost(confirm ?? 0)) tokens. They lock again by themselves.")
         }
     }
 
-    // What you have, inside today's training meter, and how to get more.
+    // The tokens you have, inside today's training meter, and how to get more.
     private var balanceHero: some View {
         VStack(spacing: 16) {
             TrainingArc(minutes: model.trainedMinutesToday, goal: AppModel.dailyGoalMinutes) {
-                HStack(alignment: .firstTextBaseline, spacing: 5) {
+                HStack(alignment: .center, spacing: 10) {
+                    Token(size: 36)
                     Text(verbatim: "\(balance)")
                         .font(.system(size: 64, weight: .light).monospacedDigit())
                         .foregroundStyle(.ink)
-                    Text("min").font(.system(size: 19)).foregroundStyle(.muted)
                 }
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .frame(height: 76)
                 .padding(.horizontal, 30)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(balance) minutes of screen time to spend")
-                Text("Screen time")
+                .accessibilityLabel("\(balance) tokens")
+                Text(balance == 1 ? "token" : "tokens")
                     .font(.system(size: 19, weight: .medium))
                     .foregroundStyle(.ink)
                     .padding(.top, 4)
             }
-            Text("Each minute you train earns \(ScreenTimeModel.earnedPerTrainedMinute).")
-                .font(.subheadline)
-                .foregroundStyle(.muted)
+            HStack(spacing: 6) {
+                Text("1 minute of training =")
+                TokenAmount(amount: ScreenTimeModel.tokensPerTrainedMinute, size: 15)
+            }
+            .font(.subheadline)
+            .foregroundStyle(.muted)
+            .accessibilityElement(children: .combine)
             Button("Train") { model.openExercises = true }
                 .buttonStyle(.cogniPill)
         }
         .frame(maxWidth: .infinity)
     }
 
-    // An unlock: lit once the balance covers it, with a bar that fills as you
-    // earn toward it until then. Before any apps are chosen a tap starts the
-    // setup and then asks.
-    private func buyTile(_ m: Int) -> some View {
-        let progress = min(1, Double(balance) / Double(m))
-        let ok = balance >= m && m <= st.remainingMinutesToday
+    // The price list, then what is locked.
+    private var priceList: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Unlock your apps")
+                .font(.subheadline)
+                .foregroundStyle(.muted)
+                .padding(.leading, 4)
+            VStack(spacing: 0) {
+                ForEach(ScreenTimeModel.unlockOptions, id: \.self) { m in
+                    priceRow(m)
+                    if m != ScreenTimeModel.unlockOptions.last {
+                        Rectangle().fill(Color.cogniLine).frame(height: 1).padding(.leading, 16)
+                    }
+                }
+            }
+            .background(Color.cogniCard, in: .rect(cornerRadius: 16, style: .continuous))
+            statusRow.cogniCard(padding: 14)
+            if let problem = st.problem {
+                Text(problem)
+                    .font(.caption)
+                    .foregroundStyle(.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 4)
+            }
+        }
+    }
+
+    // One unlock and its price: lit once the balance covers it. Before any
+    // apps are chosen a tap starts the setup and then asks.
+    private func priceRow(_ m: Int) -> some View {
+        let cost = ScreenTimeModel.cost(m)
+        let ok = balance >= cost && m <= st.remainingMinutesToday
         return Button { buy(m) } label: {
-            VStack(spacing: 9) {
-                Text(st.isUnlocked ? "+\(m) min" : "\(m) min")
+            HStack {
+                Text(st.isUnlocked ? "\(m) more minutes" : "\(m) minutes")
                     .font(.system(size: 17, weight: .medium))
                     .foregroundStyle(ok ? Color.cogniInk : Color.cogniFaint)
-                Capsule()
-                    .fill(Color.cogniLine)
-                    .frame(height: 3)
-                    .overlay(alignment: .leading) {
-                        GeometryReader { g in
-                            Capsule()
-                                .fill(Color.cogniMuted)
-                                .frame(width: g.size.width * progress)
-                        }
-                    }
-                    .padding(.horizontal, 18)
-                    // Only while still earning toward it; space kept so the
-                    // three tiles stay one height.
-                    .opacity(progress >= 1 ? 0 : 1)
+                Spacer()
+                TokenAmount(amount: cost, size: 15)
+                    .foregroundStyle(ok ? Color.cogniInk : Color.cogniFaint)
+                    .padding(.horizontal, 12)
+                    .frame(height: 32)
+                    .background(Color.cogniRaised, in: .capsule)
+                    .opacity(ok ? 1 : 0.55)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.top, 18)
-            .padding(.bottom, 12)
-            .background(Color.cogniCard, in: .rect(cornerRadius: 16, style: .continuous))
+            .padding(.horizontal, 16)
+            .frame(height: 54)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .disabled(!ok)
-        .animation(.smooth, value: progress)
-        .accessibilityLabel(ok ? "Unlock your apps for \(m) minutes"
-                               : "\(m) minutes. You have \(balance).")
+        .accessibilityLabel(ok ? "Unlock your apps for \(m) minutes, \(cost) tokens"
+                               : "\(m) minutes, \(cost) tokens. You have \(balance).")
     }
 
     private func buy(_ m: Int) {

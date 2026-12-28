@@ -3,7 +3,7 @@ import SwiftUI
 // The daily training meter (owner, 2026-12-26: "test a design like this", a
 // level gauge): a thick half arc that fills with today's training against the
 // 20-minute daily goal, with a badge at each end: the start ticks once you
-// have trained today, the far end carries the bonus screen time a full arc
+// have trained today, the far end carries the bonus tokens a full arc
 // pays. Whatever it measures toward goes inside it. It opened Home round the
 // brain age until 2026-12-28; that day Home became the Shop, and the owner
 // split the two: "the brain age thing i want in my brain, but the daily
@@ -59,8 +59,8 @@ struct TrainingArc<Content: View>: View {
             .scaleEffect(pulse ? 1.03 : 1, anchor: UnitPoint(x: 0.5, y: centre.y / side))
             .accessibilityHidden(true)
 
-            startBadge.position(x: centre.x - endX, y: badgeY)
-            endBadge.position(x: centre.x + endX + 8, y: badgeY)
+            startBadge.position(x: centre.x - endX - 6, y: badgeY)
+            endBadge.position(x: centre.x + endX + 12, y: badgeY)
 
             center
                 .frame(width: side)
@@ -96,9 +96,11 @@ struct TrainingArc<Content: View>: View {
     }
 
     private var progressLine: String {
-        if closed { return "Goal reached today" }
-        if minutes == 0 { return "Train \(Int(goal)) minutes today" }
-        return "\(Int((goal - minutes).rounded(.up))) minutes to go today"
+        // A meter's label, not an instruction: the owner asked what "Train
+        // 20 minutes today" under the balance meant (2026-12-28).
+        if closed { return "Daily goal reached" }
+        // Short enough to sit between the two badges.
+        return "Trained \(Int(minutes.rounded(.down))) of \(Int(goal)) min today"
     }
 
     private var startBadge: some View {
@@ -112,15 +114,20 @@ struct TrainingArc<Content: View>: View {
     }
 
     private var endBadge: some View {
-        Text(verbatim: "+\(AppModel.dailyGoalBonusMinutes) min")
-            .font(.system(size: 12, weight: .semibold).monospacedDigit())
-            .foregroundStyle(closed ? Color.cogniOnAccent : Color.cogniMuted)
+        HStack(spacing: 4) {
+            Text(verbatim: "+\(AppModel.dailyGoalBonusTokens)")
+                .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                .foregroundStyle(closed ? Color.cogniOnAccent : Color.cogniMuted)
+            Token(size: 13, inverted: closed)
+                .opacity(closed ? 1 : 0.6)
+        }
             .padding(.horizontal, 9)
             .frame(height: Self.badge)
             .background(closed ? Color.cogniAccent : Color.cogniRaised, in: .capsule)
             .scaleEffect(pulse ? 1.12 : 1)
-            .accessibilityLabel(closed ? "\(AppModel.dailyGoalBonusMinutes) bonus minutes of screen time earned today"
-                                       : "\(AppModel.dailyGoalBonusMinutes) bonus minutes of screen time for \(Int(goal)) minutes of training")
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(closed ? "\(AppModel.dailyGoalBonusTokens) bonus tokens earned today"
+                                       : "\(AppModel.dailyGoalBonusTokens) bonus tokens for \(Int(goal)) minutes of training")
     }
 
     private func celebrateIfOwed() {

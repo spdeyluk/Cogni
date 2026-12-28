@@ -376,7 +376,7 @@ private struct BrainData: View {
                     metric("Training time", minutes < 1 && minutes > 0 ? "<1 min" : "\(Int(minutes.rounded())) min")
                     metric("Sessions", "\(records.count)")
                     metric("Accuracy", accuracies.isEmpty ? "—" : "\(Int((accuracies.reduce(0, +) / Double(accuracies.count) * 100).rounded()))%")
-                    metric("Screen time earned", "\(records.reduce(0) { $0 + $1.earnedMinutes }) min")
+                    metric("Tokens earned", "\(records.reduce(0) { $0 + $1.earnedTokens })")
                 }
             }
             .cogniCard()

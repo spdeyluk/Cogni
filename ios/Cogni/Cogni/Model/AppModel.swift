@@ -326,11 +326,11 @@ final class AppModel {
         return exerciseSessions.filter { $0.date >= start && (exerciseId == nil || $0.exerciseId == exerciseId) }.count
     }
 
-    // The daily goal: the site's 20 minutes. Reaching it pays bonus screen
-    // time (owner, 2026-12-19: "Full ring pays a bonus"), once per day,
+    // The daily goal: the site's 20 minutes. Reaching it pays bonus tokens
+    // (owner, 2026-12-19: "Full ring pays a bonus"), once per day,
     // derived from the training record so it never needs its own storage.
     static let dailyGoalMinutes = 20.0
-    static let dailyGoalBonusMinutes = 20
+    static let dailyGoalBonusTokens = 20
 
     func trainedMinutes(on day: Date) -> Double {
         exerciseSessions.filter { Calendar.current.isDate($0.date, inSameDayAs: day) }
@@ -342,24 +342,23 @@ final class AppModel {
     var trainedMinutesTotal: Double { exerciseSessions.reduce(0) { $0 + $1.minutes } }
 
     /// Days whose training reached the goal, each paying the bonus once.
-    var goalBonusMinutes: Int {
+    var goalBonusTokens: Int {
         var perDay: [Date: Double] = [:]
         for r in exerciseSessions { perDay[Calendar.current.startOfDay(for: r.date), default: 0] += Double(r.durationMs) / 60_000 }
-        return perDay.values.filter { $0 >= Self.dailyGoalMinutes }.count * Self.dailyGoalBonusMinutes
+        return perDay.values.filter { $0 >= Self.dailyGoalMinutes }.count * Self.dailyGoalBonusTokens
     }
 
-    /// Every minute of screen time ever earned: finished exercises plus
-    /// daily goals reached.
-    var minutesEarned: Int { exerciseSessions.reduce(0) { $0 + $1.earnedMinutes } + goalBonusMinutes }
+    /// Every token ever earned: finished exercises plus daily goals reached.
+    var tokensEarned: Int { exerciseSessions.reduce(0) { $0 + $1.earnedTokens } + goalBonusTokens }
 
     /// The run that reached today's goal (its result screen shows the bonus),
     /// and whether the Shop's arc still owes the celebration.
     var goalClosedRecordId: UUID?
     var celebrateGoal = false
 
-    /// Screen time earned by training, less what has been spent (the Shop).
+    /// Tokens earned by training, less what has been spent (the Shop).
     let screenTime = ScreenTimeModel()
-    var minutesBalance: Int { screenTime.balance(earned: minutesEarned) }
+    var tokensBalance: Int { screenTime.balance(earned: tokensEarned) }
 
     /// Calendar days with at least one run.
     var activeDays: Set<Date> {

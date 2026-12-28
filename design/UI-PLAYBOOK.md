@@ -162,6 +162,25 @@ travelling-light box itself ("Find out yours" under the brain age arc on My brai
 is the quiet grey one: the box carries the light, and a second light inside it would be a border in a border.
 Every other primary button stays the plain white pill. Not on the site.
 
+## The token and the Shop (iPhone app, owner 2026-12-28)
+
+The app's currency is the **token**: a hexagon shaded as a cube, three faces in the text colour
+at 100 / 62 / 36 % (`Token.swift`). The owner picked it from four hexagons shown side by side
+and chose the word "tokens". History, so nobody repeats it: a round coin with a C was the
+copyright sign; a round coin with a hexagonal hole was "not just a regular coin ... i dont want
+a coin look ... the hexagon isnt bad though". Every amount is shown as the mark plus the number
+(`TokenAmount`), never a bare number: a bare "1 min / Screen time" and "earns 3" made the owner
+ask what they meant.
+
+Rules of the economy: 1 minute of training = 3 tokens, any exercise; the daily 20-minute goal
+pays +20 once a day; 1 token buys 1 minute; unlocks are 5 / 15 / 60 minutes.
+
+The Shop, top to bottom, as one block in the middle of the screen (stacked under the status
+bar was "too high", resting on the tab bar "too low"): the daily training arc round the token
+balance with "Trained N of 20 min today" and the +20 badge; "1 minute of training = 3"; Train;
+the price list (a row per unlock, price in a grey capsule, dim until affordable); the
+locked-apps row. No navigation bar.
+
 ## Exercise icons (iPhone app, owner 2026-12-28)
 
 The coloured glossy emblems of 2026-12-26 are gone ("leave out the emblems and keep it

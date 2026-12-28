@@ -417,15 +417,16 @@ struct ExerciseResultView: View {
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 12)
                 }
-                if record.earnedMinutes > 0 {
-                    Label("+\(record.earnedMinutes) min of screen time", systemImage: "sparkles")
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(Color.cogniAccent)
+                if record.earnedTokens > 0 {
+                    TokenAmount(amount: record.earnedTokens, prefix: "+", size: 16)
+                        .foregroundStyle(Color.cogniInk)
                 }
                 if model.goalClosedRecordId == record.id {
-                    Label("Daily goal reached: +\(AppModel.dailyGoalBonusMinutes) min", systemImage: "checkmark.circle.fill")
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(Color.cogniAccent)
+                    HStack(spacing: 6) {
+                        Text("Daily goal reached").font(.subheadline.weight(.medium))
+                        TokenAmount(amount: AppModel.dailyGoalBonusTokens, prefix: "+", size: 15)
+                    }
+                    .foregroundStyle(Color.cogniInk)
                 }
             }
             .padding(.horizontal, 20)
