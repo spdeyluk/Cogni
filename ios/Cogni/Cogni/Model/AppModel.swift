@@ -132,6 +132,21 @@ enum ExerciseTier: String, CaseIterable, Identifiable {
     }
 }
 
+/// How hard an exercise feels, for its tile and sheet (owner, 2026-12-29, of
+/// the four white bars: "i dont like this but still want something to
+/// describe the difficulty ... maybe even coloured").
+enum ExerciseDifficulty: String {
+    case easy = "Easy", medium = "Medium", hard = "Hard"
+
+    static func of(_ exerciseId: String) -> ExerciseDifficulty {
+        switch exerciseId {
+        case "nback", "rrt", "cct": .hard
+        case "gridmemory", "verbal", "patience": .easy
+        default: .medium
+        }
+    }
+}
+
 // One exercise card, as the site's Explore exercises grid shows it: the domain
 // tags (which the category chips filter on) and the name. Tier and minutes
 // stay in the model: the brief shows the tier.

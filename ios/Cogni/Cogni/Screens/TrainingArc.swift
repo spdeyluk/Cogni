@@ -50,20 +50,17 @@ struct TrainingArc: View {
             ZStack {
                 GaugeArc(progress: 1, dip: Self.dip)
                     .stroke(Color.cogniRaised, style: StrokeStyle(lineWidth: Self.stroke, lineCap: .round))
-                // The bar that fills runs from grey to the coin's gold at its
-                // tip, however short it is (owner, 2026-12-29: "i meant on
-                // the bar that fills up have the gradient", after a first
-                // try that tinted the empty track).
+                // The bar that fills runs from grey to white at its tip, however
+                // short it is (owner, 2026-12-29: "lowk wanted the gradient to
+                // be from grey to white", after a gold one).
                 GaugeArc(progress: shown, dip: Self.dip)
-                    .stroke(AngularGradient(stops: [.init(color: .cogniSwitch, location: 0),
-                                                    .init(color: Token.light, location: 0.7),
-                                                    .init(color: Token.mid, location: 1)],
+                    .stroke(AngularGradient(colors: [.cogniSwitch, .cogniAccent],
                                             center: .center,
                                             startAngle: .degrees(180 - Self.dip),
                                             endAngle: .degrees(180 - Self.dip + (180 + 2 * Self.dip) * max(shown, 0.02))),
                             style: StrokeStyle(lineWidth: Self.stroke, lineCap: .round))
                     .opacity(shown > 0.001 ? 1 : 0)
-                    .shadow(color: Token.mid.opacity(pulse ? 0.6 : 0), radius: pulse ? 14 : 0)
+                    .shadow(color: Color.cogniAccent.opacity(pulse ? 0.6 : 0), radius: pulse ? 14 : 0)
             }
             .frame(width: side, height: side)
             .scaleEffect(pulse ? 1.03 : 1, anchor: UnitPoint(x: 0.5, y: centre.y / side))

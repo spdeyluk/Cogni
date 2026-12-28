@@ -112,15 +112,20 @@ struct ExercisePlayer: View {
         .padding(.horizontal, 16)
         .padding(.top, 6)
         .frame(height: 56)
+        // Its own strip under the bar: along the bar's bottom edge the line
+        // ran through the close button.
+        .padding(.bottom, 14)
         .overlay(alignment: .bottom) {
             if phase == .running, let progress = context?.progress {
                 GeometryReader { proxy in
-                    Rectangle()
+                    Capsule().fill(Color.cogniRaised)
+                    Capsule()
                         .fill(Color.cogniAccent)
-                        .frame(width: proxy.size.width * min(1, max(0, progress)), height: 2)
+                        .frame(width: max(4, proxy.size.width * min(1, max(0, progress))))
                         .animation(.linear(duration: 0.25), value: progress)
                 }
-                .frame(height: 2)
+                .frame(height: 4)
+                .padding(.horizontal, 20)
             }
         }
     }
@@ -131,7 +136,7 @@ struct ExercisePlayer: View {
         case .setup: exercise?.name ?? ""
         case .countdown: "Get ready"
         case .running: context?.status.isEmpty == false ? context!.status : (exercise?.name ?? "")
-        case .result: record?.endedEarly == true ? "Ended early" : "Session complete"
+        case .result: ""   // the result says it itself, once
         }
     }
 
@@ -366,25 +371,25 @@ struct ExerciseResultView: View {
         ScrollView {
             VStack(spacing: 16) {
                 VStack(spacing: 14) {
-                    ExerciseIcon(exercise: exercise, size: 48)
                     Eyebrow(exercise.name)
                     Text(record.headline)
                         .font(.labTitle)
                         .foregroundStyle(.ink)
                         .multilineTextAlignment(.center)
-                    VStack(spacing: 2) {
+                    VStack(spacing: 0) {
+                        // What the number is, then the number.
+                        Text(record.metricLabel.prefix(1).uppercased() + record.metricLabel.dropFirst())
+                            .font(.system(size: 20, weight: .semibold))
+                            .foregroundStyle(.muted)
                         Text(record.metricValue)
-                            .font(.labNumber)
+                            .font(.system(size: 76, weight: .bold))
                             .monospacedDigit()
                             .foregroundStyle(.ink)
                             .minimumScaleFactor(0.5)
                             .lineLimit(1)
-                        Text(record.metricLabel)
-                            .font(.labSmall)
-                            .foregroundStyle(.muted)
                     }
                     if isNewBest {
-                        Pill(previousBest == nil ? "First result" : "New personal best", filled: true)
+                        BestBadge(text: previousBest == nil ? "First result" : "New personal best", record: previousBest != nil)
                     } else if let best = previousBest {
                         Pill("Best \(best.metricValue)")
                     }
@@ -457,5 +462,43 @@ struct ExerciseResultView: View {
             .padding(.bottom, CogniLayout.bottomBar)
             .background(Color.cogniScreen)
         }
+    }
+}
+
+/// "First result" or "New personal best": springs in after the number, then
+/// one glint of light crosses it. The personal best is gold.
+private struct BestBadge: View {
+    let text: String
+    let record: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown = false
+    @State private var glint = false
+
+    var body: some View {
+        Label(text, systemImage: record ? "trophy.fill" : "star.fill")
+            .font(.system(size: 18, weight: .bold))
+            .foregroundStyle(record ? Color.black : .cogniOnAccent)
+            .padding(.horizontal, 20)
+            .frame(height: 46)
+            .background(record ? Token.mid : Color.cogniAccent, in: .capsule)
+            .overlay {
+                GeometryReader { geo in
+                    LinearGradient(colors: [.clear, (record ? Color.white : .cogniSwitch).opacity(0.65), .clear],
+                                   startPoint: .leading, endPoint: .trailing)
+                        .frame(width: 60)
+                        .rotationEffect(.degrees(18))
+                        .offset(x: glint ? geo.size.width + 40 : -100)
+                }
+                .clipShape(.capsule)
+                .allowsHitTesting(false)
+            }
+            .scaleEffect(shown ? 1 : 0.4)
+            .opacity(shown ? 1 : 0)
+            .padding(.top, 6)
+            .onAppear {
+                guard !reduceMotion else { shown = true; return }
+                withAnimation(.spring(response: 0.5, dampingFraction: 0.55).delay(0.35)) { shown = true }
+                withAnimation(.easeInOut(duration: 0.8).delay(0.95)) { glint = true }
+            }
     }
 }

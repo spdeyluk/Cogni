@@ -55,7 +55,7 @@ struct RelationalReasoningGame: ExerciseGame {
             }
             .animation(.easeOut(duration: 0.2), value: run.trialIndex)
 
-            RRTResultStrip(results: run.results, total: run.plannedTrials, active: run.phase != .done)
+            AnswerTrail(answers: run.results.map(\.correct), waiting: run.isAsking)
 
             HStack(spacing: 14) {
                 answerButton(true)
@@ -372,54 +372,6 @@ private struct RRTTimerBar: View {
         }
         .frame(height: 10)
         .accessibilityHidden(true)
-    }
-}
-
-/// .rrt-result-strip: one segment per trial, right or wrong as they land.
-/// A session on the clock has no total, so it shows the latest answers and
-/// the trial in play in a fixed number of segments.
-private struct RRTResultStrip: View {
-    let results: [RRTResult]
-    /// Planned trials; nil for a session on the clock.
-    let total: Int?
-    /// Whether a trial is still to be answered.
-    let active: Bool
-
-    private static let window = 12
-
-    var body: some View {
-        let slots = total ?? Self.window
-        let shown = total == nil ? Array(results.suffix(Self.window - 1)) : results
-        let current = active ? shown.count : nil
-        let right = results.filter(\.correct).count
-        let dense = slots > 30
-        HStack(spacing: dense ? 2 : 4) {
-            ForEach(0..<slots, id: \.self) { index in
-                let style = segment(index, shown: shown, current: current)
-                RoundedRectangle(cornerRadius: dense ? 2 : 3, style: .continuous)
-                    .fill(style.fill)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: dense ? 2 : 3, style: .continuous)
-                            .strokeBorder(style.stroke, lineWidth: 1)
-                    }
-                    .frame(height: 8)
-            }
-        }
-        .frame(maxWidth: 520)
-        .frame(maxWidth: .infinity)
-        .animation(.easeOut(duration: 0.2), value: results.count)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(total.map { "\(right) right, \(results.count - right) wrong, \($0 - results.count) to go" }
-                            ?? "\(right) right, \(results.count - right) wrong")
-    }
-
-    private func segment(_ index: Int, shown: [RRTResult], current: Int?) -> (fill: Color, stroke: Color) {
-        if index < shown.count {
-            let tint = shown[index].correct ? RRTPalette.good : RRTPalette.bad
-            return (tint.opacity(0.18), tint)
-        }
-        if index == current { return (.cogniLine, .cogniMuted) }
-        return (.cogniRaised, .cogniLine)
     }
 }
 

@@ -257,7 +257,7 @@ struct CognitiveControlGame: ExerciseGame {
             keypad
                 .frame(maxWidth: 520)
 
-            CCTResultStrip(results: session.results, hasCurrent: session.canAnswer)
+            AnswerTrail(answers: session.results.map(\.correct), waiting: session.canAnswer)
                 .frame(maxWidth: 520)
                 .padding(.top, 22)
                 .padding(.bottom, 16)
@@ -375,57 +375,6 @@ private struct CCTKey: View {
                 .opacity(enabled || picked ? 1 : 0.45)
                 .animation(.easeOut(duration: 0.12), value: enabled)
                 .animation(.easeOut(duration: 0.08), value: lit)
-        }
-    }
-}
-
-/// The site's .cct-result-strip: the last 24 answers as small bars, green for
-/// right, red for wrong, a grey one for the digit waiting on you.
-private struct CCTResultStrip: View {
-    let results: [CCTAnswer]
-    let hasCurrent: Bool
-    private let slots = 24
-
-    private enum Slot { case pending, right, wrong, current }
-
-    private var items: [Slot] {
-        let recent = results.suffix(slots - (hasCurrent ? 1 : 0)).map { $0.correct ? Slot.right : .wrong }
-        let pending = max(0, slots - recent.count - (hasCurrent ? 1 : 0))
-        return Array(repeating: .pending, count: pending) + recent + (hasCurrent ? [.current] : [])
-    }
-
-    var body: some View {
-        HStack(spacing: 4) {
-            ForEach(Array(items.enumerated()), id: \.offset) { _, slot in
-                RoundedRectangle(cornerRadius: 3, style: .continuous)
-                    .fill(fill(slot))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 3, style: .continuous)
-                            .strokeBorder(stroke(slot), lineWidth: 1)
-                    }
-                    .frame(height: 8)
-            }
-        }
-        .animation(.easeOut(duration: 0.15), value: results.count)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(results.filter(\.correct).count) right, \(results.filter { !$0.correct }.count) wrong")
-    }
-
-    private func fill(_ slot: Slot) -> Color {
-        switch slot {
-        case .pending: .cogniCard
-        case .current: .cogniLine
-        case .right: .cctRight.opacity(0.18)
-        case .wrong: .cctWrong.opacity(0.18)
-        }
-    }
-
-    private func stroke(_ slot: Slot) -> Color {
-        switch slot {
-        case .pending: .cogniLine
-        case .current: .cogniMuted
-        case .right: .cctRight
-        case .wrong: .cctWrong
         }
     }
 }

@@ -88,11 +88,6 @@ private struct NBackCell: View {
             if case .shape(let kind, let color) = lit {
                 NBackGlyph(kind: kind, color: color, size: min(side * 0.56, 64))
             }
-            if isCenter, lit == nil {
-                Image(systemName: "brain")
-                    .font(.system(size: side * 0.34, weight: .light))
-                    .foregroundStyle(Color.cogniInk.opacity(0.16))
-            }
         }
         .frame(width: side, height: side)
     }

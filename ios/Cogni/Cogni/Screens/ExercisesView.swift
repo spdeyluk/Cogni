@@ -72,8 +72,8 @@ private struct ExerciseLibrary: View {
     }
 }
 
-// One exercise as a tile, two to a row: its icon large, the tier bars in the
-// corner, the name on a strip below, like the Shop's unlock cards. Picked by
+// One exercise as a tile, two to a row: its icon large, how hard it is in
+// the corner, the name on a strip below, like the Shop's unlock cards. Picked by
 // the owner on 2026-12-28 from three (slim rows, tiles, big banners) after
 // "lowk redesign of these boxes". The description, the tier's name and the
 // tags are on the sheet; the acronym in brackets is left off here.
@@ -95,7 +95,7 @@ private struct ExerciseCard: View {
                             if locked {
                                 Image(systemName: "lock.fill").font(.caption).foregroundStyle(.muted)
                             } else {
-                                TierBars(lit: exercise.tier.bars)
+                                DifficultyLabel(exerciseId: exercise.id)
                             }
                         }
                         .padding(12)
@@ -117,7 +117,7 @@ private struct ExerciseCard: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(exercise.name), \(exercise.tags.joined(separator: ", ")), \(exercise.tier.title)\(locked ? ", locked" : "")")
+        .accessibilityLabel("\(exercise.name), \(exercise.tags.joined(separator: ", ")), \(ExerciseDifficulty.of(exercise.id).rawValue)\(locked ? ", locked" : "")")
         .accessibilityAddTraits(.isButton)
     }
 }
@@ -145,7 +145,7 @@ private struct ExerciseSheet: View {
                         .foregroundStyle(.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        TierBars(lit: exercise.tier.bars)
+                        DifficultyLabel(exerciseId: exercise.id)
                         Text("\(exercise.tier.title). \(exercise.tier.blurb)")
                             .font(.caption)
                             .foregroundStyle(.muted)
@@ -210,25 +210,18 @@ private struct ExerciseSheet: View {
     }
 }
 
-// The site's tier meter: four short bars, 4 lit = Most effective, 2 = Good
-// carry-over, 1 = Light work.
-struct TierBars: View {
-    let lit: Int
+/// "Easy", "Medium" or "Hard" in green, yellow or red.
+struct DifficultyLabel: View {
+    let exerciseId: String
 
-    // The site's meter (lab.css .opp-bars): four pills, lit ones taller.
     var body: some View {
-        HStack(alignment: .center, spacing: 4) {
-            ForEach(0..<4, id: \.self) { i in
-                Capsule()
-                    .fill(i < lit ? Color.cogniInk : Color.primary.opacity(0.18))
-                    .frame(width: 5, height: i < lit ? 11 : 7)
-            }
-        }
-        .frame(height: 11)
+        let level = ExerciseDifficulty.of(exerciseId)
+        Text(level.rawValue)
+            .font(.system(size: 12, weight: .bold))
+            .foregroundStyle(level == .easy ? Color.cogniHigh : level == .medium ? .cogniMid : .cogniLow)
     }
 }
 
-// The small icon square an exercise gets everywhere: teal when open, grey when locked.
 // MARK: - Routines
 
 private struct RoutinesList: View {
