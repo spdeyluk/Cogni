@@ -17,7 +17,8 @@ struct MeasureSection: View {
     @State private var afterSurvey: AfterSurvey = .nothing
     @State private var detail: SubtestSpec?
     @State private var running: SubtestSpec?
-    @State private var shownReport: SittingReport?
+    /// The measurement whose result is on screen.
+    @State private var shown: Sitting?
     @State private var confirmEnd = false
 
     var body: some View {
@@ -66,15 +67,25 @@ struct MeasureSection: View {
                        },
                        onCancel: { survey = nil; afterSurvey = .nothing })
         }
-        .sheet(item: $shownReport) { report in
+        // The result: the rings first, the full report one tap behind them.
+        .fullScreenCover(item: $shown) { sitting in
             NavigationStack {
-                TestResultView(report: report)
-                    .navigationTitle("Your report")
-                    .navigationBarTitleDisplayMode(.inline)
-                    .toolbar {
-                        ToolbarItem(placement: .confirmationAction) { Button("Done") { shownReport = nil } }
-                    }
+                ResultOverview(sitting: sitting) { shown = nil }
             }
+        }
+        // For screenshots. `-result 1`: open the latest result (or the sample).
+        // `-result 2`: the same with a sample report behind it, so the Full
+        // report button is there.
+        .task {
+            let arg = UserDefaults.standard.integer(forKey: "result")
+            guard arg > 0 else { return }
+            var sitting = model.latest ?? AppModel.sampleSitting()
+            if arg == 2, sitting.report == nil {
+                let sample = AppModel.sampleAttempt()
+                sitting.report = TestSession.report(battery: Measurement.battery, results: sample.results,
+                                                    responses: sample.responses, durationMs: sample.activeMs)
+            }
+            shown = sitting
         }
         .confirmationDialog("End this test?", isPresented: $confirmEnd, titleVisibility: .visible) {
             Button("End test", role: .destructive) { withAnimation(.snappy) { model.discardAttempt() } }
@@ -106,10 +117,10 @@ struct MeasureSection: View {
     }
 
     private func finish() {
-        guard let report = model.finishAttempt() else { return }
+        guard model.finishAttempt() != nil else { return }
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(450))
-            shownReport = report
+            shown = model.sittings.last
         }
     }
 
@@ -117,8 +128,8 @@ struct MeasureSection: View {
     //
     // The start screen (owner, 2026-12-26): one screen with no scrolling,
     // built like a paywall. What the measurement is in a sentence, one strong
-    // picture (the IQ curve in the travelling-light box, with "you" still
-    // moving along it), what the report contains, and Start pinned at the
+    // picture (an example result in the travelling-light box, its numbers
+    // blurred out: ResultPreview), what the report contains, and Start pinned at the
     // bottom. The picture takes whatever height the phone has to spare; on a
     // small phone or at large text sizes the page grows and scrolls instead
     // of cutting anything off. Every line in the list is something the report
@@ -141,13 +152,10 @@ struct MeasureSection: View {
             }
             .padding(.horizontal, 4)
 
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Where will you land?").font(.labHeading).foregroundStyle(.ink)
-                IQCurve(you: true)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .cogniGlowCard(padding: 16)
-            .frame(minHeight: 170, maxHeight: 270)
+            ResultPreview()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .cogniGlowCard(padding: 16)
+                .frame(minHeight: 220, maxHeight: 340)
             .layoutPriority(1)
             .padding(.top, 18)
 
@@ -213,11 +221,9 @@ struct MeasureSection: View {
                     .foregroundStyle(.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Readings(cells: [
-                ("IQ", "\(latest.score)"),
-                ("Brain age", model.brainAge.map { "\($0.age)" } ?? "—"),
-                ("Percentile", Self.ordinal(latest.percentile)),
-            ])
+            // The latest result, as the screen after the test shows it.
+            ResultRings(sitting: latest, brainAge: model.brainAge?.age, scale: 0.8)
+                .padding(.vertical, 6)
             VStack(alignment: .leading, spacing: 10) {
                 Button { startMeasurement() } label: {
                     Text("Start a new measurement").frame(maxWidth: .infinity)
@@ -234,12 +240,6 @@ struct MeasureSection: View {
     private func summary(_ latest: Sitting) -> String {
         let when = "Measured \(latest.date.formatted(.dateTime.day().month(.wide))). \(latest.descriptor)."
         return model.testDueThisMonth ? "\(when) Your \(Date.now.monthName) measurement is due." : when
-    }
-
-    private static func ordinal(_ n: Int) -> String {
-        let f = NumberFormatter()
-        f.numberStyle = .ordinal
-        return f.string(from: NSNumber(value: n)) ?? "\(n)"
     }
 
     // MARK: Attempt under way
@@ -346,7 +346,6 @@ struct MeasureSection: View {
     private var hub: some View {
         VStack(alignment: .leading, spacing: 14) {
             if let latest = model.latest { header(latest) }
-            AbilityPanel(indices: model.latest?.indices ?? [:])
 
             VStack(alignment: .leading, spacing: 0) {
                 Text("History").font(.labHeading)
@@ -356,7 +355,7 @@ struct MeasureSection: View {
                     if index > 0 {
                         Rectangle().fill(Color.cogniLine).frame(height: 1)
                     }
-                    Button { if let r = sitting.report { shownReport = r } } label: {
+                    Button { shown = sitting } label: {
                         HStack {
                             Text(sitting.date.shortDay)
                                 .font(.subheadline.monospacedDigit())
@@ -368,142 +367,19 @@ struct MeasureSection: View {
                                 .frame(width: 70, alignment: .leading)
                             Text(sitting.descriptor).font(.subheadline).foregroundStyle(.muted)
                             Spacer()
-                            if sitting.report != nil {
-                                Image(systemName: "chevron.right")
-                                    .font(.caption.weight(.medium))
-                                    .foregroundStyle(.faint)
-                            }
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(.faint)
                         }
                         .padding(.vertical, 11)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .disabled(sitting.report == nil)
                     .accessibilityLabel("\(sitting.date.shortDay), IQ \(sitting.score), \(sitting.descriptor)")
                 }
             }
             .cogniCard()
         }
-    }
-}
-
-// MARK: - Report pieces
-
-// The headline readings side by side, like the vitals at the top of a chart.
-// Only shown once there is a measurement.
-private struct Readings: View {
-    let cells: [(label: String, value: String)]
-
-    var body: some View {
-        HStack(spacing: 0) {
-            ForEach(Array(cells.enumerated()), id: \.offset) { index, cell in
-                if index > 0 {
-                    Rectangle().fill(Color.cogniLine).frame(width: 1).padding(.vertical, 12)
-                }
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(cell.label).font(.caption).foregroundStyle(.muted)
-                    Text(verbatim: cell.value)
-                        .font(.system(size: 28, weight: .light).monospacedDigit())
-                        .foregroundStyle(.ink)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(12)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(cell.label): \(cell.value)")
-            }
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .background(Color.cogniFoot, in: .rect(cornerRadius: 12, style: .continuous))
-    }
-}
-
-// The six abilities as a lab panel: each on the same 55-145 scale with the
-// 85-115 reference band shaded and a tick at 100; the reading is a dot on it.
-private struct AbilityPanel: View {
-    let indices: [Ability: Int]
-
-    fileprivate static let lo = 55.0, hi = 145.0
-    fileprivate static func x(_ score: Double, in width: CGFloat) -> CGFloat {
-        CGFloat((min(max(score, lo), hi) - lo) / (hi - lo)) * width
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("Abilities")
-                .font(.labHeading)
-                .padding(.bottom, 6)
-            ForEach(Ability.allCases) { ability in
-                row(ability)
-                Rectangle().fill(Color.cogniLine).frame(height: 1)
-            }
-            GeometryReader { geo in
-                ForEach([70, 85, 100, 115, 130], id: \.self) { mark in
-                    Text(verbatim: "\(mark)")
-                        .font(.caption2.monospacedDigit())
-                        .foregroundStyle(.faint)
-                        .fixedSize()
-                        .position(x: Self.x(Double(mark), in: geo.size.width), y: 8)
-                }
-            }
-            .frame(height: 16)
-            .padding(.top, 8)
-            .accessibilityHidden(true)
-            Text("Two in three people score inside the shaded band.")
-                .font(.caption)
-                .foregroundStyle(.muted)
-                .padding(.top, 8)
-        }
-        .cogniCard()
-    }
-
-    private func row(_ ability: Ability) -> some View {
-        let value = indices[ability]
-        return VStack(alignment: .leading, spacing: 9) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(ability.title).font(.subheadline.weight(.medium)).foregroundStyle(.ink)
-                Spacer(minLength: 8)
-                if let value {
-                    Text(Scoring.descriptor(score: value)).font(.caption).foregroundStyle(.muted)
-                    Text(verbatim: "\(value)")
-                        .font(.subheadline.weight(.medium).monospacedDigit())
-                        .foregroundStyle(.ink)
-                }
-            }
-            RangeBar(value: value)
-        }
-        .padding(.vertical, 12)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(value.map { "\(ability.title): \($0), \(Scoring.descriptor(score: $0))" } ?? ability.title)
-    }
-}
-
-private struct RangeBar: View {
-    var value: Int?
-
-    var body: some View {
-        GeometryReader { geo in
-            let w = geo.size.width
-            ZStack(alignment: .leading) {
-                Capsule().fill(Color.cogniLine).frame(height: 4)
-                RoundedRectangle(cornerRadius: 2)
-                    .fill(Color.cogniFaint.opacity(0.55))
-                    .frame(width: AbilityPanel.x(115, in: w) - AbilityPanel.x(85, in: w), height: 4)
-                    .offset(x: AbilityPanel.x(85, in: w))
-                Rectangle()
-                    .fill(Color.cogniMuted)
-                    .frame(width: 1, height: 10)
-                    .offset(x: AbilityPanel.x(100, in: w) - 0.5)
-                if let value {
-                    Circle()
-                        .fill(Color.cogniInk)
-                        .frame(width: 10, height: 10)
-                        .overlay(Circle().stroke(Color.cogniCard, lineWidth: 2))
-                        .offset(x: AbilityPanel.x(Double(value), in: w) - 5)
-                }
-            }
-            .frame(height: 12)
-        }
-        .frame(height: 12)
     }
 }
 
@@ -607,6 +483,11 @@ struct ProgressRing: View {
     }
 }
 
+// NOT ON SCREEN since 2026-12-28: the blurred example result took its box on
+// the start page (the owner asked for that picture there, and both do not
+// fit without scrolling). Kept until the owner says whether the curve goes
+// for good or comes back somewhere; see docs/STATUS.md.
+//
 // The site's IQ curve (iqCompareSvg): the normal curve over 55–160 with the
 // public marks. Labels sit on fixed rows so the close pair (100 and 105)
 // point away from each other instead of stacking.

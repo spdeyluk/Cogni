@@ -164,13 +164,14 @@ Every other primary button stays the plain white pill. Not on the site.
 
 ## The token and the Shop (iPhone app, owner 2026-12-28)
 
-The app's currency is the **token**: a hexagon shaded as a cube, three faces in the text colour
-at 100 / 62 / 36 % (`Token.swift`). The owner picked it from four hexagons shown side by side
-and chose the word "tokens". History, so nobody repeats it: a round coin with a C was the
-copyright sign; a round coin with a hexagonal hole was "not just a regular coin ... i dont want
-a coin look ... the hexagon isnt bad though". Every amount is shown as the mark plus the number
-(`TokenAmount`), never a bare number: a bare "1 min / Screen time" and "earns 3" made the owner
-ask what they meant.
+The app's currency is the **token**: a flat, solid hexagon in the text colour, point up, corners
+eased (`Token.swift`). The word is "tokens". History, so nobody repeats it: a round coin with a C
+was the copyright sign; a round coin with a hexagonal hole was "not just a regular coin ... i dont
+want a coin look ... the hexagon isnt bad though"; a hexagon shaded as a cube, picked from four,
+was "i dont like the cube" within the hour; from four flat hexagons (solid, outline, with a hole,
+open like a C) the owner sent a picture of the solid one, "i like this". Every amount is shown as
+the mark plus the number (`TokenAmount`), never a bare number: a bare "1 min / Screen time" and
+"earns 3" made the owner ask what they meant.
 
 Rules of the economy: 1 minute of training = 3 tokens, any exercise; the daily 20-minute goal
 pays +20 once a day; 1 token buys 1 minute; unlocks are 5 / 15 / 60 minutes.
@@ -180,6 +181,30 @@ bar was "too high", resting on the tab bar "too low"): the daily training arc ro
 balance with "Trained N of 20 min today" and the +20 badge; "1 minute of training = 3"; Train;
 the price list (a row per unlock, price in a grey capsule, dim until affordable); the
 locked-apps row. No navigation bar.
+
+## Result rings (iPhone app, owner 2026-12-28)
+
+The owner sent two looksmaxxing-app result screens (a photo over a grid of score rings): "after
+a test this is the first thing you see its simple and vague but attractive ... 6 [circles] can
+do", for marketing as much as for the app. So a result is always shown as rings
+(`Assessment/ResultOverview.swift`):
+
+- **`ResultRings`**: the IQ in one large ring with "IQ" under the number, one line saying where
+  it stands ("Top 21%", or "Higher than 34% of people" below the middle), "Brain age N" when the
+  age is known, then the six abilities as small rings, three to a row, one plain word under each
+  (Verbal, Logic, Spatial, Numbers, Memory, Speed). The number in a small ring is the ability's
+  score on the IQ scale. A ring is as full as the share of people the score beats, so average is
+  half a ring. White on a dark grey track: the references were green, the app is black and white.
+- **After a test** (`ResultOverview`, full screen): only the rings, with Done (white) and a quiet
+  "Full report" beside it that pushes the detailed report. The reveal takes about 2.3 s: the IQ
+  counts up as its ring fills, the six follow 0.09 s apart, then the words fade in; one clock
+  drives numbers and rings. A ring shows no "0" before its turn. Reduce Motion shows it finished.
+- **Measure page** once measured: the same rings at 0.8 size in the top card (owner, by dialog),
+  in place of the IQ / brain age / percentile tiles and the bars panel.
+- **Start page** (`ResultPreview`): the same rings with made-up numbers blurred out, in the
+  travelling-light box, drifting between three results every few seconds ("a blurred example like
+  view of this ... before starting the measurement"). Rings and labels stay sharp; only the
+  numbers are blurred (blur = 0.17 × the number's size).
 
 ## Exercise icons (iPhone app, owner 2026-12-28)
 
