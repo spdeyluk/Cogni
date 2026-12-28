@@ -1,10 +1,10 @@
 import SwiftUI
 
 enum AppTab: Hashable {
-    case shop, brain, exercises
+    case shop, exercises, brain
 }
 
-// Shop · My brain · Exercises. The first tab was Home until 2026-12-28, when
+// Shop · Exercises · My brain (exercises in the middle: owner, 2026-12-29). The first tab was Home until 2026-12-28, when
 // the owner made it the Shop (screen time bought with training) and moved the
 // brain age to My brain. Studies is not a tab: it sits in Settings › About,
 // like the site's sidebar Explore section.
@@ -33,11 +33,11 @@ struct RootView: View {
             Tab("Shop", systemImage: "storefront.fill", value: .shop) {
                 ShopView()
             }
-            Tab("My brain", systemImage: "brain.fill", value: .brain) {
-                MyBrainView()
-            }
             Tab("Exercises", systemImage: "square.grid.2x2.fill", value: .exercises) {
                 ExercisesView()
+            }
+            Tab("My brain", systemImage: "brain.fill", value: .brain) {
+                MyBrainView()
             }
         }
         .tabBarMinimizeBehavior(.onScrollDown)

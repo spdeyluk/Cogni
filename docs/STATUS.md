@@ -499,3 +499,4 @@ Newest first inside each section. Dates are absolute.
 - 2026-12-29 (iOS icons, by dialog). Difficulty is one to three coloured arrows (the dial lasted minutes). Playlists get a cover of four of their exercises instead of a symbol. Not checked: covers of playlists with one to three exercises. The Figma plugin does not have these yet.
 - 2026-12-29 (iOS, sun rays). Owner asked for the reference's ray effect in the coin cards: `SunRays` in Token.swift, soft gold, still.
 - 2026-12-29 (iOS). Sun rays are white and faint, 11% at most (owner: "wayy to strong, make it white and subtle").
+- 2026-12-29 (iOS). Tab order is now Shop · Exercises · My brain (owner: "exercises in the middle tab").
