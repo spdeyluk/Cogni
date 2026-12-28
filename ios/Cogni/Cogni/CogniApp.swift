@@ -3,8 +3,8 @@ import SwiftUI
 @main
 struct CogniApp: App {
     @State private var model = AppModel()
-    // Light is the house appearance (the kled.ai look); Profile › Appearance can override it.
-    @AppStorage("appearance") private var appearance = "light"
+    // Dark is the house appearance (black and white, owner 2026-12-28); Profile › Appearance can override it.
+    @AppStorage("appearance") private var appearance = "dark"
 
     init() { LabAppearance.install() }
 

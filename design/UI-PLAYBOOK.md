@@ -34,6 +34,17 @@ at the end of lab.css owns button colour, type and size; add new action buttons 
 No gradients, glows, drop shadows or inverted white cards on the dark app. Fonts: Inter via
 Google Fonts (PP Neue Montreal `@font-face` ready, files absent); mono for tags and counters.
 
+## iPhone app palette: black and white (owner, 2026-12-28)
+
+The app left the slate and bluish greys ("i wanna go for a black and white style", with two
+pure-black references). Every token in `ios/Cogni/Cogni/Theme.swift` is a neutral grey; dark is
+the default appearance. Dark / light: page `#000` / `#FFF`, card 26 / 243, raised 40 / 232,
+line 50 / 222, text white / black, secondary text 152 / 112, tertiary 110 / 150. The primary
+button is white with black text (black with white text in light). The travelling light is a
+white light on a grey hairline. Colour is allowed only where it carries meaning: right and
+wrong inside the games. Do not add a tint to a surface, line or text. The site keeps the kled
+slate until the owner says otherwise.
+
 ## Components
 
 - **Button** 40px tall, r10, padding `0 22px 2px` (kled sets the label 1px high: 7px top / 9px

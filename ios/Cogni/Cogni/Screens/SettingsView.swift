@@ -7,7 +7,7 @@ struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var confirmReset = false
-    @AppStorage("appearance") private var appearance = "light"
+    @AppStorage("appearance") private var appearance = "dark"
     @AppStorage("reminders") private var reminders = true
     // `-settings studies` (screenshots) opens straight on Studies.
     @State private var path: [String] = ["studies", "profile"].contains(UserDefaults.standard.string(forKey: "settings") ?? "")

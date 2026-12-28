@@ -2,12 +2,12 @@ import SwiftUI
 
 // MARK: - Palette
 //
-// Measured on kled.ai (2026-12-09): a warm off-white page, light grey
-// surfaces, slate for the one action colour, navy on press, bluish greys for
-// secondary text, and no gradients, glows or hairlines anywhere. Dark is our
-// the site's dark theme (public/lab.css, html.mode-pro dark): neutral greys
-// #161616 / #1c1c1c / #262626 and a near-white primary with dark text, so a
-// primary button reads as the brightest thing on screen, never as disabled.
+// Black and white (owner, 2026-12-28: "i wanna go for a black and white
+// style", with two pure-black references). Every token is a neutral grey: no
+// tint in any surface, line or text. Dark is the house appearance: a black
+// page, near-black cards, white text, and a white primary button with black
+// text. Light is the same scale turned over. (Before this the app carried
+// kled.ai's slate and bluish greys; the site still does.)
 extension Color {
     nonisolated private static func rgb(_ r: Int, _ g: Int, _ b: Int) -> Color {
         Color(red: Double(r) / 255, green: Double(g) / 255, blue: Double(b) / 255)
@@ -18,49 +18,39 @@ extension Color {
     nonisolated private static func dynamic(light: UIColor, dark: UIColor) -> Color {
         Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? dark : light })
     }
+    nonisolated private static func grey(light: Int, dark: Int) -> Color {
+        dynamic(light: ui(light, light, light), dark: ui(dark, dark, dark))
+    }
 
-    // Fixed tokens.
-    nonisolated static let labInk = rgb(14, 16, 20)         // #0E1014 headline text
-    nonisolated static let labNavy = rgb(21, 37, 78)        // #15254E pressed primary, tag text
-    nonisolated static let labSlate = rgb(80, 92, 122)      // #505C7A the action colour
-    nonisolated static let labSlateSoft = rgb(111, 123, 155) // dark-mode action colour
-    nonisolated static let labMutedLight = rgb(115, 124, 149) // #737C95 secondary text
-    nonisolated static let labFaintLight = rgb(150, 157, 175) // #969DAF tertiary text
-    nonisolated static let labGhost = rgb(185, 190, 202)    // #B9BECA dots, placeholders
-    nonisolated static let labLineLight = rgb(220, 222, 228) // #DCDEE4 rules
-    nonisolated static let labSurface = rgb(239, 240, 243)  // #EFF0F3 cards, quiet buttons
-    nonisolated static let labPaper = rgb(253, 253, 251)    // #FDFDFB the page
+    /// Black in both appearances: text on a surface that is always light.
+    nonisolated static let labInk = rgb(0, 0, 0)
 
     // Semantic, light / dark.
-    nonisolated static var cogniAccent: Color { dynamic(light: ui(80, 92, 122), dark: ui(239, 240, 243)) }
-    nonisolated static var cogniAccentDeep: Color { dynamic(light: ui(21, 37, 78), dark: ui(196, 199, 207)) }
-    nonisolated static var cogniScreen: Color { dynamic(light: ui(253, 253, 251), dark: ui(22, 22, 22)) }
-    nonisolated static var cogniCard: Color { dynamic(light: ui(239, 240, 243), dark: ui(30, 30, 30)) }
-    nonisolated static var cogniRaised: Color { dynamic(light: ui(228, 230, 235), dark: ui(40, 40, 40)) }
-    nonisolated static var cogniLine: Color { dynamic(light: ui(220, 222, 228), dark: ui(48, 48, 48)) }
-    /// A switch that is on. The accent is near-white in dark mode, which made
-    /// an on switch a white knob on a white track (owner, 2026-12-23).
-    nonisolated static var cogniSwitch: Color { dynamic(light: ui(80, 92, 122), dark: ui(98, 112, 156)) }
-    /// The darker strip at the bottom of a site-style card (lab.css .opp-foot).
-    nonisolated static var cogniFoot: Color { dynamic(light: ui(231, 233, 238), dark: ui(36, 36, 36)) }
-    /// The travelling-light border's stops (lab.css --bm-ring), rest colour first.
-    nonisolated private static let glowRingLight = [(214, 217, 224), (170, 178, 200), (110, 122, 153),
-                                                    (52, 62, 92), (124, 108, 214), (176, 170, 214)]
-    nonisolated private static let glowRingDark = [(50, 53, 60), (86, 96, 121), (163, 174, 203),
-                                                   (239, 240, 243), (184, 174, 232), (94, 88, 128)]
+    nonisolated static var cogniAccent: Color { grey(light: 0, dark: 255) }       // the primary button
+    nonisolated static var cogniAccentDeep: Color { grey(light: 48, dark: 200) }  // ... pressed
+    nonisolated static var cogniOnAccent: Color { grey(light: 255, dark: 0) }     // ... its label
+    nonisolated static var cogniScreen: Color { grey(light: 255, dark: 0) }
+    nonisolated static var cogniCard: Color { grey(light: 243, dark: 26) }
+    nonisolated static var cogniRaised: Color { grey(light: 232, dark: 40) }
+    nonisolated static var cogniLine: Color { grey(light: 222, dark: 50) }
+    /// The darker strip at the bottom of a card.
+    nonisolated static var cogniFoot: Color { grey(light: 236, dark: 32) }
+    /// A switch that is on, and the start of the Home arc. Mid grey: the
+    /// accent is white in dark mode, which made an on switch a white knob on
+    /// a white track (owner, 2026-12-23).
+    nonisolated static var cogniSwitch: Color { grey(light: 60, dark: 140) }
+    nonisolated static var cogniInk: Color { grey(light: 0, dark: 255) }
+    nonisolated static var cogniInkStrong: Color { cogniInk }
+    nonisolated static var cogniMuted: Color { grey(light: 112, dark: 152) }
+    nonisolated static var cogniFaint: Color { grey(light: 150, dark: 110) }
+
+    /// The travelling-light border's stops, rest colour first: a white light
+    /// on a grey hairline (black on light).
+    nonisolated private static let glowRingLight = [220, 180, 125, 40, 120, 185]
+    nonisolated private static let glowRingDark = [48, 96, 176, 255, 190, 92]
     nonisolated static var glowRing: [Color] {
-        zip(glowRingLight, glowRingDark).map { l, d in dynamic(light: ui(l.0, l.1, l.2), dark: ui(d.0, d.1, d.2)) }
+        zip(glowRingLight, glowRingDark).map { grey(light: $0, dark: $1) }
     }
-    /// The ring's stops for one appearance, whatever the app's: the light on
-    /// a surface that is light in the dark app (the white button) and back.
-    nonisolated static func glowRing(dark: Bool) -> [Color] {
-        (dark ? glowRingDark : glowRingLight).map { rgb($0.0, $0.1, $0.2) }
-    }
-    nonisolated static var cogniInk: Color { dynamic(light: ui(14, 16, 20), dark: ui(239, 240, 243)) }
-    nonisolated static var cogniInkStrong: Color { dynamic(light: ui(21, 37, 78), dark: ui(239, 240, 243)) }
-    nonisolated static var cogniMuted: Color { dynamic(light: ui(115, 124, 149), dark: ui(150, 157, 175)) }
-    nonisolated static var cogniFaint: Color { dynamic(light: ui(150, 157, 175), dark: ui(112, 116, 126)) }
-    nonisolated static var cogniOnAccent: Color { dynamic(light: ui(239, 240, 243), dark: ui(22, 22, 22)) }
 }
 
 extension ShapeStyle where Self == Color {
