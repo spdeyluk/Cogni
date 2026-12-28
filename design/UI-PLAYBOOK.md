@@ -157,7 +157,7 @@ exception to the no-gradient rule, and it belongs to exercises only.
 
 Every exercise has an emblem, drawn in code (`Exercises/ExerciseEmblem.swift`, no image files):
 a soft-cornered token with a paler rim, a satin body that is deep at the top and milky at the
-bottom, faint rays of sheen, a one-pixel bevel, and a raised white glyph with a soft shadow.
+bottom, four soft bands of sheen (a cosine round the centre, never straight ramps: those leave hard lines), a faint one-pixel bevel, and a raised white glyph with a soft shadow.
 It carries three facts, so nothing on it is decoration:
 
 - **Shape = tier.** Hexagon "Most effective", diamond "Good carry-over", circle "Light work".

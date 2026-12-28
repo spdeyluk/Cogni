@@ -143,7 +143,7 @@ struct Emblem: View {
                                             startPoint: .top, endPoint: .bottom))
                 outline.fill(AngularGradient(stops: Self.sheen, center: UnitPoint(x: 0.5, y: 0.46)))
                     .blendMode(.plusLighter)
-                outline.stroke(LinearGradient(colors: [.white.opacity(0.5), .white.opacity(0.04)],
+                outline.stroke(LinearGradient(colors: [.white.opacity(0.32), .white.opacity(0.02)],
                                               startPoint: .top, endPoint: .bottom),
                                lineWidth: max(1, size * 0.018))
             }
@@ -167,11 +167,16 @@ struct Emblem: View {
         .accessibilityHidden(true)
     }
 
-    // Faint rays of light round the body, like brushed metal.
+    // Four soft bands of light round the body, like satin. The brightness
+    // follows a cosine: straight ramps between a few stops left a crease at
+    // every peak and trough, which read as hard lines from the centre.
     private static let sheen: [Gradient.Stop] = {
-        let alphas: [Double] = [0.20, 0, 0.12, 0, 0.20, 0, 0.12, 0, 0.20]
-        return alphas.enumerated().map { i, a in
-            Gradient.Stop(color: .white.opacity(a), location: Double(i) / Double(alphas.count - 1))
+        let steps = 72
+        return (0...steps).map { i in
+            let turn = Double(i) / Double(steps)
+            let band = 0.5 + 0.5 * cos(turn * 8 * .pi)
+            let strength = 0.12 + 0.03 * cos(turn * 4 * .pi)
+            return Gradient.Stop(color: .white.opacity(band * strength), location: turn)
         }
     }()
 }
