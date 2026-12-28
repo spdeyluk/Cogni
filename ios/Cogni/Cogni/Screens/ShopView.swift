@@ -68,22 +68,21 @@ struct ShopView: View {
     private var balanceHero: some View {
         VStack(spacing: 16) {
             TrainingArc(minutes: model.trainedMinutesToday, goal: AppModel.dailyGoalMinutes) {
-                HStack(alignment: .center, spacing: 10) {
-                    Token(size: 36)
+                // The coin over the number, both on the arc's centre line. Side
+                // by side with a thin number and the word "tokens" under it
+                // was "a bit awkward" (owner, 2026-12-29).
+                VStack(spacing: 4) {
+                    Token(size: 46)
                     Text(verbatim: "\(balance)")
-                        .font(.system(size: 64, weight: .light).monospacedDigit())
+                        .font(.system(size: 60, weight: .bold).monospacedDigit())
                         .foregroundStyle(.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .frame(height: 62)
+                        .padding(.horizontal, 30)
                 }
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .frame(height: 76)
-                .padding(.horizontal, 30)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(balance) tokens")
-                Text(balance == 1 ? "token" : "tokens")
-                    .font(.system(size: 19, weight: .medium))
-                    .foregroundStyle(.ink)
-                    .padding(.top, 4)
+                .accessibilityLabel(balance == 1 ? "1 token" : "\(balance) tokens")
             }
             HStack(spacing: 6) {
                 Text("1 minute of training =")

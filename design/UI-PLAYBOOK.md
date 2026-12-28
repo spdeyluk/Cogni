@@ -189,7 +189,7 @@ earn-your-screen-time apps (owner: "change it whatever makes most sense"): they 
 
 The Shop, top to bottom, as one block in the middle of the screen (stacked under the status
 bar was "too high", resting on the tab bar "too low"): the daily training arc round the token
-balance with "Trained N of 20 min today" and the +20 badge; "1 minute of training = 2"; Train;
+balance (coin on top, bold number centred under it, no word) with "Trained N of 20 min today" and the +20 badge; "1 minute of training = 2"; Train;
 three unlock cards; the locked-apps row. No navigation bar.
 
 **Unlock cards** (replaced the price rows; owner sent a picture of coin-pile cards, "can you do
