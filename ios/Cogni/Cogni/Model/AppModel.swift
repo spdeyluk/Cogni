@@ -163,13 +163,22 @@ struct Exercise: Identifiable, Hashable {
     var domain: String { tags.first ?? "" }
 }
 
-// The site's category chips, in order.
+// Three groups and All (owner, 2026-12-29: "instead of a billion categories
+// ... 3-4 main categories"). Every exercise is in exactly one. The finer tags
+// stay on the exercise for its sheet and My brain.
 enum ExerciseCategory: String, CaseIterable, Identifiable {
-    case all = "All", memory = "Memory", focus = "Focus", reasoning = "Reasoning", spatial = "Spatial",
-         verbal = "Verbal", math = "Math", speed = "Speed"
+    case all = "All", memory = "Memory", focus = "Focus", logic = "Logic"
     var id: String { rawValue }
 
-    func includes(_ exercise: Exercise) -> Bool { self == .all || exercise.tags.contains(rawValue) }
+    static func of(_ exerciseId: String) -> ExerciseCategory {
+        switch exerciseId {
+        case "cct", "ict", "patience": .focus
+        case "rrt", "mentalmath", "fallacy": .logic
+        default: .memory
+        }
+    }
+
+    func includes(_ exercise: Exercise) -> Bool { self == .all || Self.of(exercise.id) == self }
 }
 
 // A routine is an ordered stack of exercise blocks, each with its minutes.

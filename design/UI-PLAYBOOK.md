@@ -275,7 +275,9 @@ a line of their own (beside the arc was "too crammed"); with air around it, the 
 tip, a gold one was turned down; the empty track is plain grey); a white **Daily detox** button
 that starts the detox at once (it is exactly 100%); the person's own playlists as a sideways row
 of 80 pt cards with a "+" card, each with a cover made of four of its exercises (`RoutineIcon`),
-or one "New playlist" row while there are none; the category chips; the tiles.
+or one "New playlist" row while there are none; four equal category chips on
+one line, All / Memory / Focus / Logic, each exercise in exactly one ("instead of a billion
+categories"); the tiles.
 
 ## Exercise tiles (iPhone app, owner 2026-12-28)
 

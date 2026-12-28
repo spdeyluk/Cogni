@@ -3,7 +3,7 @@ import SwiftUI
 // The Exercises tab, one page (owner, 2026-12-29): coins and streak in the
 // corners, today's training as the arc with its %, a button that starts the
 // Daily detox straight away (it is exactly 100%), your own playlists, then
-// the category chips over the library in the site's order.
+// the category chips over the library.
 struct ExercisesView: View {
     @Environment(AppModel.self) private var model
 
@@ -42,14 +42,17 @@ private struct ExerciseLibrary: View {
     @Environment(AppModel.self) private var model
     // `-exercise <id>` opens that exercise's sheet (screenshots).
     @State private var selected: Exercise? = AppModel.exercise(UserDefaults.standard.string(forKey: "exercise") ?? "")
-    @State private var category: ExerciseCategory = .all
+    // `-category Logic` opens on that group (screenshots).
+    @State private var category = ExerciseCategory(rawValue: UserDefaults.standard.string(forKey: "category") ?? "") ?? .all
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            ChipRow(spacing: 6, margin: 16) {
+            HStack(spacing: 8) {
                 ForEach(ExerciseCategory.allCases) { c in
-                    Button(c.rawValue) {
+                    Button {
                         withAnimation(.snappy(duration: 0.25)) { category = c }
+                    } label: {
+                        Text(c.rawValue).frame(maxWidth: .infinity)
                     }
                     .buttonStyle(ChipButtonStyle(selected: category == c))
                 }
