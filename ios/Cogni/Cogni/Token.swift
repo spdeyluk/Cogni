@@ -25,8 +25,8 @@ struct Token: View {
 
     fileprivate static func gold(_ r: Double, _ g: Double, _ b: Double) -> Color { Color(red: r / 255, green: g / 255, blue: b / 255) }
     fileprivate static var shine: Color { gold(255, 240, 170) }
-    fileprivate static var light: Color { gold(255, 221, 92) }
-    fileprivate static var mid: Color { gold(255, 190, 20) }
+    static var light: Color { gold(255, 221, 92) }
+    static var mid: Color { gold(255, 190, 20) }
     fileprivate static var deep: Color { gold(232, 150, 0) }
     fileprivate static var groove: Color { gold(205, 125, 0) }
     fileprivate static var mark: Color { gold(168, 98, 0) }

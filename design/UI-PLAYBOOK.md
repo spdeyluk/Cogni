@@ -190,7 +190,8 @@ earn-your-screen-time apps (owner: "change it whatever makes most sense"): they 
 The Shop, top to bottom, as one block in the middle of the screen (stacked under the status
 bar was "too high", resting on the tab bar "too low"): the daily training arc round the token
 balance (coin on top, bold number centred under it, no word) with "Trained N of 20 min today" and the +20 badge; "1 minute of training = 2"; Train;
-three unlock cards; the locked-apps row. No navigation bar.
+three unlock cards; the locked-apps row. No navigation bar. The arc's fill runs grey, white, then
+the coin's gold at the far end; the empty track shows a faint gold there too.
 
 **Unlock cards** (replaced the price rows; owner sent a picture of coin-pile cards, "can you do
 design like this for buying the time"): 5 / 15 / 60 side by side, each a pile of our own coins

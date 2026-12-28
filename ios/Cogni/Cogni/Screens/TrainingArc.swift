@@ -48,12 +48,23 @@ struct TrainingArc<Content: View>: View {
             ZStack {
                 GaugeArc(progress: 1, dip: Self.dip)
                     .stroke(Color.cogniRaised, style: StrokeStyle(lineWidth: Self.stroke, lineCap: .round))
+                // The way to the bonus coin: the empty track warms to a faint
+                // gold at its far end, and the fill goes grey, white, gold
+                // (owner, 2026-12-29: "add like a gradient effect like as it
+                // reaches the end").
+                GaugeArc(progress: 1, dip: Self.dip)
+                    .stroke(gradient([.init(color: Token.mid.opacity(0), location: 0.5),
+                                      .init(color: Token.mid.opacity(0.16), location: 0.78),
+                                      .init(color: Token.mid.opacity(0.5), location: 1)]),
+                            style: StrokeStyle(lineWidth: Self.stroke, lineCap: .round))
                 GaugeArc(progress: shown, dip: Self.dip)
-                    .stroke(AngularGradient(colors: [.cogniSwitch, .cogniAccent], center: .center,
-                                            startAngle: .degrees(180 - Self.dip), endAngle: .degrees(360 + Self.dip)),
+                    .stroke(gradient([.init(color: .cogniSwitch, location: 0),
+                                      .init(color: .cogniAccent, location: 0.55),
+                                      .init(color: Token.light, location: 0.8),
+                                      .init(color: Token.mid, location: 1)]),
                             style: StrokeStyle(lineWidth: Self.stroke, lineCap: .round))
                     .opacity(shown > 0.001 ? 1 : 0)
-                    .shadow(color: Color.cogniAccent.opacity(pulse ? 0.5 : 0), radius: pulse ? 14 : 0)
+                    .shadow(color: Token.mid.opacity(pulse ? 0.6 : 0), radius: pulse ? 14 : 0)
             }
             .frame(width: side, height: side)
             .scaleEffect(pulse ? 1.03 : 1, anchor: UnitPoint(x: 0.5, y: centre.y / side))
@@ -77,6 +88,12 @@ struct TrainingArc<Content: View>: View {
         .onAppear { celebrateIfOwed() }
         .onChange(of: model.activePlay == nil) { _, home in if home { celebrateIfOwed() } }
         .accessibilityElement(children: .contain)
+    }
+
+    /// Along the arc, from its start on the left to its end on the right.
+    private func gradient(_ stops: [Gradient.Stop]) -> AngularGradient {
+        AngularGradient(stops: stops, center: .center,
+                        startAngle: .degrees(180 - Self.dip), endAngle: .degrees(360 + Self.dip))
     }
 
     // What the arc sits round, and today's progress in words.
