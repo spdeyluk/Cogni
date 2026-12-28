@@ -164,14 +164,22 @@ Every other primary button stays the plain white pill. Not on the site.
 
 ## The token and the Shop (iPhone app, owner 2026-12-28)
 
-The app's currency is the **token**: a flat, solid hexagon in the text colour, point up, corners
-eased (`Token.swift`). The word is "tokens". History, so nobody repeats it: a round coin with a C
-was the copyright sign; a round coin with a hexagonal hole was "not just a regular coin ... i dont
-want a coin look ... the hexagon isnt bad though"; a hexagon shaded as a cube, picked from four,
-was "i dont like the cube" within the hour; from four flat hexagons (solid, outline, with a hole,
-open like a C) the owner sent a picture of the solid one, "i like this". Every amount is shown as
-the mark plus the number (`TokenAmount`), never a bare number: a bare "1 min / Screen time" and
-"earns 3" made the owner ask what they meant.
+The app's currency is the **token**: a **gold coin with an hourglass** pressed into it, seen
+slightly from above so its edge shows (`Token.swift`; drawn in code, original art, never an
+image; under 22 pt it drops the rim lines and the glint). The word is still "tokens". With the
+result rings' green, yellow and red, this gold is the only colour in the app.
+
+History, so nobody repeats it. Black and white first: a round coin with a C was the copyright
+sign; a round coin with a hexagonal hole was "not just a regular coin ... i dont want a coin
+look ... the hexagon isnt bad though"; a hexagon shaded as a cube was "i dont like the cube"
+within the hour; a flat solid hexagon was picked and lasted a few hours. Then the owner sent
+another app's piles of gold hourglass coins ("maybe ill try like a coin look ... the coins having
+like a time icon is also a decent idea"), was shown four black and white coins and answered "ill
+go with custom made gold coin design", and from four gold ones (flat, thick, thick with a clock,
+a gold hexagon) picked the thick round one by dialog. Do not copy the other app's coin art.
+
+Every amount is shown as the mark plus the number (`TokenAmount`), never a bare number: a bare
+"1 min / Screen time" and "earns 3" made the owner ask what they meant.
 
 Rules of the economy: 1 minute of training = 3 tokens, any exercise; the daily 20-minute goal
 pays +20 once a day; 1 token buys 1 minute; unlocks are 5 / 15 / 60 minutes.
@@ -214,9 +222,20 @@ do", for marketing as much as for the app. So a result is always shown as rings
 - **Measure page** once measured: the same rings at 0.8 size in the top card (owner, by dialog),
   in place of the IQ / brain age / percentile tiles and the bars panel.
 - **Start page** (`ResultPreview`): the same rings with made-up numbers blurred out, in the
-  travelling-light box, drifting between three results every few seconds ("a blurred example like
-  view of this ... before starting the measurement"). Rings and labels stay sharp; only the
-  numbers are blurred (blur = 0.17 × the number's size).
+  travelling-light box ("a blurred example like view of this ... before starting the
+  measurement"). Rings and labels stay sharp; only the numbers are blurred (blur = 0.17 × the
+  number's size).
+  - **Layout is the real result's**: IQ ring on top, the six under it. Its size is set by the
+    box's height, so the page gives the box all it can (12 pt card padding, tight gaps): 112 pt
+    and 62 pt rings on an iPhone 17 Pro. The owner found it "too small"; a version with the six
+    down the sides was a quarter bigger and got "whyd you change the layout design?". To make it
+    bigger, find height on the page (ask before cutting anything), never rearrange the rings.
+  - **Motion is a glide** (picked by dialog over rings refilling from empty and over none): every
+    4.6 s the rings slide to the next made-up result, the IQ ring first and the six 0.09 s
+    apart, on a damped-spring curve with no overshoot; a ring's colour turns as its value
+    crosses 90 or 110; the blurred number cross-fades. Full frame rate. The first motion was
+    "dogshit": all rings at once, 30 frames a second, colours cross-fading through brown,
+    numbers snapping. Reduce Motion shows one still result.
 
 ## Exercise icons (iPhone app, owner 2026-12-28)
 

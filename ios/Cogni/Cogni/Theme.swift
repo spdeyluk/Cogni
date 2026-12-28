@@ -38,10 +38,11 @@ extension Color {
     nonisolated static var cogniMuted: Color { grey(light: 112, dark: 152) }
     nonisolated static var cogniFaint: Color { grey(light: 150, dark: 110) }
 
-    /// The only colours in the app: where a score stands, on the result
-    /// rings (owner, 2026-12-28: "color on the rings of green, yellow and
-    /// red"). The system's own three, so they follow light, dark and
-    /// Increase Contrast. Never for text, buttons or surfaces.
+    /// Where a score stands, on the result rings (owner, 2026-12-28: "color
+    /// on the rings of green, yellow and red"). The system's own three, so
+    /// they follow light, dark and Increase Contrast. Never for text,
+    /// buttons or surfaces. With the gold of the token (Token.swift) these
+    /// are the only colours in the app.
     nonisolated static var cogniHigh: Color { Color(uiColor: .systemGreen) }
     nonisolated static var cogniMid: Color { Color(uiColor: .systemYellow) }
     nonisolated static var cogniLow: Color { Color(uiColor: .systemRed) }

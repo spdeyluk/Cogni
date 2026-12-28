@@ -46,6 +46,19 @@ enum RingTone {
     static func of(_ score: Int) -> Color {
         score >= 110 ? .cogniHigh : score >= 90 ? .cogniMid : .cogniLow
     }
+
+    /// The same for a value on the move: the colour turns as the value
+    /// passes a boundary, over a few points, never in one frame.
+    static func blended(_ score: Double) -> Color {
+        let width = 3.0
+        func turn(_ edge: Double) -> Double {
+            let x = min(max((score - (edge - width)) / (2 * width), 0), 1)
+            return x * x * (3 - 2 * x)
+        }
+        if score >= 110 - width { return Color.cogniMid.mix(with: .cogniHigh, by: turn(110)) }
+        if score <= 90 + width { return Color.cogniLow.mix(with: .cogniMid, by: turn(90)) }
+        return .cogniMid
+    }
 }
 
 /// A number in a ring.
@@ -62,6 +75,9 @@ struct ScoreRing: View {
     var hidden = false
     /// 0...1, for a number that has not started counting yet.
     var numberOpacity: Double = 1
+    /// A second number fading in over the first as `blend` goes 0...1.
+    var textTo: String? = nil
+    var blend: Double = 0
 
     var body: some View {
         ZStack {
@@ -71,11 +87,12 @@ struct ScoreRing: View {
                 .stroke(color, style: StrokeStyle(lineWidth: line, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             VStack(spacing: 0) {
-                Text(verbatim: text)
-                    .font(.system(size: numberSize, weight: .bold).monospacedDigit())
-                    .foregroundStyle(.ink)
-                    .blur(radius: hidden ? numberSize * 0.17 : 0)
-                    .opacity(numberOpacity)
+                ZStack {
+                    number(text).opacity(textTo == nil ? 1 : 1 - blend)
+                    if let textTo { number(textTo).opacity(blend) }
+                }
+                .blur(radius: hidden ? numberSize * 0.17 : 0)
+                .opacity(numberOpacity)
                 if let caption {
                     Text(caption)
                         .font(.system(size: max(11, numberSize * 0.25), weight: .semibold))
@@ -85,6 +102,12 @@ struct ScoreRing: View {
         }
         .padding(line / 2)
         .frame(width: diameter, height: diameter)
+    }
+
+    private func number(_ text: String) -> some View {
+        Text(verbatim: text)
+            .font(.system(size: numberSize, weight: .bold).monospacedDigit())
+            .foregroundStyle(.ink)
     }
 }
 
@@ -258,32 +281,50 @@ struct ResultOverview: View {
     }
 }
 
-// The example on the start page: the same rings with made-up numbers blurred
-// out, drifting between three results so it reads as "could be anything".
+// The example on the start page: made-up results with the numbers blurred
+// out, laid out like the real result (the IQ ring over the six). Its size is
+// set by the height of its box, so the page gives the box every point it can
+// (owner: "too small in the preview"). Do not rearrange it to gain size: a
+// version with the six down the sides was bigger and the owner asked "whyd
+// you change the layout design?".
+//
+// It glides from one made-up result to the next (picked by the owner over
+// rings that refill from empty and over no motion). The first motion was
+// "dogshit": every ring moved at once, at 30 frames a second, with the
+// colours cross-fading through brown and the numbers snapping.
 struct ResultPreview: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// IQ, then the six abilities in order.
+    /// IQ, then the six abilities in order. Kept clear of the colour
+    /// boundaries (90 and 110) so a ring at rest is one plain colour.
     private static let samples: [[Int]] = [
-        [124, 128, 121, 104, 112, 88, 131],
-        [108, 104, 115, 99, 86, 118, 96],
-        [133, 137, 126, 131, 107, 114, 125],
+        [124, 128, 121, 104, 116, 84, 131],
+        [104, 101, 117, 97, 83, 119, 96],
+        [133, 137, 126, 131, 103, 115, 125],
     ]
-    private static let hold = 2.6, move = 1.5
-    // At full size: the big ring, a gap, two rows of small rings with labels.
-    private static let heroSize: CGFloat = 112, gap: CGFloat = 18
-    private static let naturalHeight: CGFloat = 112 + 18 + 2 * (84 * 0.74 + 8 * 0.74 + 17) + 22 * 0.74
-    private static let small: CGFloat = 0.74     // the six rings against the result screen's
+    // At full size: the IQ ring, then two rows of three with their labels.
+    private static let hero: CGFloat = 112, small: CGFloat = 62, cell: CGFloat = 76
+    private static let heroGap: CGFloat = 14, columnGap: CGFloat = 8, rowGap: CGFloat = 12, labelRoom: CGFloat = 20
+    private static var naturalWidth: CGFloat { 3 * cell + 2 * columnGap }
+    private static var naturalHeight: CGFloat { hero + heroGap + 2 * (small + labelRoom) + rowGap }
+
+    private struct Ring {
+        var text: String
+        var textTo: String? = nil
+        var blend: Double = 0
+        var fill: Double
+        var color: Color
+    }
 
     var body: some View {
         GeometryReader { geo in
-            let scale = min(1, geo.size.height / Self.naturalHeight)
+            let scale = min(geo.size.width / Self.naturalWidth, geo.size.height / Self.naturalHeight, 1.25)
             Group {
                 if reduceMotion {
-                    content(at: 0, scale: scale)
+                    content(Self.still, scale: scale)
                 } else {
-                    TimelineView(.animation(minimumInterval: 1.0 / 30)) { context in
-                        content(at: context.date.timeIntervalSinceReferenceDate, scale: scale)
+                    TimelineView(.animation) { context in
+                        content(Self.drift(context.date.timeIntervalSinceReferenceDate), scale: scale)
                     }
                 }
             }
@@ -293,23 +334,81 @@ struct ResultPreview: View {
         .accessibilityLabel("An example result: an IQ score and six ability scores, hidden until you take the measurement.")
     }
 
-    private func content(at t: Double, scale: CGFloat) -> some View {
-        let period = Self.hold + Self.move
+    // MARK: Motion
+
+    private static func sample(_ step: Int) -> [Int] {
+        samples[((step % samples.count) + samples.count) % samples.count]
+    }
+
+    /// The IQ ring goes first, then the six in reading order.
+    private static func turn(_ index: Int) -> Double { Double(index) }
+
+    private static var still: [Ring] {
+        sample(1).map { Ring(text: "\($0)", fill: RingFill.of($0), color: RingTone.of($0)) }
+    }
+
+    /// One result slides into the next: each ring glides to its new length a
+    /// beat after the one before, turning colour as it crosses a boundary,
+    /// while its number fades into the new one.
+    private static func drift(_ t: Double) -> [Ring] {
+        let hold = 2.4, move = 2.2, gap = 0.09
+        let period = hold + move + gap * 6
         let step = Int((t / period).rounded(.down))
         let into = t - Double(step) * period
-        let p = RollingDigits.ease(min(max((into - Self.hold) / Self.move, 0), 1))
-        let from = Self.samples[((step % Self.samples.count) + Self.samples.count) % Self.samples.count]
-        let to = Self.samples[(((step + 1) % Self.samples.count) + Self.samples.count) % Self.samples.count]
-        func fill(_ i: Int) -> Double { RingFill.of(from[i]) + (RingFill.of(to[i]) - RingFill.of(from[i])) * p }
-        func text(_ i: Int) -> String { "\(p < 0.5 ? from[i] : to[i])" }
-        func color(_ i: Int) -> Color { RingTone.of(from[i]).mix(with: RingTone.of(to[i]), by: p) }
-        let items = Ability.allCases.enumerated().map { index, ability in
-            AbilityRings.Item(ability: ability, text: text(index + 1), fill: fill(index + 1), color: color(index + 1))
+        let from = sample(step), to = sample(step + 1)
+        return (0..<7).map { i in
+            let p = settle((into - hold - gap * turn(i)) / move)
+            let score = Double(from[i]) + Double(to[i] - from[i]) * p
+            let low = score.rounded(.down), part = score - low
+            let fill = RingFill.of(Int(low)) * (1 - part) + RingFill.of(Int(low) + 1) * part
+            return Ring(text: "\(from[i])", textTo: "\(to[i])", blend: smooth((p - 0.15) / 0.7),
+                        fill: fill, color: RingTone.blended(score))
         }
-        return VStack(spacing: Self.gap * scale) {
-            ScoreRing(text: text(0), fill: fill(0), diameter: Self.heroSize * scale, line: 9 * scale,
-                      numberSize: 38 * scale, color: color(0), caption: "IQ", hidden: true)
-            AbilityRings(items: items, scale: Self.small * scale, hidden: true)
+    }
+
+    /// Like a damped spring: off gently, quick through the middle, a long
+    /// soft landing with no overshoot.
+    private static func settle(_ x: Double) -> Double {
+        guard x > 0 else { return 0 }
+        guard x < 1.25 else { return 1 }
+        return 1 - (1 + 7 * x) * exp(-7 * x)
+    }
+
+    private static func smooth(_ x: Double) -> Double {
+        let c = min(max(x, 0), 1)
+        return c * c * (3 - 2 * c)
+    }
+
+    // MARK: Layout
+
+    private func content(_ rings: [Ring], scale: CGFloat) -> some View {
+        VStack(spacing: Self.heroGap * scale) {
+            ring(rings[0], diameter: Self.hero, line: 9.5, numberSize: 38, caption: "IQ", scale: scale)
+            Grid(horizontalSpacing: Self.columnGap * scale, verticalSpacing: Self.rowGap * scale) {
+                ForEach(0..<2, id: \.self) { row in
+                    GridRow {
+                        ForEach(1...3, id: \.self) { column in
+                            let i = row * 3 + column
+                            VStack(spacing: 5 * scale) {
+                                ring(rings[i], diameter: Self.small, line: 6.6, numberSize: 18.5, caption: nil, scale: scale)
+                                Text(Ability.allCases[i - 1].word)
+                                    .font(.system(size: max(10, 11.5 * scale), weight: .semibold))
+                                    .foregroundStyle(Color.cogniInk.opacity(0.82))
+                                    .lineLimit(1)
+                                    .fixedSize()
+                                    .frame(height: (Self.labelRoom - 5) * scale)
+                            }
+                            .frame(width: Self.cell * scale)
+                        }
+                    }
+                }
+            }
         }
+    }
+
+    private func ring(_ r: Ring, diameter: CGFloat, line: CGFloat, numberSize: CGFloat, caption: String?, scale: CGFloat) -> some View {
+        ScoreRing(text: r.text, fill: r.fill, diameter: diameter * scale, line: line * scale,
+                  numberSize: numberSize * scale, color: r.color, caption: caption, hidden: true,
+                  textTo: r.textTo, blend: r.blend)
     }
 }

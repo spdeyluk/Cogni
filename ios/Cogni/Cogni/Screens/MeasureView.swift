@@ -154,12 +154,12 @@ struct MeasureSection: View {
 
             ResultPreview()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .cogniGlowCard(padding: 16)
-                .frame(minHeight: 220, maxHeight: 340)
+                .cogniGlowCard(padding: 12)
+                .frame(minHeight: 220, maxHeight: 380)
             .layoutPriority(1)
-            .padding(.top, 18)
+            .padding(.top, 16)
 
-            Grid(alignment: .topLeading, horizontalSpacing: 12, verticalSpacing: 14) {
+            Grid(alignment: .topLeading, horizontalSpacing: 12, verticalSpacing: 12) {
                 ForEach(0..<Self.included.count / 2, id: \.self) { row in
                     GridRow {
                         included(Self.included[row * 2])
@@ -168,9 +168,9 @@ struct MeasureSection: View {
                 }
             }
             .padding(.horizontal, 4)
-            .padding(.top, 22)
+            .padding(.top, 18)
 
-            Spacer(minLength: 20)
+            Spacer(minLength: 16)
 
             Button { startMeasurement() } label: {
                 Text("Start the measurement").frame(maxWidth: .infinity)

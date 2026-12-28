@@ -118,7 +118,7 @@ struct TrainingArc<Content: View>: View {
             Text(verbatim: "+\(AppModel.dailyGoalBonusTokens)")
                 .font(.system(size: 12, weight: .semibold).monospacedDigit())
                 .foregroundStyle(closed ? Color.cogniOnAccent : Color.cogniMuted)
-            Token(size: 13, inverted: closed)
+            Token(size: 13)
                 .opacity(closed ? 1 : 0.6)
         }
             .padding(.horizontal, 9)
