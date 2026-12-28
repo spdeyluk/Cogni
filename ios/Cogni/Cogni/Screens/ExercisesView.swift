@@ -1,33 +1,15 @@
 import SwiftUI
 
-// The Exercises tab, like the site's "Explore exercises" page: the category
-// chips over the library in the site's order (the tier shows as the bars on
-// each card), and the playlists one switch away at the top.
+// The Exercises tab, one page: the playlists as a row at the top (owner,
+// 2026-12-29: "playlists could like sit here at the top instead of another
+// page"), then the category chips over the library in the site's order.
 struct ExercisesView: View {
-    enum Section: String, CaseIterable, Identifiable {
-        case exercises, routines
-        var id: String { rawValue }
-        var title: String { self == .exercises ? "Exercises" : "Playlists" }
-    }
-
-    @Environment(AppModel.self) private var model
-    // Launch argument for screenshots: `-section routines`.
-    @State private var section: Section = Section(rawValue: UserDefaults.standard.string(forKey: "section") ?? "") ?? .exercises
-
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    Picker("Section", selection: $section.animation(.snappy(duration: 0.25))) {
-                        ForEach(Section.allCases) { s in
-                            Text(s.title).tag(s)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                    switch section {
-                    case .exercises: ExerciseLibrary()
-                    case .routines: RoutinesList()
-                    }
+                    PlaylistRow()
+                    ExerciseLibrary()
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 4)
@@ -95,7 +77,7 @@ private struct ExerciseCard: View {
                             if locked {
                                 Image(systemName: "lock.fill").font(.caption).foregroundStyle(.muted)
                             } else {
-                                DifficultyLabel(exerciseId: exercise.id)
+                                DifficultyIcon(exerciseId: exercise.id)
                             }
                         }
                         .padding(12)
@@ -145,7 +127,7 @@ private struct ExerciseSheet: View {
                         .foregroundStyle(.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        DifficultyLabel(exerciseId: exercise.id)
+                        DifficultyIcon(exerciseId: exercise.id)
                         Text("\(exercise.tier.title). \(exercise.tier.blurb)")
                             .font(.caption)
                             .foregroundStyle(.muted)
@@ -210,21 +192,31 @@ private struct ExerciseSheet: View {
     }
 }
 
-/// "Easy", "Medium" or "Hard" in green, yellow or red.
-struct DifficultyLabel: View {
+/// How hard an exercise is: a dial whose needle climbs, green, yellow or red
+/// (owner's pick of three, 2026-12-29, over lightning bolts and rising bars;
+/// before it the word itself, "i was thinking more of an icon").
+struct DifficultyIcon: View {
     let exerciseId: String
 
     var body: some View {
         let level = ExerciseDifficulty.of(exerciseId)
-        Text(level.rawValue)
-            .font(.system(size: 12, weight: .bold))
-            .foregroundStyle(level == .easy ? Color.cogniHigh : level == .medium ? .cogniMid : .cogniLow)
+        let (needle, colour): (Int, Color) = switch level {
+        case .easy: (0, .cogniHigh)
+        case .medium: (50, .cogniMid)
+        case .hard: (100, .cogniLow)
+        }
+        Image(systemName: "gauge.with.dots.needle.\(needle)percent")
+            .font(.system(size: 20, weight: .semibold))
+            .foregroundStyle(colour)
+            .accessibilityLabel(level.rawValue)
     }
 }
 
 // MARK: - Routines
 
-private struct RoutinesList: View {
+// The preset, your own playlists, and a card that makes a new one, side by
+// side; it scrolls sideways once there are more than fit.
+private struct PlaylistRow: View {
     @Environment(AppModel.self) private var model
     // `-routine <id>` opens that playlist's sheet (screenshots).
     @State private var selected: Routine? = AppModel.routines.first { $0.id == UserDefaults.standard.string(forKey: "routine") }
@@ -232,17 +224,31 @@ private struct RoutinesList: View {
     @State private var building = UserDefaults.standard.bool(forKey: "builder")
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Presets").font(.labHeading).padding(.horizontal, 4)
-            ForEach(AppModel.routines) { routine in
-                RoutineCard(routine: routine, locked: !routine.free && !model.hasPass) { selected = routine }
+        ScrollView(.horizontal) {
+            HStack(spacing: 10) {
+                ForEach(AppModel.routines) { routine in
+                    PlaylistCard(routine: routine, locked: !routine.free && !model.hasPass) { selected = routine }
+                }
+                ForEach(model.myRoutines) { routine in
+                    PlaylistCard(routine: routine, locked: false) { selected = routine }
+                }
+                Button {
+                    if model.hasPass { building = true } else { model.requestPass() }
+                } label: {
+                    Image(systemName: "plus")
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundStyle(.ink)
+                        .frame(width: PlaylistCard.height, height: PlaylistCard.height)
+                        .background(Color.cogniCard, in: .rect(cornerRadius: 16, style: .continuous))
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("New playlist")
             }
-            Text("Yours").font(.labHeading).padding(.horizontal, 4).padding(.top, 8)
-            ForEach(model.myRoutines) { routine in
-                RoutineCard(routine: routine, locked: false) { selected = routine }
-            }
-            CreateRoutineRow(locked: !model.hasPass) { building = true }
         }
+        .scrollIndicators(.hidden)
+        .contentMargins(.horizontal, 16, for: .scrollContent)
+        .padding(.horizontal, -16)     // runs to the screen's edges
         .sheet(item: $selected) { routine in
             RoutineSheet(routine: routine, locked: !routine.free && !model.hasPass)
                 .presentationDetents([.fraction(0.76), .large])
@@ -254,71 +260,37 @@ private struct RoutinesList: View {
     }
 }
 
-private struct RoutineCard: View {
+private struct PlaylistCard: View {
+    static let height: CGFloat = 80
     let routine: Routine
     let locked: Bool
     var onOpen: () -> Void
 
     var body: some View {
         Button(action: onOpen) {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .center, spacing: 14) {
-                    RoutineIcon(routine: routine, size: 44)
-                    VStack(alignment: .leading, spacing: 3) {
-                        HStack(spacing: 8) {
-                            Text(routine.name).font(.labHeading)
-                        }
-                        Text(routine.blurb)
-                            .font(.subheadline)
-                            .foregroundStyle(.muted)
-                            .multilineTextAlignment(.leading)
-                        Text("\(routine.blocks.count) blocks, \(routine.minutes) min")
-                            .font(.caption.weight(.medium))
-                            .foregroundStyle(.muted)
-                            .padding(.top, 2)
-                    }
-                    Spacer(minLength: 0)
-                    Image(systemName: locked ? "lock.fill" : "chevron.right")
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(.faint)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .cogniCard(padding: 16)
-        }
-        .buttonStyle(.plain)
-    }
-}
-
-// Custom stacks are a Pass feature on the site too.
-private struct CreateRoutineRow: View {
-    @Environment(AppModel.self) private var model
-    let locked: Bool
-    var onCreate: () -> Void
-
-    var body: some View {
-        Button {
-            if locked { model.requestPass() } else { onCreate() }
-        } label: {
             HStack(spacing: 12) {
-                Image(systemName: "plus")
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.muted)
-                    .frame(width: 44, height: 44)
-                    .background(.primary.opacity(0.05), in: .rect(cornerRadius: 13, style: .continuous))
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Create new playlist").font(.labHeading)
-                    Text(locked ? "Your own playlists, with Cogni Pro." : "Your own exercises, back to back.")
-                        .font(.subheadline)
+                RoutineIcon(routine: routine, size: 48)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(routine.name)
+                        .font(.system(size: 17, weight: .bold))
+                        .foregroundStyle(.ink)
+                        .lineLimit(1)
+                    Text("\(routine.blocks.count) exercise\(routine.blocks.count == 1 ? "" : "s"), \(routine.minutes) min")
+                        .font(.system(size: 14, weight: .medium))
                         .foregroundStyle(.muted)
+                        .lineLimit(1)
                 }
-                Spacer()
-                Image(systemName: locked ? "lock.fill" : "chevron.right")
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(.faint)
+                Spacer(minLength: 0)
+                if locked {
+                    Image(systemName: "lock.fill").font(.caption).foregroundStyle(.muted)
+                }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .cogniCard(padding: 16)
+            .padding(.horizontal, 14)
+            // Leaves the next card in view: that is what says it scrolls.
+            .containerRelativeFrame(.horizontal) { width, _ in max(230, width - Self.height - 10) }
+            .frame(height: Self.height)
+            .background(Color.cogniCard, in: .rect(cornerRadius: 16, style: .continuous))
+            .contentShape(.rect)
         }
         .buttonStyle(.plain)
     }

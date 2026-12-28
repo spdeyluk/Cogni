@@ -18,6 +18,8 @@ struct ShopView: View {
     /// The scroll view's visible height, between the bars.
     @State private var visibleHeight: CGFloat = 600
 
+    /// A red with a little orange in it (owner: "more red", after the coin's gold).
+    private static let flame = Color(red: 1, green: 0.27, blue: 0.13)
     private static let topPadding: CGFloat = 8
     private static let bottomPadding: CGFloat = 20
 
@@ -74,7 +76,7 @@ struct ShopView: View {
     }
 
     // Plain figures in the page's top corners: coins left, streak right
-    // (owner, 2026-12-29). The flame is gold once you have trained today.
+    // (owner, 2026-12-29). The flame is lit once you have trained today.
     private var corners: some View {
         let streak = model.dayStreak
         let today = model.activeDays.contains(Calendar.current.startOfDay(for: .now))
@@ -89,7 +91,7 @@ struct ShopView: View {
             HStack(spacing: 5) {
                 Image(systemName: "flame.fill")
                     .font(.system(size: 18))
-                    .foregroundStyle(today ? Token.mid : Color.cogniFaint)
+                    .foregroundStyle(today ? Self.flame : Color.cogniFaint)
                 Text(verbatim: "\(streak)")
             }
             .accessibilityElement(children: .ignore)

@@ -257,8 +257,9 @@ do", for marketing as much as for the app. So a result is always shown as rings
 
 ## In play and results (iPhone app, owner 2026-12-29)
 
-- **Difficulty**: "Easy", "Medium" or "Hard" in system green, yellow, red, on the tile and the
-  sheet (`DifficultyLabel`). It replaced the four white tier bars ("i dont like this").
+- **Difficulty**: a small dial whose needle climbs, green (easy), yellow (medium), red (hard), on
+  the tile and the sheet (`DifficultyIcon`; picked over bolts and rising bars). Before it: four
+  white bars ("i dont like this") and the coloured word ("i was thinking more of an icon").
 - **Answer trail** (`AnswerTrail`, CCT and RRT): the last eight answers as 28 pt solid discs with
   a tick or a cross, an open ring for the one awaited. Thin outlined pills were too weak.
 - **Progress line**: a rounded 4 pt track in its own strip under the top bar. It must never touch
@@ -267,6 +268,11 @@ do", for marketing as much as for the app. So a result is always shown as rings
   then the badge ("First result" white with a star, "New personal best" gold with a trophy), which
   springs in and catches one glint. No exercise icon, and the headline is said once.
 - N-Back's centre tile is empty: no brain in it.
+
+## Exercises page (iPhone app, owner 2026-12-29)
+
+One page, no Exercises / Playlists switch: playlists are a sideways row of 80 pt cards at the top
+(Daily detox, the person's own, a "+" card), then the category chips and the tiles.
 
 ## Exercise tiles (iPhone app, owner 2026-12-28)
 
