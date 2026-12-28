@@ -13,7 +13,9 @@ import SwiftUI
 //
 // A ring is as full as the share of people the score beats, so an average
 // score is half a ring. Black and white like the rest of the app, although
-// the references were green.
+// the references were green. Thick rings need bold lettering: the first
+// version had light and regular numbers and the owner called it "a bit
+// clunky ... everything feels like thin", then picked the bold one of three.
 
 extension Ability {
     /// One plain word, for under a ring.
@@ -41,7 +43,6 @@ struct ScoreRing: View {
     var diameter: CGFloat
     var line: CGFloat
     var numberSize: CGFloat
-    var weight: Font.Weight = .regular
     /// Inside the ring, under the number.
     var caption: String? = nil
     /// The number blurred out: an example, not a result.
@@ -58,13 +59,13 @@ struct ScoreRing: View {
                 .rotationEffect(.degrees(-90))
             VStack(spacing: 0) {
                 Text(verbatim: text)
-                    .font(.system(size: numberSize, weight: weight).monospacedDigit())
+                    .font(.system(size: numberSize, weight: .bold).monospacedDigit())
                     .foregroundStyle(.ink)
                     .blur(radius: hidden ? numberSize * 0.17 : 0)
                     .opacity(numberOpacity)
                 if let caption {
                     Text(caption)
-                        .font(.system(size: max(11, numberSize * 0.25)))
+                        .font(.system(size: max(11, numberSize * 0.25), weight: .semibold))
                         .foregroundStyle(.muted)
                 }
             }
@@ -86,21 +87,26 @@ struct AbilityRings: View {
     var items: [Item]
     var scale: CGFloat = 1
     var hidden = false
+    var diameter: CGFloat = 84
+    var line: CGFloat = 9
+    var numberSize: CGFloat = 25
 
     var body: some View {
-        Grid(horizontalSpacing: 8 * scale, verticalSpacing: 20 * scale) {
+        Grid(horizontalSpacing: 18 * scale, verticalSpacing: 22 * scale) {
             ForEach(0..<(items.count + 2) / 3, id: \.self) { row in
                 GridRow {
                     ForEach(items[(row * 3)..<min(row * 3 + 3, items.count)], id: \.ability) { item in
-                        VStack(spacing: 7 * scale) {
-                            ScoreRing(text: item.text, fill: item.fill, diameter: 84 * scale, line: 8 * scale,
-                                      numberSize: 26 * scale, hidden: hidden, numberOpacity: item.opacity)
+                        VStack(spacing: 8 * scale) {
+                            ScoreRing(text: item.text, fill: item.fill, diameter: diameter * scale, line: line * scale,
+                                      numberSize: numberSize * scale, hidden: hidden,
+                                      numberOpacity: item.opacity)
                             Text(item.ability.word)
-                                .font(.system(size: max(11, 13 * scale)))
-                                .foregroundStyle(.muted)
+                                .font(.system(size: max(11, 14 * scale), weight: .semibold))
+                                .foregroundStyle(Color.cogniInk.opacity(0.82))
                                 .lineLimit(1)
+                                .fixedSize()
                         }
-                        .frame(maxWidth: .infinity)
+                        .frame(width: (diameter + 12) * scale)
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(hidden ? item.ability.title : "\(item.ability.title): \(item.text)")
                     }
@@ -138,26 +144,27 @@ struct ResultRings: View {
             guard let score = sitting.indices[ability] else { return .init(ability: ability, text: "—", fill: 0, opacity: opacity) }
             return .init(ability: ability, text: "\(Int((Double(score) * p).rounded()))", fill: RingFill.of(score) * p, opacity: opacity)
         }
+        let number = "\(Int((Double(sitting.score) * hero).rounded()))"
         VStack(spacing: 0) {
-            ScoreRing(text: "\(Int((Double(sitting.score) * hero).rounded()))", fill: RingFill.of(sitting.score) * hero,
-                      diameter: 188 * scale, line: 14 * scale, numberSize: 62 * scale, weight: .light, caption: "IQ",
-                      numberOpacity: min(1, hero * 6))
+            ScoreRing(text: number, fill: RingFill.of(sitting.score) * hero,
+                      diameter: 188 * scale, line: 15 * scale, numberSize: 64 * scale,
+                      caption: "IQ", numberOpacity: min(1, hero * 6))
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("IQ \(sitting.score)")
-            VStack(spacing: 4) {
+            VStack(spacing: 3) {
                 Text(standing)
-                    .font(.title3.weight(.medium))
+                    .font(.system(size: 22, weight: .bold))
                     .foregroundStyle(.ink)
                 if let brainAge {
                     Text("Brain age \(brainAge)")
-                        .font(.body)
+                        .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(.muted)
                 }
             }
             .opacity(words)
             .padding(.top, 18 * scale)
             AbilityRings(items: items, scale: scale)
-                .padding(.top, 36 * scale)
+                .padding(.top, 34 * scale)
         }
         .frame(maxWidth: .infinity)
     }
@@ -251,7 +258,7 @@ struct ResultPreview: View {
     private static let hold = 2.6, move = 1.5
     // At full size: the big ring, a gap, two rows of small rings with labels.
     private static let heroSize: CGFloat = 112, gap: CGFloat = 18
-    private static let naturalHeight: CGFloat = 112 + 18 + 2 * (84 * 0.74 + 7 * 0.74 + 16) + 20 * 0.74
+    private static let naturalHeight: CGFloat = 112 + 18 + 2 * (84 * 0.74 + 8 * 0.74 + 17) + 22 * 0.74
     private static let small: CGFloat = 0.74     // the six rings against the result screen's
 
     var body: some View {
@@ -286,7 +293,7 @@ struct ResultPreview: View {
         }
         return VStack(spacing: Self.gap * scale) {
             ScoreRing(text: text(0), fill: fill(0), diameter: Self.heroSize * scale, line: 9 * scale,
-                      numberSize: 38 * scale, weight: .light, caption: "IQ", hidden: true)
+                      numberSize: 38 * scale, caption: "IQ", hidden: true)
             AbilityRings(items: items, scale: Self.small * scale, hidden: true)
         }
     }

@@ -195,6 +195,10 @@ do", for marketing as much as for the app. So a result is always shown as rings
   (Verbal, Logic, Spatial, Numbers, Memory, Speed). The number in a small ring is the ability's
   score on the IQ scale. A ring is as full as the share of people the score beats, so average is
   half a ring. White on a dark grey track: the references were green, the app is black and white.
+- **Weight**: thick rings (15 pt on the 188 pt IQ ring, 9 pt on the 84 pt ability rings) carry
+  **bold** numbers, semibold labels and a bold standing line. The first version had light and
+  regular numbers: "looks a bit clunky ... everything feels like thin". Thin lettering inside a
+  thick ring is the clunk; the owner picked bold over bold-rounded and over a bare big number.
 - **After a test** (`ResultOverview`, full screen): only the rings, with Done (white) and a quiet
   "Full report" beside it that pushes the detailed report. The reveal takes about 2.3 s: the IQ
   counts up as its ring fills, the six follow 0.09 s apart, then the words fade in; one clock
