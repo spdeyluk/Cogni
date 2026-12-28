@@ -142,6 +142,41 @@ struct TokenPile: View {
     }
 }
 
+/// Soft gold rays behind a pile of tokens, brightest at its middle and gone by
+/// the card's edges (owner, 2026-12-29: "the lil sun ray effect").
+struct SunRays: View {
+    /// 0...1, how bright.
+    var strength: Double
+
+    private static let count = 12
+
+    var body: some View {
+        Canvas { context, size in
+            // From behind the coins, a little under the middle.
+            let centre = CGPoint(x: size.width / 2, y: size.height * 0.56)
+            let reach = hypot(size.width, size.height)
+            var rays = Path()
+            let step = 2 * Double.pi / Double(Self.count)
+            for i in 0..<Self.count {
+                let a = Double(i) * step - .pi / 2 - step / 4
+                rays.move(to: centre)
+                rays.addLine(to: CGPoint(x: centre.x + reach * cos(a), y: centre.y + reach * sin(a)))
+                rays.addLine(to: CGPoint(x: centre.x + reach * cos(a + step / 2), y: centre.y + reach * sin(a + step / 2)))
+                rays.closeSubpath()
+            }
+            let radius = size.width * 0.72
+            context.fill(rays, with: .radialGradient(
+                Gradient(colors: [Token.light.opacity(0.5 * strength), Token.mid.opacity(0.2 * strength), Token.mid.opacity(0)]),
+                center: centre, startRadius: 0, endRadius: radius))
+            // A glow under the rays ties them to the coins.
+            context.fill(Path(CGRect(origin: .zero, size: size)), with: .radialGradient(
+                Gradient(colors: [Token.mid.opacity(0.28 * strength), Token.mid.opacity(0)]),
+                center: centre, startRadius: 0, endRadius: size.width * 0.5))
+        }
+        .accessibilityHidden(true)
+    }
+}
+
 /// An amount of tokens: the token, then the number.
 struct TokenAmount: View {
     let amount: Int

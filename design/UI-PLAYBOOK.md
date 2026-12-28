@@ -205,7 +205,7 @@ that grows with the minutes (`TokenPile`, drawn in code), the price, and the min
 along the bottom. No card is picked at first; a tap picks one (taller, white strip), a second tap lets go, and buying clears it. Buy is dim until one is picked. One white **Buy screen
 time** button under them buys the picked one, with no further question; Train above is a quiet
 button so the page has one white one. (A white middle card that could not be moved was "always
-selected" to the owner.) No blue and no light rays: the app stays black, white and gold. Too few tokens: price, minutes and Buy
+selected" to the owner.) Soft gold rays behind the piles (`SunRays`), brighter on the picked card, dimmer when too few tokens. No blue: the app stays black, white and gold. Too few tokens: price, minutes and Buy
 dim, the piles stay bright. Keep the cards short (66 pt pile, 34 pt strip) and low on the page.
 
 ## Result rings (iPhone app, owner 2026-12-28)

@@ -152,15 +152,19 @@ struct ShopView: View {
             withAnimation(.snappy(duration: 0.25)) { picked = isPicked ? nil : m }
         } label: {
             VStack(spacing: 0) {
-                TokenPile(level: level)
-                    .frame(height: isPicked ? 78 : 66)
-                    .padding(.horizontal, 6)
-                    .padding(.top, 8)
-                TokenAmount(amount: cost, size: 15)
-                    .foregroundStyle(.ink)
-                    .padding(.top, 3)
-                    .padding(.bottom, 7)
-                    .opacity(ok ? 1 : 0.45)
+                VStack(spacing: 0) {
+                    TokenPile(level: level)
+                        .frame(height: isPicked ? 78 : 66)
+                        .padding(.horizontal, 6)
+                        .padding(.top, 8)
+                    TokenAmount(amount: cost, size: 15)
+                        .foregroundStyle(.ink)
+                        .padding(.top, 3)
+                        .padding(.bottom, 7)
+                        .opacity(ok ? 1 : 0.45)
+                }
+                .frame(maxWidth: .infinity)
+                .background { SunRays(strength: isPicked ? 1 : ok ? 0.6 : 0.3) }
                 Text(st.isUnlocked ? "+\(m) min" : "\(m) min")
                     .font(.system(size: 16, weight: .semibold))
                     .lineLimit(1)
