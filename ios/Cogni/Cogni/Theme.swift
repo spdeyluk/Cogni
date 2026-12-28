@@ -38,6 +38,14 @@ extension Color {
     nonisolated static var cogniMuted: Color { grey(light: 112, dark: 152) }
     nonisolated static var cogniFaint: Color { grey(light: 150, dark: 110) }
 
+    /// The only colours in the app: where a score stands, on the result
+    /// rings (owner, 2026-12-28: "color on the rings of green, yellow and
+    /// red"). The system's own three, so they follow light, dark and
+    /// Increase Contrast. Never for text, buttons or surfaces.
+    nonisolated static var cogniHigh: Color { Color(uiColor: .systemGreen) }
+    nonisolated static var cogniMid: Color { Color(uiColor: .systemYellow) }
+    nonisolated static var cogniLow: Color { Color(uiColor: .systemRed) }
+
     /// The travelling-light border's stops, rest colour first: a white light
     /// on a grey hairline (black on light).
     nonisolated private static let glowRingLight = [220, 180, 125, 40, 120, 185]

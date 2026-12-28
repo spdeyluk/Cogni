@@ -12,10 +12,14 @@ import SwiftUI
 // latest result on the Measure page is these rings too (ResultRings).
 //
 // A ring is as full as the share of people the score beats, so an average
-// score is half a ring. Black and white like the rest of the app, although
-// the references were green. Thick rings need bold lettering: the first
-// version had light and regular numbers and the owner called it "a bit
-// clunky ... everything feels like thin", then picked the bold one of three.
+// score is half a ring. Thick rings need bold lettering: the first version
+// had light and regular numbers and the owner called it "a bit clunky ...
+// everything feels like thin", then picked the bold one of three.
+//
+// The rings were white at first, like the rest of the app; then the owner
+// asked for "color on the rings of green, yellow and red" (2026-12-28). So
+// a ring's arc is coloured by where its score stands (RingTone), and that is
+// the only colour in the app. Numbers and labels stay black and white.
 
 extension Ability {
     /// One plain word, for under a ring.
@@ -36,6 +40,14 @@ enum RingFill {
     static func of(_ score: Int) -> Double { max(0.04, Scoring.percentile(score: score) / 100) }
 }
 
+enum RingTone {
+    /// Green from 110, yellow for the average band (90 to 109), red below:
+    /// the usual way these scores are described.
+    static func of(_ score: Int) -> Color {
+        score >= 110 ? .cogniHigh : score >= 90 ? .cogniMid : .cogniLow
+    }
+}
+
 /// A number in a ring.
 struct ScoreRing: View {
     var text: String
@@ -43,6 +55,7 @@ struct ScoreRing: View {
     var diameter: CGFloat
     var line: CGFloat
     var numberSize: CGFloat
+    var color: Color = .cogniInk
     /// Inside the ring, under the number.
     var caption: String? = nil
     /// The number blurred out: an example, not a result.
@@ -55,7 +68,7 @@ struct ScoreRing: View {
             Circle().stroke(Color.cogniRaised, lineWidth: line)
             Circle()
                 .trim(from: 0, to: min(max(fill, 0), 1))
-                .stroke(Color.cogniInk, style: StrokeStyle(lineWidth: line, lineCap: .round))
+                .stroke(color, style: StrokeStyle(lineWidth: line, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             VStack(spacing: 0) {
                 Text(verbatim: text)
@@ -81,6 +94,7 @@ struct AbilityRings: View {
         var ability: Ability
         var text: String
         var fill: Double
+        var color: Color = .cogniInk
         var opacity: Double = 1
     }
 
@@ -98,7 +112,7 @@ struct AbilityRings: View {
                     ForEach(items[(row * 3)..<min(row * 3 + 3, items.count)], id: \.ability) { item in
                         VStack(spacing: 8 * scale) {
                             ScoreRing(text: item.text, fill: item.fill, diameter: diameter * scale, line: line * scale,
-                                      numberSize: numberSize * scale, hidden: hidden,
+                                      numberSize: numberSize * scale, color: item.color, hidden: hidden,
                                       numberOpacity: item.opacity)
                             Text(item.ability.word)
                                 .font(.system(size: max(11, 14 * scale), weight: .semibold))
@@ -142,13 +156,13 @@ struct ResultRings: View {
             // A ring stays empty, without a "0" in it, until its turn.
             let opacity = min(1, p * 6)
             guard let score = sitting.indices[ability] else { return .init(ability: ability, text: "—", fill: 0, opacity: opacity) }
-            return .init(ability: ability, text: "\(Int((Double(score) * p).rounded()))", fill: RingFill.of(score) * p, opacity: opacity)
+            return .init(ability: ability, text: "\(Int((Double(score) * p).rounded()))", fill: RingFill.of(score) * p, color: RingTone.of(score), opacity: opacity)
         }
         let number = "\(Int((Double(sitting.score) * hero).rounded()))"
         VStack(spacing: 0) {
             ScoreRing(text: number, fill: RingFill.of(sitting.score) * hero,
                       diameter: 188 * scale, line: 15 * scale, numberSize: 64 * scale,
-                      caption: "IQ", numberOpacity: min(1, hero * 6))
+                      color: RingTone.of(sitting.score), caption: "IQ", numberOpacity: min(1, hero * 6))
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("IQ \(sitting.score)")
             VStack(spacing: 3) {
@@ -251,9 +265,9 @@ struct ResultPreview: View {
 
     /// IQ, then the six abilities in order.
     private static let samples: [[Int]] = [
-        [124, 128, 121, 117, 112, 109, 131],
-        [108, 104, 115, 99, 111, 118, 96],
-        [133, 137, 126, 131, 122, 114, 125],
+        [124, 128, 121, 104, 112, 88, 131],
+        [108, 104, 115, 99, 86, 118, 96],
+        [133, 137, 126, 131, 107, 114, 125],
     ]
     private static let hold = 2.6, move = 1.5
     // At full size: the big ring, a gap, two rows of small rings with labels.
@@ -288,12 +302,13 @@ struct ResultPreview: View {
         let to = Self.samples[(((step + 1) % Self.samples.count) + Self.samples.count) % Self.samples.count]
         func fill(_ i: Int) -> Double { RingFill.of(from[i]) + (RingFill.of(to[i]) - RingFill.of(from[i])) * p }
         func text(_ i: Int) -> String { "\(p < 0.5 ? from[i] : to[i])" }
+        func color(_ i: Int) -> Color { RingTone.of(from[i]).mix(with: RingTone.of(to[i]), by: p) }
         let items = Ability.allCases.enumerated().map { index, ability in
-            AbilityRings.Item(ability: ability, text: text(index + 1), fill: fill(index + 1))
+            AbilityRings.Item(ability: ability, text: text(index + 1), fill: fill(index + 1), color: color(index + 1))
         }
         return VStack(spacing: Self.gap * scale) {
             ScoreRing(text: text(0), fill: fill(0), diameter: Self.heroSize * scale, line: 9 * scale,
-                      numberSize: 38 * scale, caption: "IQ", hidden: true)
+                      numberSize: 38 * scale, color: color(0), caption: "IQ", hidden: true)
             AbilityRings(items: items, scale: Self.small * scale, hidden: true)
         }
     }

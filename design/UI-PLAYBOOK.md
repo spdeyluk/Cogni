@@ -194,7 +194,15 @@ do", for marketing as much as for the app. So a result is always shown as rings
   age is known, then the six abilities as small rings, three to a row, one plain word under each
   (Verbal, Logic, Spatial, Numbers, Memory, Speed). The number in a small ring is the ability's
   score on the IQ scale. A ring is as full as the share of people the score beats, so average is
-  half a ring. White on a dark grey track: the references were green, the app is black and white.
+  half a ring.
+- **Colour**: the arc is green, yellow or red by where the score stands ("color on the rings of
+  green, yellow and red", owner, after a first all-white version): green from 110, yellow for the
+  average band 90 to 109, red below 90 (`RingTone`). The track stays dark grey; numbers, labels
+  and the standing line stay black and white. These are the system green, yellow and red
+  (`cogniHigh`, `cogniMid`, `cogniLow` in Theme.swift) and the **only colour in the app**: do not
+  use them for text, buttons or anything that is not a score. A ring has its final colour from
+  the start of the reveal. The blurred example blends between colours as it drifts and its
+  made-up results include one red and a few yellow so all three show.
 - **Weight**: thick rings (15 pt on the 188 pt IQ ring, 9 pt on the 84 pt ability rings) carry
   **bold** numbers, semibold labels and a bold standing line. The first version had light and
   regular numbers: "looks a bit clunky ... everything feels like thin". Thin lettering inside a
