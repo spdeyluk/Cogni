@@ -190,7 +190,8 @@ minute: 5 / 15 / 60 minutes cost 100 / 300 / 1,200, so a full day buys the 60. B
 purpose: "300 coins for 15 minutes is much more satisfying than 15 for 15".
 
 The Shop, top to bottom: coins (top left) and day streak (top right) as plain bold figures; the
-training arc with today's share as a big % and the +400 badge; Train (quiet); three unlock cards;
+training arc with today's share as a big % and the +400 badge (the bar runs grey to white at
+its tip, a gold one was turned down; the empty track is plain grey); Train (quiet); three unlock cards;
 Buy (white); the locked-apps box. No navigation bar, no headings, no "per minute" line. A tap on
 empty space lets go of the picked card.
 
@@ -254,9 +255,22 @@ do", for marketing as much as for the app. So a result is always shown as rings
     "dogshit": all rings at once, 30 frames a second, colours cross-fading through brown,
     numbers snapping. Reduce Motion shows one still result.
 
+## In play and results (iPhone app, owner 2026-12-29)
+
+- **Difficulty**: "Easy", "Medium" or "Hard" in system green, yellow, red, on the tile and the
+  sheet (`DifficultyLabel`). It replaced the four white tier bars ("i dont like this").
+- **Answer trail** (`AnswerTrail`, CCT and RRT): the last eight answers as 28 pt solid discs with
+  a tick or a cross, an open ring for the one awaited. Thin outlined pills were too weak.
+- **Progress line**: a rounded 4 pt track in its own strip under the top bar. It must never touch
+  the close button.
+- **Result**: exercise name, headline, what the number is ("Score"), the number in 76 pt bold,
+  then the badge ("First result" white with a star, "New personal best" gold with a trophy), which
+  springs in and catches one glint. No exercise icon, and the headline is said once.
+- N-Back's centre tile is empty: no brain in it.
+
 ## Exercise tiles (iPhone app, owner 2026-12-28)
 
-Two tiles to a row: large icon, tier bars in the corner, bold name on a lighter strip along the
+Two tiles to a row: large icon, difficulty in the corner, bold name on a lighter strip along the
 bottom, the same build as the Shop's unlock cards. No description, tier name or tags on the tile
 (they are on the sheet). Picked from three over slim rows and big banners. This replaces the
 site's card with a foot, in the app only.
