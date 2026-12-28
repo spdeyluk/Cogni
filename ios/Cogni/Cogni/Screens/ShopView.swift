@@ -164,7 +164,7 @@ struct ShopView: View {
                         .opacity(ok ? 1 : 0.45)
                 }
                 .frame(maxWidth: .infinity)
-                .background { SunRays(strength: isPicked ? 1 : ok ? 0.6 : 0.3) }
+                .background { SunRays(strength: isPicked ? 1 : ok ? 0.6 : 0.4) }
                 Text(st.isUnlocked ? "+\(m) min" : "\(m) min")
                     .font(.system(size: 16, weight: .semibold))
                     .lineLimit(1)

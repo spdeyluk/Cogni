@@ -142,8 +142,9 @@ struct TokenPile: View {
     }
 }
 
-/// Soft gold rays behind a pile of tokens, brightest at its middle and gone by
-/// the card's edges (owner, 2026-12-29: "the lil sun ray effect").
+/// Faint white rays behind a pile of tokens, gone by the card's edges (owner,
+/// 2026-12-29: "the lil sun ray effect"; gold ones were "wayy too strong,
+/// make it white and subtle").
 struct SunRays: View {
     /// 0...1, how bright.
     var strength: Double
@@ -166,12 +167,8 @@ struct SunRays: View {
             }
             let radius = size.width * 0.72
             context.fill(rays, with: .radialGradient(
-                Gradient(colors: [Token.light.opacity(0.5 * strength), Token.mid.opacity(0.2 * strength), Token.mid.opacity(0)]),
+                Gradient(colors: [Color.cogniInk.opacity(0.11 * strength), Color.cogniInk.opacity(0.05 * strength), Color.cogniInk.opacity(0)]),
                 center: centre, startRadius: 0, endRadius: radius))
-            // A glow under the rays ties them to the coins.
-            context.fill(Path(CGRect(origin: .zero, size: size)), with: .radialGradient(
-                Gradient(colors: [Token.mid.opacity(0.28 * strength), Token.mid.opacity(0)]),
-                center: centre, startRadius: 0, endRadius: size.width * 0.5))
         }
         .accessibilityHidden(true)
     }
