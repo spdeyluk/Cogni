@@ -57,10 +57,14 @@ final class CCTSession {
     @ObservationIgnored private var digitShownAt: ContinuousClock.Instant?
     @ObservationIgnored private(set) var endsAt: ContinuousClock.Instant?
 
-    init(config: CCTConfig, autoplay: Bool) {
+    /// Ends after this many sums instead of on the clock.
+    let plannedTrials: Int?
+
+    init(config: CCTConfig, trials: Int?, autoplay: Bool) {
         var config = config
+        plannedTrials = trials
         // Autoplay is a screenshot aid: a 30-second session is plenty.
-        if autoplay { config.durationSeconds = min(config.durationSeconds, 30) }
+        if autoplay, trials == nil { config.durationSeconds = min(config.durationSeconds, 30) }
         self.config = config
         self.autoplay = autoplay
         intervalMs = config.startingIntervalMs
@@ -79,6 +83,7 @@ final class CCTSession {
     }
 
     var elapsedFraction: Double {
+        if let plannedTrials { return min(1, Double(results.count) / Double(plannedTrials)) }
         guard let endsAt else { return 0 }
         let total = config.durationSeconds * 1000
         return min(1, max(0, 1 - CCTMath.ms(endsAt - clock.now) / total))
@@ -97,8 +102,14 @@ final class CCTSession {
         defer { if speak { voice.stop() } }
 
         while !Task.isCancelled {
-            guard let endsAt, clock.now < endsAt else { break }
+            if let plannedTrials {
+                if results.count >= plannedTrials { break }
+            } else {
+                guard let endsAt, clock.now < endsAt else { break }
+            }
             showNextDigit()
+            // A last sum left unanswered is scored as the next digit is due.
+            if let plannedTrials, results.count >= plannedTrials { break }
             if speak, let digit = currentDigit { voice.say("\(digit)") }
             let shownAt = clock.now
             let interval = Duration.milliseconds(Int(intervalMs.rounded()))
@@ -210,6 +221,7 @@ struct CognitiveControlGame: ExerciseGame {
         self.context = context
         _session = State(initialValue: CCTSession(
             config: CCTSettings.config(minutesOverride: context.minutes),
+            trials: context.trials,
             autoplay: context.autoplay
         ))
     }
@@ -272,6 +284,11 @@ struct CognitiveControlGame: ExerciseGame {
     }
 
     private func updateStatus() {
+        if let planned = session.plannedTrials {
+            context.status = "\(session.results.count) of \(planned)"
+            context.progress = session.elapsedFraction
+            return
+        }
         let left = Int(session.timeLeft.components.seconds)
         let clock = String(format: "%d:%02d", left / 60, left % 60)
         context.status = "\(session.results.count) answered, \(clock)"

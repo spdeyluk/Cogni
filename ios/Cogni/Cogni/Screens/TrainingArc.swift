@@ -2,9 +2,11 @@ import SwiftUI
 
 // The daily training meter (owner, 2026-12-26: "test a design like this", a
 // level gauge): a thick half arc that fills with today's training against the
-// 20-minute daily goal, with a badge at each end: the start ticks once you
+// daily goal (one Daily detox's worth of trials), its share as a % in the
+// middle (owner, 2026-12-29: "instead of balance in the middle just have like
+// training amount done in %"), with a badge at each end: the start ticks once you
 // have trained today, the far end carries the bonus tokens a full arc
-// pays. Whatever it measures toward goes inside it. It opened Home round the
+// pays. It opened Home round the
 // brain age until 2026-12-28; that day Home became the Shop, and the owner
 // split the two: "the brain age thing i want in my brain, but the daily
 // training meter should exist in the shop in some form". So the arc is on
@@ -17,19 +19,19 @@ import SwiftUI
 // twice, one copy drifting (owner's screenshot, 2026-12-26). Continuous
 // motion belongs in a TimelineView, and the texts below refuse stray
 // animations outright.
-struct TrainingArc<Content: View>: View {
+struct TrainingArc: View {
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    let minutes: Double
-    let goal: Double
-    /// The number the arc sits round and its name, about 100pt tall.
-    @ViewBuilder var content: Content
+    /// Today's training against the goal, 0...1.
+    let share: Double
 
     @State private var shown = 0.0
     @State private var pulse = false      // the closing celebration
 
-    private var fraction: Double { min(1, minutes / goal) }
-    private var closed: Bool { minutes >= goal }
+    private var fraction: Double { min(1, max(0, share)) }
+    private var closed: Bool { share >= 1 }
+    /// Rounded down, so it says 100 only when it is.
+    private var percent: Int { Int((fraction * 100 + 0.0001).rounded(.down)) }
 
     // Computed: a generic type cannot hold stored statics.
     private static var radius: CGFloat { 118 }    // to the middle of the stroke
@@ -72,7 +74,7 @@ struct TrainingArc<Content: View>: View {
 
             center
                 .frame(width: side)
-                .position(x: centre.x, y: 46 + 64)
+                .position(x: centre.x, y: 46 + 74)
         }
         .frame(width: side, height: height, alignment: .topLeading)
         .frame(maxWidth: .infinity)
@@ -90,9 +92,13 @@ struct TrainingArc<Content: View>: View {
     // What the arc sits round, and today's progress in words.
     private var center: some View {
         VStack(spacing: 0) {
-            content
+            Text(verbatim: "\(percent)%")
+                .font(.system(size: 64, weight: .bold).monospacedDigit())
+                .foregroundStyle(.ink)
+                .lineLimit(1)
+                .frame(height: 72)
             Text(progressLine)
-                .font(.subheadline.monospacedDigit())
+                .font(.subheadline)
                 .foregroundStyle(.muted)
                 .padding(.top, 5)
                 .contentTransition(.opacity)
@@ -104,15 +110,11 @@ struct TrainingArc<Content: View>: View {
     }
 
     private var progressLine: String {
-        // A meter's label, not an instruction: the owner asked what "Train
-        // 20 minutes today" under the balance meant (2026-12-28).
-        if closed { return "Daily goal reached" }
-        // Short enough to sit between the two badges.
-        return "Trained \(Int(minutes.rounded(.down))) of \(Int(goal)) min today"
+        closed ? "Daily goal reached" : "Today's training"
     }
 
     private var startBadge: some View {
-        let started = minutes > 0
+        let started = share > 0
         return Image(systemName: "checkmark")
             .font(.system(size: 12, weight: .bold))
             .foregroundStyle(started ? Color.cogniOnAccent : Color.cogniFaint)
@@ -135,7 +137,7 @@ struct TrainingArc<Content: View>: View {
             .scaleEffect(pulse ? 1.12 : 1)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(closed ? "\(AppModel.dailyGoalBonusTokens) bonus tokens earned today"
-                                       : "\(AppModel.dailyGoalBonusTokens) bonus tokens for \(Int(goal)) minutes of training")
+                                       : "\(AppModel.dailyGoalBonusTokens) bonus tokens for finishing today's training")
     }
 
     private func celebrateIfOwed() {

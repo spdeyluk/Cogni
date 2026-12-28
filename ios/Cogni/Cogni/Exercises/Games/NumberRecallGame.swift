@@ -189,7 +189,7 @@ final class NumberRecallEngine {
             number = (0..<(level + 2)).map { _ in String(Int.random(in: 0...9)) }.joined()
             entry = ""
             phase = .show
-            context.status = "Level \(level), \(MiniKit.livesText(lives))"
+            context.status = "Level \(level), \(MiniKit.standing(lives: lives, done: rights + misses, of: context.trials))"
             guard await MiniKit.pause(1100 + number.count * 350) else { return }
 
             phase = .entry
@@ -202,15 +202,19 @@ final class NumberRecallEngine {
                 rights += 1
                 phase = .right
                 guard await MiniKit.pause(650) else { return }
+                if MiniKit.isOver(lives: lives, done: rights + misses, of: context.trials) {
+                    context.finish(outcome())
+                    return
+                }
             } else {
                 lives -= 1
                 misses += 1
                 phase = .wrong
-                context.status = "Level \(level), \(MiniKit.livesText(lives))"
+                context.status = "Level \(level), \(MiniKit.standing(lives: lives, done: rights + misses, of: context.trials))"
                 // The site ends at once on the last miss; showing the number
                 // first lets the player see what it was.
                 guard await MiniKit.pause(1200) else { return }
-                if lives <= 0 {
+                if MiniKit.isOver(lives: lives, done: rights + misses, of: context.trials) {
                     context.finish(outcome())
                     return
                 }
@@ -218,10 +222,9 @@ final class NumberRecallEngine {
         }
     }
 
-    /// Misses are `5 - lives` (the site's `3 - lives` predates five lives).
     private func outcome() -> ExerciseOutcome {
         let correct = level - 1
-        let incorrect = MiniKit.lives - max(0, lives)
+        let incorrect = misses
         return ExerciseOutcome(
             headline: level >= 6 ? "Impressive span!" : "Session complete",
             metricValue: "\(level + 1) digits",

@@ -6,15 +6,17 @@ struct ExercisePlay: Identifiable, Hashable {
     var queue: [String]
     /// Per block: the playlist's minutes, or nil for the exercise's own setting.
     var minutes: [Int?]
+    /// Per block: an exact number of trials, or nil.
+    var trials: [Int?]
     var playlistName: String?
 
     static func single(_ exerciseId: String) -> ExercisePlay {
-        ExercisePlay(queue: [exerciseId], minutes: [nil], playlistName: nil)
+        ExercisePlay(queue: [exerciseId], minutes: [nil], trials: [nil], playlistName: nil)
     }
 
     static func playlist(_ routine: Routine) -> ExercisePlay {
         let blocks = routine.blocks.filter { ExerciseRegistry.game($0.exerciseId) != nil }
-        return ExercisePlay(queue: blocks.map(\.exerciseId), minutes: blocks.map { $0.minutes }, playlistName: routine.name)
+        return ExercisePlay(queue: blocks.map(\.exerciseId), minutes: blocks.map { $0.minutes }, trials: blocks.map(\.trials), playlistName: routine.name)
     }
 
     var isPlaylist: Bool { playlistName != nil }
@@ -275,6 +277,7 @@ struct ExercisePlayer: View {
         context = ExerciseContext(
             exerciseId: id,
             minutes: play.minutes[index],
+            trials: play.trials[index],
             autoplay: UserDefaults.standard.bool(forKey: "autoplay")
         ) { outcome in
             Task { @MainActor in save(outcome) }

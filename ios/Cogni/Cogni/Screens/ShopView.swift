@@ -1,15 +1,10 @@
 import FamilyControls
 import SwiftUI
 
-// The Shop, the first tab (owner, 2026-12-28: "home could be renamed to shop
-// and its full purpose is now the shop to buy screen time and stuff"). Top to
-// bottom: the token balance inside the daily training meter ("the daily
-// training meter should exist in the shop in some form"), the earning rule
-// and Train, then the price list ("have the prices listed so you can buy 5
-// minutes, 15 minutes and 60 minutes") and the apps that are locked. Every
-// amount is in tokens and wears the token: the owner asked what a bare "1 min /
-// Screen time" and "earns 3" meant. The brain age and the streak are on My
-// brain.
+// The Shop, the first tab (owner, 2026-12-28: "its full purpose is now the
+// shop to buy screen time and stuff"). Coins and streak in the top corners,
+// today's training as a % in the arc and Train, then the three unlocks, Buy,
+// and the apps that are locked. The brain age is on My brain.
 struct ShopView: View {
     @Environment(AppModel.self) private var model
     @State private var picking = false
@@ -39,7 +34,7 @@ struct ShopView: View {
                 MinHeightLayout(minHeight: max(0, visibleHeight - Self.topPadding - Self.bottomPadding)) {
                     VStack(spacing: 0) {
                         Spacer(minLength: 0)
-                        balanceHero
+                        hero
                         // The spare height is shared above, between and below,
                         // so the cards sit lower (owner, 2026-12-29: "shorter
                         // in height and more down").
@@ -48,12 +43,16 @@ struct ShopView: View {
                         Spacer(minLength: 0)
                     }
                 }
+                .overlay(alignment: .top) { corners }
                 .padding(.horizontal, 16)
                 .padding(.top, Self.topPadding)
                 .padding(.bottom, Self.bottomPadding)
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { visibleHeight = $0 }
             .scrollBounceBehavior(.basedOnSize)
+            // A tap on nothing lets go of the picked card.
+            .contentShape(.rect)
+            .onTapGesture { withAnimation(.snappy(duration: 0.25)) { picked = nil } }
             .background(Color.screen.ignoresSafeArea())
             // Nothing to show in a bar here; the room goes to the page.
             .toolbar(.hidden, for: .navigationBar)
@@ -62,38 +61,43 @@ struct ShopView: View {
         .sensoryFeedback(.selection, trigger: picked)
     }
 
-    // The tokens you have, inside today's training meter, and how to get more.
-    private var balanceHero: some View {
+    // Today's training, the way to more, and the tokens you have up in the
+    // corner, clear of the arc.
+    private var hero: some View {
         VStack(spacing: 16) {
-            TrainingArc(minutes: model.trainedMinutesToday, goal: AppModel.dailyGoalMinutes) {
-                // The coin over the number, both on the arc's centre line. Side
-                // by side with a thin number and the word "tokens" under it
-                // was "a bit awkward" (owner, 2026-12-29).
-                VStack(spacing: 4) {
-                    Token(size: 46)
-                    Text(verbatim: balance.formatted())
-                        .font(.system(size: 60, weight: .bold).monospacedDigit())
-                        .foregroundStyle(.ink)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .frame(height: 62)
-                        .padding(.horizontal, 30)
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(balance == 1 ? "1 token" : "\(balance) tokens")
-            }
-            HStack(spacing: 6) {
-                Text("1 minute of training =")
-                TokenAmount(amount: ScreenTimeModel.tokensPerTrainedMinute, size: 15)
-            }
-            .font(.subheadline)
-            .foregroundStyle(.muted)
-            .accessibilityElement(children: .combine)
+            TrainingArc(share: model.trainedShareToday)
             Button("Train") { model.openExercises = true }
                 // Quiet: Buy is this page's one white button.
                 .buttonStyle(.cogniQuiet)
         }
         .frame(maxWidth: .infinity)
+    }
+
+    // Plain figures in the page's top corners: coins left, streak right
+    // (owner, 2026-12-29). The flame is gold once you have trained today.
+    private var corners: some View {
+        let streak = model.dayStreak
+        let today = model.activeDays.contains(Calendar.current.startOfDay(for: .now))
+        return HStack(spacing: 0) {
+            HStack(spacing: 6) {
+                Token(size: 22)
+                Text(verbatim: balance.formatted())
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(balance) tokens")
+            Spacer()
+            HStack(spacing: 5) {
+                Image(systemName: "flame.fill")
+                    .font(.system(size: 18))
+                    .foregroundStyle(today ? Token.mid : Color.cogniFaint)
+                Text(verbatim: "\(streak)")
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(streak) day streak")
+        }
+        .font(.system(size: 18, weight: .bold).monospacedDigit())
+        .foregroundStyle(.ink)
+        .padding(.horizontal, 4)
     }
 
     // The unlocks and their prices, then what is locked.

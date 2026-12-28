@@ -161,7 +161,12 @@ enum ExerciseCategory: String, CaseIterable, Identifiable {
 struct RoutineBlock: Identifiable, Hashable, Codable {
     let exerciseId: String
     var minutes: Int
+    /// Set: the block runs for exactly this many trials, and `minutes` is
+    /// only an estimate.
+    var trials: Int?
     var id: String { exerciseId }
+
+    var length: String { trials.map { "\($0) trials" } ?? "\(minutes) min" }
 }
 
 struct Routine: Identifiable, Hashable, Codable {
@@ -174,13 +179,13 @@ struct Routine: Identifiable, Hashable, Codable {
 
     var minutes: Int { blocks.reduce(0) { $0 + $1.minutes } }
 
-    init(id: String, name: String, blurb: String, symbol: String, free: Bool, blocks: [(String, Int)]) {
+    init(id: String, name: String, blurb: String, symbol: String, free: Bool, blocks: [(String, Int, Int?)]) {
         self.id = id
         self.name = name
         self.blurb = blurb
         self.symbol = symbol
         self.free = free
-        self.blocks = blocks.map { RoutineBlock(exerciseId: $0.0, minutes: $0.1) }
+        self.blocks = blocks.map { RoutineBlock(exerciseId: $0.0, minutes: $0.1, trials: $0.2) }
     }
 }
 
@@ -248,18 +253,29 @@ final class AppModel {
         // `-sampleSessions 1`: three weeks of sample runs (screenshots only, never saved).
         exerciseSessions = defaults.bool(forKey: "noSessions") ? []
             : defaults.bool(forKey: "sampleSessions") ? AppModel.sampleSessions() : ExerciseStore.load()
-        // `-goalDone 1`: add a 21-minute run today and owe Home the ring
+        // `-goalDone 1`: add a full day of trials today and owe Home the ring
         // celebration (screenshots; not saved).
         if defaults.bool(forKey: "goalDone"), var run = AppModel.sampleSessions().first {
             run.id = UUID()
             run.date = .now
-            run.durationMs = 21 * 60_000
+            run.exerciseId = "nback"
+            run.completedTrials = 270
             exerciseSessions.append(run)
             celebrateGoal = true
         }
         // `-play <id>`: open that exercise's player at launch (screenshots).
-        if let id = defaults.string(forKey: "play"), ExerciseRegistry.game(id) != nil {
-            activePlay = .single(id)
+        // `-play daily-detox -block 3`: the detox from its third exercise.
+        if let id = defaults.string(forKey: "play") {
+            if ExerciseRegistry.game(id) != nil {
+                activePlay = .single(id)
+            } else if let routine = AppModel.routines.first(where: { $0.id == id }) {
+                var play = ExercisePlay.playlist(routine)
+                let skip = min(play.queue.count - 1, max(0, defaults.integer(forKey: "block") - 1))
+                play.queue.removeFirst(skip)
+                play.minutes.removeFirst(skip)
+                play.trials.removeFirst(skip)
+                activePlay = play
+            }
         }
     }
 
@@ -299,10 +315,10 @@ final class AppModel {
     func recordExercise(_ exerciseId: String, outcome: ExerciseOutcome, durationMs: Int, persist: Bool = true) -> ExerciseRecord {
         let record = ExerciseRecord(exerciseId: exerciseId, outcome: outcome, durationMs: durationMs)
         guard persist else { return record }
-        let before = trainedMinutesToday
+        let before = trainedTokensToday
         exerciseSessions.append(record)
         ExerciseStore.save(exerciseSessions)
-        if before < Self.dailyGoalMinutes, trainedMinutesToday >= Self.dailyGoalMinutes {
+        if before < Self.dailyGoalTokens, trainedTokensToday >= Self.dailyGoalTokens {
             goalClosedRecordId = record.id
             celebrateGoal = true
         }
@@ -326,26 +342,28 @@ final class AppModel {
         return exerciseSessions.filter { $0.date >= start && (exerciseId == nil || $0.exerciseId == exerciseId) }.count
     }
 
-    // The daily goal: the site's 20 minutes. Reaching it pays bonus tokens
-    // (owner, 2026-12-19: "Full ring pays a bonus"), once per day,
-    // derived from the training record so it never needs its own storage.
-    static let dailyGoalMinutes = 20.0
+    // The daily goal, counted in tokens earned by trials: one Daily detox, or
+    // anything else that comes to the same. Reaching it pays bonus tokens
+    // (owner, 2026-12-19: "Full ring pays a bonus"), once per day, derived
+    // from the training record so it never needs its own storage.
+    static let dailyGoalTokens = 800
     static let dailyGoalBonusTokens = 400
 
-    func trainedMinutes(on day: Date) -> Double {
-        exerciseSessions.filter { Calendar.current.isDate($0.date, inSameDayAs: day) }
-            .reduce(0) { $0 + Double($1.durationMs) / 60_000 }
+    /// Tokens earned by today's trials, without the bonus.
+    var trainedTokensToday: Int {
+        exerciseSessions.filter { Calendar.current.isDateInToday($0.date) }.reduce(0) { $0 + $1.earnedTokens }
     }
 
-    var trainedMinutesToday: Double { trainedMinutes(on: .now) }
+    /// Today's training as a share of the goal, 0...1.
+    var trainedShareToday: Double { min(1, Double(trainedTokensToday) / Double(Self.dailyGoalTokens)) }
 
     var trainedMinutesTotal: Double { exerciseSessions.reduce(0) { $0 + $1.minutes } }
 
     /// Days whose training reached the goal, each paying the bonus once.
     var goalBonusTokens: Int {
-        var perDay: [Date: Double] = [:]
-        for r in exerciseSessions { perDay[Calendar.current.startOfDay(for: r.date), default: 0] += Double(r.durationMs) / 60_000 }
-        return perDay.values.filter { $0 >= Self.dailyGoalMinutes }.count * Self.dailyGoalBonusTokens
+        var perDay: [Date: Int] = [:]
+        for r in exerciseSessions { perDay[Calendar.current.startOfDay(for: r.date), default: 0] += r.earnedTokens }
+        return perDay.values.filter { $0 >= Self.dailyGoalTokens }.count * Self.dailyGoalBonusTokens
     }
 
     /// Every token ever earned: finished exercises plus daily goals reached.
@@ -514,8 +532,12 @@ final class AppModel {
     // Playlist presets: the site ships one, the Daily detox. The person's own
     // playlists come with the builder.
     static let routines: [Routine] = [
-        Routine(id: "daily-detox", name: "Daily detox", blurb: "Every exercise once, easiest settings. A short reset for the day.",
+        Routine(id: "daily-detox", name: "Daily detox", blurb: "Eight short exercises. Finish it and today's training is done.",
                 symbol: "sun.max.fill", free: true,
-                blocks: [("nback", 3), ("rrt", 3), ("cct", 2), ("ict", 2), ("gridmemory", 1), ("seqrecall", 1), ("numrecall", 1), ("verbal", 1)])
+                // Trials times TrialPay's rates: 180 + 150 + 100 + 100 + 70 +
+                // 70 + 80 + 50 = 800, exactly `dailyGoalTokens` (owner,
+                // 2026-12-29: "the daily detox exercise will amount to 100%").
+                blocks: [("nback", 3, 60), ("rrt", 3, 10), ("cct", 2, 50), ("ict", 2, 50),
+                         ("gridmemory", 1, 10), ("seqrecall", 1, 10), ("numrecall", 1, 8), ("verbal", 1, 25)])
     ]
 }

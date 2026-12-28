@@ -164,15 +164,19 @@ final class WordMemoryEngine {
         context.snapshot = { [weak self] in self?.outcome() }
         while true {
             nextWord()
-            context.status = status
+            context.status = status(context)
             accepting = true
             if context.autoplay { await autoplayAnswer() }
             guard let result = await inbox.next() else { return }
-            context.status = status
+            context.status = status(context)
             if result == .right {
                 guard await MiniKit.pause(480) else { return }
+                if MiniKit.isOver(lives: lives, done: trial, of: context.trials) {
+                    context.finish(outcome())
+                    return
+                }
             } else {
-                if lives <= 0 {
+                if MiniKit.isOver(lives: lives, done: trial, of: context.trials) {
                     guard await MiniKit.pause(750) else { return }
                     context.finish(outcome())
                     return
@@ -182,7 +186,9 @@ final class WordMemoryEngine {
         }
     }
 
-    private var status: String { "Score \(score), \(MiniKit.livesText(lives))" }
+    private func status(_ context: ExerciseContext) -> String {
+        "Score \(score), \(MiniKit.standing(lives: lives, done: rights + misses, of: context.trials))"
+    }
 
     private func nextWord() {
         let canNew = !available.isEmpty
@@ -200,9 +206,8 @@ final class WordMemoryEngine {
         trial += 1
     }
 
-    /// Misses are `5 - lives` (the site's `3 - lives` predates five lives).
     private func outcome() -> ExerciseOutcome {
-        let incorrect = MiniKit.lives - max(0, lives)
+        let incorrect = misses
         return ExerciseOutcome(
             headline: score >= 20 ? "Great memory!" : "Session complete",
             metricValue: "\(score)",

@@ -181,18 +181,18 @@ a gold hexagon) picked the thick round one by dialog. Do not copy the other app'
 Every amount is shown as the mark plus the number (`TokenAmount`), never a bare number: a bare
 "1 min / Screen time" and "earns 3" made the owner ask what they meant.
 
-Rules of the economy: 1 minute of training = 40 tokens, any exercise; the daily 20-minute goal
-pays +400 once a day; 20 tokens buy 1 minute, so 5 / 15 / 60 minutes cost 100 / 300 / 1,200.
-Reaching the daily goal (800 + 400) buys exactly the 60-minute unlock. All amounts were 20 times
-smaller until the owner said "300 coins for 15 minutes is much more satisfying than 15 for 15".
-In worth: a minute trained is 2 minutes of screen time (3 with the bonus), against 1 to 1.5 in
-other earn-your-screen-time apps.
+Rules of the economy (owner, 2026-12-29: "it will be counted per trial, and different exercise
+trials amount to different amounts"): every finished trial pays its exercise's rate (`TrialPay` in
+ExerciseKit.swift, 2 to 15 tokens, about 40 to 60 a minute), also in a run ended early. The daily
+goal is 800 tokens' worth of trials, which is exactly one **Daily detox** (its blocks run for set
+trial counts, and lives do not end them); reaching it pays +400 once a day. 20 tokens buy 1
+minute: 5 / 15 / 60 minutes cost 100 / 300 / 1,200, so a full day buys the 60. Big numbers on
+purpose: "300 coins for 15 minutes is much more satisfying than 15 for 15".
 
-The Shop, top to bottom, as one block in the middle of the screen (stacked under the status
-bar was "too high", resting on the tab bar "too low"): the daily training arc round the token
-balance (coin on top, bold number centred under it, no word) with "Trained N of 20 min today" and the +400 badge; "1 minute of training = 40"; Train;
-three unlock cards; the locked-apps row. No navigation bar. The bar that
-fills runs from grey to the coin's gold at its tip, at any length; the empty track is plain grey.
+The Shop, top to bottom: coins (top left) and day streak (top right) as plain bold figures; the
+training arc with today's share as a big % and the +400 badge; Train (quiet); three unlock cards;
+Buy (white); the locked-apps box. No navigation bar, no headings, no "per minute" line. A tap on
+empty space lets go of the picked card.
 
 **Locked apps** (owner: "a blocked apps visibility thing"): the locked-apps box shows the real
 icons of the chosen apps, darkened with a small white lock while blocked, full colour while

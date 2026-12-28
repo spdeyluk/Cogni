@@ -366,7 +366,7 @@ private struct RoutineSheet: View {
                                         Text(exercise.domain).font(.caption).foregroundStyle(.muted)
                                     }
                                     Spacer()
-                                    Text("\(block.minutes) min")
+                                    Text(block.length)
                                         .font(.subheadline)
                                         .monospacedDigit()
                                         .foregroundStyle(.muted)
@@ -532,7 +532,7 @@ private struct PlaylistBuilder: View {
             blurb: names.prefix(3).joined(separator: ", ") + (names.count > 3 ? " and \(names.count - 3) more." : "."),
             symbol: "square.stack.3d.up.fill",
             free: true,
-            blocks: blocks.map { ($0.exerciseId, $0.minutes) }
+            blocks: blocks.map { ($0.exerciseId, $0.minutes, nil) }
         )
         model.myRoutines.append(routine)
         dismiss()

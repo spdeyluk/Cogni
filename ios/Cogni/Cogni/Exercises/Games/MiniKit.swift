@@ -15,6 +15,17 @@ enum MiniKit {
         return n == 1 ? "1 life" : "\(n) lives"
     }
 
+    /// What the top bar says after the level: lives, or the round of a run
+    /// with a set number of rounds.
+    static func standing(lives: Int, done: Int, of rounds: Int?) -> String {
+        rounds.map { "\(min(done + 1, $0)) of \($0)" } ?? livesText(lives)
+    }
+
+    /// A run with a set number of rounds ends on it, whatever the lives.
+    static func isOver(lives: Int, done: Int, of rounds: Int?) -> Bool {
+        rounds.map { done >= $0 } ?? (lives <= 0)
+    }
+
     /// Sleeps for `ms`; false once the task is cancelled (the view went away).
     static func pause(_ ms: Int) async -> Bool {
         do {

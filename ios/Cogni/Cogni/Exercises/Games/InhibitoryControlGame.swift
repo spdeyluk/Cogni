@@ -85,10 +85,16 @@ final class ICTSession {
     @ObservationIgnored private var cueAt: ContinuousClock.Instant?
     @ObservationIgnored private var response: (side: ICTSide, rt: Double)?
 
-    init(config: ICTConfig, autoplay: Bool) {
+    init(config: ICTConfig, trials planned: Int?, autoplay: Bool) {
         var config = config
+        // An exact count, the calibration trials included.
+        if let planned {
+            config.calibrationTrials = min(config.calibrationTrials, planned / 5)
+            config.blocks = 1
+            config.trialsPerBlock = planned - config.calibrationTrials
+        }
         // Autoplay is a screenshot aid: about thirty seconds of trials.
-        if autoplay {
+        if autoplay, planned == nil {
             config.calibrationTrials = min(config.calibrationTrials, 2)
             config.blocks = 1
             config.trialsPerBlock = 12
@@ -301,6 +307,7 @@ struct InhibitoryControlGame: ExerciseGame {
         self.context = context
         _session = State(initialValue: ICTSession(
             config: ICTSettings.config(minutesOverride: context.minutes),
+            trials: context.trials,
             autoplay: context.autoplay
         ))
     }

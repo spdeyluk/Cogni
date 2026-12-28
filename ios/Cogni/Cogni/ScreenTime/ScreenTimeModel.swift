@@ -6,7 +6,7 @@ import UIKit
 
 // Training buys screen time (owner, 2026-12-19): the apps you pick stay locked
 // until you spend tokens earned by training. The currency is the token
-// (Token.swift; owner, 2026-12-28): a minute trained pays 40 tokens, the daily
+// (Token.swift; owner, 2026-12-28): every finished trial pays its exercise's rate (TrialPay), the daily
 // goal adds a bonus (see AppModel), 20 tokens buy a minute, unlocks come in
 // 5 / 15 / 60 minutes, and at most 3 hours a day can be unlocked. (For a few
 // hours that day there was no currency at all, only minutes; the owner then
@@ -20,7 +20,6 @@ final class ScreenTimeModel {
     // Everything is times 20 (owner, 2026-12-29: "300 coins for 15 minutes is
     // much more satisfying than 15 for 15"); the worth of training is the same.
     static let tokensPerMinute = 20
-    static let tokensPerTrainedMinute = 40
     static let dailyCapMinutes = 180
     static let unlockOptions = [5, 15, 60]
 

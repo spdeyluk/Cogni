@@ -62,6 +62,9 @@ final class ExerciseContext {
     /// Session length when run from a playlist block; nil = the game's own
     /// setting. Timed games honour it; one-round games ignore it.
     let minutes: Int?
+    /// Exact number of trials when run from a block that counts them (the
+    /// Daily detox); wins over minutes, the game's own length and its lives.
+    let trials: Int?
     /// `-autoplay 1`: the game plays itself (with a few mistakes) so the
     /// result screen can be screenshotted without tapping. Debug aid only.
     let autoplay: Bool
@@ -75,9 +78,10 @@ final class ExerciseContext {
     @ObservationIgnored private(set) var finished = false
     let startedAt = Date.now
 
-    init(exerciseId: String, minutes: Int?, autoplay: Bool, onFinish: @escaping (ExerciseOutcome) -> Void) {
+    init(exerciseId: String, minutes: Int?, trials: Int? = nil, autoplay: Bool, onFinish: @escaping (ExerciseOutcome) -> Void) {
         self.exerciseId = exerciseId
         self.minutes = minutes
+        self.trials = trials
         self.autoplay = autoplay
         self.onFinish = onFinish
     }
@@ -96,6 +100,30 @@ final class ExerciseContext {
         outcome.endedEarly = true
         return outcome
     }
+}
+
+// MARK: - Pay per trial
+
+/// What one finished trial pays (owner, 2026-12-29: "it will be counted per
+/// trial, and different exercise trials amount to different amounts"). Set by
+/// how long and how hard a trial is, so every exercise comes to roughly 40 to
+/// 60 tokens a minute. Change a rate and the Daily detox no longer adds up to
+/// `AppModel.dailyGoalTokens`; fix its trial counts with it.
+enum TrialPay {
+    static let rates: [String: Int] = [
+        "nback": 3,         // a cue, about 3 s
+        "rrt": 15,          // a set of premises, about 15 s
+        "cct": 2,           // a sum, about 2 s
+        "ict": 2,           // a go or stop, about 2 s
+        "gridmemory": 7,    // a pattern, about 6 s
+        "seqrecall": 7,     // a sequence, about 7 s
+        "numrecall": 10,    // a number, about 9 s
+        "verbal": 2,        // a word, about 2.5 s
+        "mentalmath": 5,    // a question, about 6 s
+        "fallacy": 12,      // an argument, about 15 s
+        "patience": 2,      // a drifting word, about 3.5 s
+    ]
+    static func rate(_ exerciseId: String) -> Int { rates[exerciseId] ?? 2 }
 }
 
 // MARK: - Saved sessions
@@ -141,13 +169,9 @@ struct ExerciseRecord: Codable, Identifiable, Hashable {
 
     var minutes: Double { Double(durationMs) / 60_000 }
 
-    /// Tokens this run paid: three for each minute trained, whatever the
-    /// exercise, and nothing for a run ended early. Derived, so it holds for
-    /// runs saved under the old points rule (before 2026-12-28; those carry
-    /// an "xp" figure on disk that is no longer read).
-    var earnedTokens: Int {
-        endedEarly ? 0 : Int((minutes * Double(ScreenTimeModel.tokensPerTrainedMinute)).rounded())
-    }
+    /// Tokens this run paid: its exercise's rate for every finished trial,
+    /// also when it was ended early. Derived, so a rate change revalues old runs.
+    var earnedTokens: Int { completedTrials * TrialPay.rate(exerciseId) }
 }
 
 enum ExerciseStore {

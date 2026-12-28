@@ -13,7 +13,7 @@ struct RelationalReasoningGame: ExerciseGame {
 
     init(context: ExerciseContext) {
         self.context = context
-        _run = State(initialValue: RRTRun(settings: .load(), minutes: context.minutes, autoplay: context.autoplay))
+        _run = State(initialValue: RRTRun(settings: .load(), minutes: context.minutes, trials: context.trials, autoplay: context.autoplay))
     }
 
     static let intro = ExerciseIntro(
@@ -126,13 +126,14 @@ final class RRTRun {
     /// The clock's remaining fraction at the moment of answering; the bar holds it.
     private(set) var frozenFraction: Double = 1
 
-    init(settings: RRTSettings, minutes: Int?, autoplay: Bool) {
+    init(settings: RRTSettings, minutes: Int?, trials: Int?, autoplay: Bool) {
         var config = settings.config()
         // The robot keeps its run short enough for a quick screenshot:
         // 12 trials, or 30 seconds on the clock.
         if autoplay { config.trialCount = min(config.trialCount, 12) }
+        if let trials { config.trialCount = trials }
         self.config = config
-        timeLimit = settings.timeLimit(block: minutes).map { autoplay ? min($0, 30) : $0 }
+        timeLimit = trials != nil ? nil : settings.timeLimit(block: minutes).map { autoplay ? min($0, 30) : $0 }
         plannedTrials = timeLimit == nil ? config.trialCount : nil
         self.autoplay = autoplay
     }

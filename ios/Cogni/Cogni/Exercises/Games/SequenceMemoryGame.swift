@@ -96,7 +96,7 @@ final class SequenceMemoryEngine {
             wrongTile = nil
             numbersShown = true
             accepting = true
-            context.status = "Level \(level), \(MiniKit.livesText(lives))"
+            context.status = "Level \(level), \(MiniKit.standing(lives: lives, done: clears + misses, of: context.trials))"
             if context.autoplay { await autoplayRound() }
             guard let cleared = await inbox.next() else { return }
 
@@ -104,10 +104,14 @@ final class SequenceMemoryEngine {
                 clears += 1
                 level += 1
                 guard await MiniKit.pause(600) else { return }
+                if MiniKit.isOver(lives: lives, done: clears + misses, of: context.trials) {
+                    context.finish(outcome())
+                    return
+                }
             } else {
                 misses += 1
-                context.status = "Level \(level), \(MiniKit.livesText(lives))"
-                if lives <= 0 {
+                context.status = "Level \(level), \(MiniKit.standing(lives: lives, done: clears + misses, of: context.trials))"
+                if MiniKit.isOver(lives: lives, done: clears + misses, of: context.trials) {
                     guard await MiniKit.pause(700) else { return }
                     context.finish(outcome())
                     return
@@ -117,10 +121,9 @@ final class SequenceMemoryEngine {
         }
     }
 
-    /// Misses are `5 - lives` (the site's `3 - lives` predates five lives).
     private func outcome() -> ExerciseOutcome {
         let correct = level - 1
-        let incorrect = MiniKit.lives - max(0, lives)
+        let incorrect = misses
         return ExerciseOutcome(
             headline: level >= 6 ? "Great recall!" : "Session complete",
             metricValue: "Level \(level)",

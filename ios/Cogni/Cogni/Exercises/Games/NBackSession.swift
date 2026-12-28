@@ -65,7 +65,9 @@ final class NBackSession {
             settings.noLimit = false
         }
         self.settings = settings
-        if autoplay {
+        if let trials = context.trials {
+            plannedTrials = trials
+        } else if autoplay {
             plannedTrials = NBackSession.autoplayTrials
         } else {
             plannedTrials = settings.noLimit ? nil : settings.trialCount

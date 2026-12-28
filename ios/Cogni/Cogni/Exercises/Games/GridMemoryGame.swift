@@ -89,7 +89,7 @@ final class GridMemoryEngine {
             wrongTile = nil
             showing = true
             hint = "Watch the pattern…"
-            context.status = "Level \(level), \(MiniKit.livesText(lives))"
+            context.status = "Level \(level), \(MiniKit.standing(lives: lives, done: clears + misses, of: context.trials))"
             guard await MiniKit.pause(800 + count * 280) else { return }
 
             showing = false
@@ -102,10 +102,14 @@ final class GridMemoryEngine {
                 clears += 1
                 level += 1
                 guard await MiniKit.pause(600) else { return }
+                if MiniKit.isOver(lives: lives, done: clears + misses, of: context.trials) {
+                    context.finish(outcome())
+                    return
+                }
             } else {
                 misses += 1
-                context.status = "Level \(level), \(MiniKit.livesText(lives))"
-                if lives <= 0 {
+                context.status = "Level \(level), \(MiniKit.standing(lives: lives, done: clears + misses, of: context.trials))"
+                if MiniKit.isOver(lives: lives, done: clears + misses, of: context.trials) {
                     guard await MiniKit.pause(700) else { return }
                     context.finish(outcome())
                     return
@@ -115,11 +119,9 @@ final class GridMemoryEngine {
         }
     }
 
-    /// The site reports `incorrect: 3 - lives`, left over from when runs had
-    /// three lives; with five, misses are `5 - lives`.
     private func outcome() -> ExerciseOutcome {
         let correct = level - 1
-        let incorrect = MiniKit.lives - max(0, lives)
+        let incorrect = misses
         return ExerciseOutcome(
             headline: level >= 6 ? "Sharp memory!" : "Session complete",
             metricValue: "Level \(level)",
