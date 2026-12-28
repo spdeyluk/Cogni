@@ -11,16 +11,18 @@ struct ExercisesView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    VStack(spacing: 16) {
+                    // The figures keep a line of their own: tucked in beside
+                    // the arc they were "too crammed at the top" (owner).
+                    CornerFigures()
+                    VStack(spacing: 26) {
                         TrainingArc(share: model.trainedShareToday)
                         Button("Daily detox") {
                             if let detox = AppModel.routines.first { model.activePlay = .playlist(detox) }
                         }
                         .buttonStyle(.cogniPill)
                     }
-                    .padding(.top, 14)
-                    .padding(.bottom, 8)
-                    .overlay(alignment: .top) { CornerFigures() }
+                    .padding(.top, 20)
+                    .padding(.bottom, 26)
                     PlaylistRow()
                     ExerciseLibrary()
                 }
@@ -67,8 +69,7 @@ private struct ExerciseLibrary: View {
     }
 }
 
-// One exercise as a tile, two to a row: its icon large, how hard it is in
-// the corner, the name on a strip below, like the Shop's unlock cards. Picked by
+// One exercise as a tile, two to a row: its icon large, the name on a strip below, like the Shop's unlock cards. Picked by
 // the owner on 2026-12-28 from three (slim rows, tiles, big banners) after
 // "lowk redesign of these boxes". The description, the tier's name and the
 // tags are on the sheet; the acronym in brackets is left off here.
@@ -86,14 +87,9 @@ private struct ExerciseCard: View {
                     .frame(maxWidth: .infinity)
                     .frame(height: 112)
                     .overlay(alignment: .topTrailing) {
-                        Group {
-                            if locked {
-                                Image(systemName: "lock.fill").font(.caption).foregroundStyle(.muted)
-                            } else {
-                                DifficultyIcon(exerciseId: exercise.id)
-                            }
+                        if locked {
+                            Image(systemName: "lock.fill").font(.caption).foregroundStyle(.muted).padding(12)
                         }
-                        .padding(12)
                     }
                 Text(name)
                     .font(.system(size: 15, weight: .bold))
@@ -140,7 +136,6 @@ private struct ExerciseSheet: View {
                         .foregroundStyle(.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        DifficultyIcon(exerciseId: exercise.id)
                         Text("\(exercise.tier.title). \(exercise.tier.blurb)")
                             .font(.caption)
                             .foregroundStyle(.muted)
@@ -205,6 +200,8 @@ private struct ExerciseSheet: View {
     }
 }
 
+/// NOT ON SCREEN since 2026-12-29 (owner: "for now remove the arrows"); kept
+/// for when difficulty comes back.
 /// How hard an exercise is: one, two or three arrows up, green, yellow or red
 /// (owner's pick, 2026-12-29, over a small arc and dots; a stock dial before
 /// it was "dogshit").

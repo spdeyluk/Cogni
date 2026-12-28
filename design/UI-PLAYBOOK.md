@@ -256,8 +256,8 @@ do", for marketing as much as for the app. So a result is always shown as rings
 
 ## In play and results (iPhone app, owner 2026-12-29)
 
-- **Difficulty**: one, two or three arrows up in green, yellow or red, on the tile and the sheet
-  (`DifficultyIcon`; picked over a small arc and dots). Turned down before it: four white bars,
+- **Difficulty**: not shown for now ("for now remove the arrows"). Last form: one, two or three
+  arrows up in green, yellow or red (`DifficultyIcon`; picked over a small arc and dots). Turned down before it: four white bars,
   the coloured word, a stock dial ("this icon is dogshit": too fiddly at 20 pt).
 - **Answer trail** (`AnswerTrail`, CCT and RRT): the last eight answers as 28 pt solid discs with
   a tick or a cross, an open ring for the one awaited. Thin outlined pills were too weak.
@@ -270,8 +270,8 @@ do", for marketing as much as for the app. So a result is always shown as rings
 
 ## Exercises page (iPhone app, owner 2026-12-29)
 
-One page, no title and no Exercises / Playlists switch. Top to bottom: the corner figures; the
-training arc with today's share as a big % and the +400 badge (the bar runs grey to white at its
+One page, no title and no Exercises / Playlists switch. Top to bottom: the corner figures on
+a line of their own (beside the arc was "too crammed"); with air around it, the training arc with today's share as a big % and the +400 badge (the bar runs grey to white at its
 tip, a gold one was turned down; the empty track is plain grey); a white **Daily detox** button
 that starts the detox at once (it is exactly 100%); the person's own playlists as a sideways row
 of 80 pt cards with a "+" card, each with a cover made of four of its exercises (`RoutineIcon`),
@@ -279,7 +279,7 @@ or one "New playlist" row while there are none; the category chips; the tiles.
 
 ## Exercise tiles (iPhone app, owner 2026-12-28)
 
-Two tiles to a row: large icon, difficulty in the corner, bold name on a lighter strip along the
+Two tiles to a row: large icon, bold name on a lighter strip along the
 bottom, the same build as the Shop's unlock cards. No description, tier name or tags on the tile
 (they are on the sheet). Picked from three over slim rows and big banners. This replaces the
 site's card with a foot, in the app only.
