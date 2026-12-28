@@ -11,7 +11,8 @@ import SwiftUI
 // split the two: "the brain age thing i want in my brain, but the daily
 // training meter should exist in the shop in some form". So the arc is on
 // the Shop round the screen time balance, and the brain age stands alone in
-// My brain.
+// My brain. On 2026-12-29 it moved on to the top of Exercises, over a Daily
+// detox button, and the Shop kept only the screen time.
 //
 // Nothing here repeats forever. The ring this replaced turned its dots with a
 // 40 s `repeatForever` animation started in `onAppear`; coming back from
@@ -169,5 +170,39 @@ private struct GaugeArc: Shape {
         path.addArc(center: CGPoint(x: rect.midX, y: rect.midY), radius: min(rect.width, rect.height) / 2,
                     startAngle: .degrees(start), endAngle: .degrees(start + sweep), clockwise: false)
         return path
+    }
+}
+
+/// Plain figures in the top corners of Shop and Exercises: coins left, streak
+/// right (owner, 2026-12-29). The flame is lit once you have trained today.
+struct CornerFigures: View {
+    @Environment(AppModel.self) private var model
+    /// A red with a little orange in it (owner: "more red", after the coin's gold).
+    private static let flame = Color(red: 1, green: 0.27, blue: 0.13)
+
+    var body: some View {
+        let balance = model.tokensBalance
+        let streak = model.dayStreak
+        let today = model.activeDays.contains(Calendar.current.startOfDay(for: .now))
+        HStack(spacing: 0) {
+            HStack(spacing: 6) {
+                Token(size: 22)
+                Text(verbatim: balance.formatted())
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(balance) tokens")
+            Spacer()
+            HStack(spacing: 5) {
+                Image(systemName: "flame.fill")
+                    .font(.system(size: 18))
+                    .foregroundStyle(today ? Self.flame : Color.cogniFaint)
+                Text(verbatim: "\(streak)")
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(streak) day streak")
+        }
+        .font(.system(size: 18, weight: .bold).monospacedDigit())
+        .foregroundStyle(.ink)
+        .padding(.horizontal, 4)
     }
 }

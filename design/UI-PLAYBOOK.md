@@ -189,11 +189,10 @@ trial counts, and lives do not end them); reaching it pays +400 once a day. 20 t
 minute: 5 / 15 / 60 minutes cost 100 / 300 / 1,200, so a full day buys the 60. Big numbers on
 purpose: "300 coins for 15 minutes is much more satisfying than 15 for 15".
 
-The Shop, top to bottom: coins (top left) and day streak (top right) as plain bold figures; the
-training arc with today's share as a big % and the +400 badge (the bar runs grey to white at
-its tip, a gold one was turned down; the empty track is plain grey); Train (quiet); three unlock cards;
-Buy (white); the locked-apps box. No navigation bar, no headings, no "per minute" line. A tap on
-empty space lets go of the picked card.
+The Shop is screen time and nothing else (owner, 2026-12-29: "lets separate the screen time
+area"): coins (top left) and day streak (top right) as plain bold figures (`CornerFigures`, the
+same on Exercises), three unlock cards, Buy (the one white button), the locked-apps box. No
+navigation bar, no headings. A tap on empty space lets go of the picked card.
 
 **Locked apps** (owner: "a blocked apps visibility thing"): the locked-apps box shows the real
 icons of the chosen apps, darkened with a small white lock while blocked, full colour while
@@ -271,8 +270,12 @@ do", for marketing as much as for the app. So a result is always shown as rings
 
 ## Exercises page (iPhone app, owner 2026-12-29)
 
-One page, no Exercises / Playlists switch: playlists are a sideways row of 80 pt cards at the top
-(Daily detox, the person's own, a "+" card), each with a cover made of four of its exercises (`RoutineIcon`), then the category chips and the tiles.
+One page, no title and no Exercises / Playlists switch. Top to bottom: the corner figures; the
+training arc with today's share as a big % and the +400 badge (the bar runs grey to white at its
+tip, a gold one was turned down; the empty track is plain grey); a white **Daily detox** button
+that starts the detox at once (it is exactly 100%); the person's own playlists as a sideways row
+of 80 pt cards with a "+" card, each with a cover made of four of its exercises (`RoutineIcon`),
+or one "New playlist" row while there are none; the category chips; the tiles.
 
 ## Exercise tiles (iPhone app, owner 2026-12-28)
 

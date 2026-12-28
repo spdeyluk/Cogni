@@ -1,22 +1,35 @@
 import SwiftUI
 
-// The Exercises tab, one page: the playlists as a row at the top (owner,
-// 2026-12-29: "playlists could like sit here at the top instead of another
-// page"), then the category chips over the library in the site's order.
+// The Exercises tab, one page (owner, 2026-12-29): coins and streak in the
+// corners, today's training as the arc with its %, a button that starts the
+// Daily detox straight away (it is exactly 100%), your own playlists, then
+// the category chips over the library in the site's order.
 struct ExercisesView: View {
+    @Environment(AppModel.self) private var model
+
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
+                    VStack(spacing: 16) {
+                        TrainingArc(share: model.trainedShareToday)
+                        Button("Daily detox") {
+                            if let detox = AppModel.routines.first { model.activePlay = .playlist(detox) }
+                        }
+                        .buttonStyle(.cogniPill)
+                    }
+                    .padding(.top, 14)
+                    .padding(.bottom, 8)
+                    .overlay(alignment: .top) { CornerFigures() }
                     PlaylistRow()
                     ExerciseLibrary()
                 }
                 .padding(.horizontal, 16)
-                .padding(.top, 4)
+                .padding(.top, 8)
                 .padding(.bottom, 24)
             }
             .background(.screen)
-            .navigationTitle("Explore exercises")
+            .toolbar(.hidden, for: .navigationBar)
         }
     }
 }
@@ -219,8 +232,8 @@ struct DifficultyIcon: View {
 
 // MARK: - Routines
 
-// The preset, your own playlists, and a card that makes a new one, side by
-// side; it scrolls sideways once there are more than fit.
+// Your own playlists side by side and a card that makes a new one; with none
+// yet, that card is the whole row. The Daily detox is the button above.
 private struct PlaylistRow: View {
     @Environment(AppModel.self) private var model
     // `-routine <id>` opens that playlist's sheet (screenshots).
@@ -231,19 +244,20 @@ private struct PlaylistRow: View {
     var body: some View {
         ScrollView(.horizontal) {
             HStack(spacing: 10) {
-                ForEach(AppModel.routines) { routine in
-                    PlaylistCard(routine: routine, locked: !routine.free && !model.hasPass) { selected = routine }
-                }
                 ForEach(model.myRoutines) { routine in
                     PlaylistCard(routine: routine, locked: false) { selected = routine }
                 }
                 Button {
                     if model.hasPass { building = true } else { model.requestPass() }
                 } label: {
-                    Image(systemName: "plus")
-                        .font(.system(size: 20, weight: .semibold))
-                        .foregroundStyle(.ink)
-                        .frame(width: PlaylistCard.height, height: PlaylistCard.height)
+                    HStack(spacing: 10) {
+                        Image(systemName: "plus").font(.system(size: 18, weight: .bold))
+                        if model.myRoutines.isEmpty { Text("New playlist").font(.system(size: 17, weight: .bold)) }
+                    }
+                    .foregroundStyle(.ink)
+                    .frame(width: model.myRoutines.isEmpty ? nil : PlaylistCard.height,
+                           height: model.myRoutines.isEmpty ? 56 : PlaylistCard.height)
+                    .containerRelativeFrame(model.myRoutines.isEmpty ? .horizontal : [])
                         .background(Color.cogniCard, in: .rect(cornerRadius: 16, style: .continuous))
                         .contentShape(.rect)
                 }

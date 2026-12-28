@@ -1,10 +1,10 @@
 import FamilyControls
 import SwiftUI
 
-// The Shop, the first tab (owner, 2026-12-28: "its full purpose is now the
-// shop to buy screen time and stuff"). Coins and streak in the top corners,
-// today's training as a % in the arc and Train, then the three unlocks, Buy,
-// and the apps that are locked. The brain age is on My brain.
+// The Shop, the first tab: screen time and nothing else (owner, 2026-12-29:
+// "lets separate the screen time area"). Coins and streak in the top corners,
+// the three unlocks, Buy, and the apps that are locked. Today's training and
+// its arc opened this page until then; they are on Exercises.
 struct ShopView: View {
     @Environment(AppModel.self) private var model
     @State private var picking = false
@@ -18,8 +18,6 @@ struct ShopView: View {
     /// The scroll view's visible height, between the bars.
     @State private var visibleHeight: CGFloat = 600
 
-    /// A red with a little orange in it (owner: "more red", after the coin's gold).
-    private static let flame = Color(red: 1, green: 0.27, blue: 0.13)
     private static let topPadding: CGFloat = 8
     private static let bottomPadding: CGFloat = 20
 
@@ -35,17 +33,12 @@ struct ShopView: View {
                 // or at large text it grows and scrolls.
                 MinHeightLayout(minHeight: max(0, visibleHeight - Self.topPadding - Self.bottomPadding)) {
                     VStack(spacing: 0) {
-                        Spacer(minLength: 0)
-                        hero
-                        // The spare height is shared above, between and below,
-                        // so the cards sit lower (owner, 2026-12-29: "shorter
-                        // in height and more down").
-                        Spacer(minLength: 30)
+                        Spacer(minLength: 48)   // clear of the corner figures
                         priceList
                         Spacer(minLength: 0)
                     }
                 }
-                .overlay(alignment: .top) { corners }
+                .overlay(alignment: .top) { CornerFigures() }
                 .padding(.horizontal, 16)
                 .padding(.top, Self.topPadding)
                 .padding(.bottom, Self.bottomPadding)
@@ -61,45 +54,6 @@ struct ShopView: View {
         }
         .sheet(isPresented: $picking) { pickerSheet }
         .sensoryFeedback(.selection, trigger: picked)
-    }
-
-    // Today's training, the way to more, and the tokens you have up in the
-    // corner, clear of the arc.
-    private var hero: some View {
-        VStack(spacing: 16) {
-            TrainingArc(share: model.trainedShareToday)
-            Button("Train") { model.openExercises = true }
-                // Quiet: Buy is this page's one white button.
-                .buttonStyle(.cogniQuiet)
-        }
-        .frame(maxWidth: .infinity)
-    }
-
-    // Plain figures in the page's top corners: coins left, streak right
-    // (owner, 2026-12-29). The flame is lit once you have trained today.
-    private var corners: some View {
-        let streak = model.dayStreak
-        let today = model.activeDays.contains(Calendar.current.startOfDay(for: .now))
-        return HStack(spacing: 0) {
-            HStack(spacing: 6) {
-                Token(size: 22)
-                Text(verbatim: balance.formatted())
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(balance) tokens")
-            Spacer()
-            HStack(spacing: 5) {
-                Image(systemName: "flame.fill")
-                    .font(.system(size: 18))
-                    .foregroundStyle(today ? Self.flame : Color.cogniFaint)
-                Text(verbatim: "\(streak)")
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(streak) day streak")
-        }
-        .font(.system(size: 18, weight: .bold).monospacedDigit())
-        .foregroundStyle(.ink)
-        .padding(.horizontal, 4)
     }
 
     // The unlocks and their prices, then what is locked.
