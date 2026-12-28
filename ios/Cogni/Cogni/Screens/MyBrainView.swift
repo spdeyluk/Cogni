@@ -184,19 +184,33 @@ private struct FirstTrainingCard: View {
     }
 }
 
-// The brain age, at the top of My brain (owner, 2026-12-28: "the brain age
-// thing doesnt really make sense in home and it could be moved to my brain"):
-// the arc that opened Home, inside the travelling-light box that already
-// promoted the measurement here, so the page says "brain age" once. The
-// number is blurred and rolling until a measurement and an age band exist.
-// The button is the quiet one: the box carries the light.
+// The brain age, at the top of My brain, alone in the travelling-light box
+// (owner, 2026-12-28: "the brain age thing i want in my brain, but the daily
+// training meter should exist in the shop"). The number is blurred and
+// rolling until a measurement and an age band exist. The button is the quiet
+// one: the box carries the light.
 private struct BrainAgeCard: View {
     @Environment(AppModel.self) private var model
     var onMeasure: () -> Void
 
     var body: some View {
         VStack(spacing: 14) {
-            BrainArcHero(minutes: model.trainedMinutesToday, goal: AppModel.dailyGoalMinutes)
+            VStack(spacing: 4) {
+                Group {
+                    if let estimate = model.brainAge {
+                        Text(verbatim: "\(estimate.age)")
+                            .font(.system(size: 64, weight: .light).monospacedDigit())
+                            .foregroundStyle(.ink)
+                    } else {
+                        RollingDigits(size: 64, blur: 7.7)
+                    }
+                }
+                .frame(height: 76)
+                Text("Brain age")
+                    .font(.system(size: 19, weight: .medium))
+                    .foregroundStyle(.ink)
+            }
+            .accessibilityElement(children: .combine)
             if let note {
                 Text(note)
                     .font(.footnote)
@@ -209,7 +223,7 @@ private struct BrainAgeCard: View {
             }
             .buttonStyle(.cogniQuiet)
         }
-        .padding(.top, 6)
+        .padding(.top, 10)
         .frame(maxWidth: .infinity)
         .cogniGlowCard(padding: 16)
     }

@@ -353,7 +353,7 @@ final class AppModel {
     var minutesEarned: Int { exerciseSessions.reduce(0) { $0 + $1.earnedMinutes } + goalBonusMinutes }
 
     /// The run that reached today's goal (its result screen shows the bonus),
-    /// and whether My brain still owes the celebration.
+    /// and whether the Shop's arc still owes the celebration.
     var goalClosedRecordId: UUID?
     var celebrateGoal = false
 

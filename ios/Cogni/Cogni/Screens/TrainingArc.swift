@@ -1,13 +1,15 @@
 import SwiftUI
 
-// The brain age arc (owner, 2026-12-26: "test a design like this", a level
-// gauge): a thick half arc that fills with today's training against the
-// 20-minute daily goal, the brain age large inside it (the number once a
-// measurement and an age band exist, otherwise blurred rolling digits), and a
-// badge at each end: the start ticks once you have trained today, the far end
-// carries the bonus screen time a full arc pays. It opened Home until
-// 2026-12-28, when Home became the Shop and the owner moved it to My brain
-// ("the brain age thing doesnt really make sense in home").
+// The daily training meter (owner, 2026-12-26: "test a design like this", a
+// level gauge): a thick half arc that fills with today's training against the
+// 20-minute daily goal, with a badge at each end: the start ticks once you
+// have trained today, the far end carries the bonus screen time a full arc
+// pays. Whatever it measures toward goes inside it. It opened Home round the
+// brain age until 2026-12-28; that day Home became the Shop, and the owner
+// split the two: "the brain age thing i want in my brain, but the daily
+// training meter should exist in the shop in some form". So the arc is on
+// the Shop round the screen time balance, and the brain age stands alone in
+// My brain.
 //
 // Nothing here repeats forever. The ring this replaced turned its dots with a
 // 40 s `repeatForever` animation started in `onAppear`; coming back from
@@ -15,11 +17,13 @@ import SwiftUI
 // twice, one copy drifting (owner's screenshot, 2026-12-26). Continuous
 // motion belongs in a TimelineView, and the texts below refuse stray
 // animations outright.
-struct BrainArcHero: View {
+struct TrainingArc<Content: View>: View {
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let minutes: Double
     let goal: Double
+    /// The number the arc sits round and its name, about 100pt tall.
+    @ViewBuilder var content: Content
 
     @State private var shown = 0.0
     @State private var pulse = false      // the closing celebration
@@ -27,10 +31,11 @@ struct BrainArcHero: View {
     private var fraction: Double { min(1, minutes / goal) }
     private var closed: Bool { minutes >= goal }
 
-    private static let radius: CGFloat = 118      // to the middle of the stroke
-    private static let stroke: CGFloat = 24
-    private static let dip = 6.0                  // degrees the ends run below the centre line
-    private static let badge: CGFloat = 28
+    // Computed: a generic type cannot hold stored statics.
+    private static var radius: CGFloat { 118 }    // to the middle of the stroke
+    private static var stroke: CGFloat { 24 }
+    private static var dip: Double { 6 }          // degrees the ends run below the centre line
+    private static var badge: CGFloat { 28 }
 
     var body: some View {
         let side = Self.radius * 2 + Self.stroke
@@ -74,23 +79,10 @@ struct BrainArcHero: View {
         .accessibilityElement(children: .contain)
     }
 
-    // The number, what it is, and today's progress in words.
+    // What the arc sits round, and today's progress in words.
     private var center: some View {
         VStack(spacing: 0) {
-            Group {
-                if let estimate = model.brainAge {
-                    Text(verbatim: "\(estimate.age)")
-                        .font(.system(size: 64, weight: .light).monospacedDigit())
-                        .foregroundStyle(.ink)
-                } else {
-                    RollingDigits(size: 64, blur: 7.7)
-                }
-            }
-            .frame(height: 76)
-            Text("Brain age")
-                .font(.system(size: 19, weight: .medium))
-                .foregroundStyle(.ink)
-                .padding(.top, 4)
+            content
             Text(progressLine)
                 .font(.subheadline.monospacedDigit())
                 .foregroundStyle(.muted)

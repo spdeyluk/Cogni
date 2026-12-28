@@ -3,11 +3,12 @@ import SwiftUI
 
 // The Shop, the first tab (owner, 2026-12-28: "home could be renamed to shop
 // and its full purpose is now the shop to buy screen time and stuff"). One
-// number, the screen time you have to spend; the three unlocks; the apps that
-// are locked. Training pays in minutes of screen time, three for each minute
-// trained. There are no points (owner, same day), so a price is simply the
-// minutes it unlocks. The brain age arc that opened this tab when it was Home
-// is on My brain, and so is the streak.
+// number, the screen time you have to spend, inside the daily training
+// meter (owner, same day: "the daily training meter should exist in the shop
+// in some form"); the three unlocks; the apps that are locked. Training pays
+// in minutes of screen time, three for each minute trained. There are no
+// points (owner, same day), so a price is simply the minutes it unlocks. The
+// brain age and the streak are on My brain.
 struct ShopView: View {
     @Environment(AppModel.self) private var model
     @State private var picking = false
@@ -42,7 +43,7 @@ struct ShopView: View {
                     }
                 }
                 .padding(.horizontal, 16)
-                .padding(.top, 28)
+                .padding(.top, 8)
                 .padding(.bottom, 24)
             }
             .scrollBounceBehavior(.basedOnSize)
@@ -70,32 +71,32 @@ struct ShopView: View {
         }
     }
 
-    // What you have, and how to get more. The Train button is there only
-    // while the balance buys nothing: after that the unlocks are the actions.
+    // What you have, inside today's training meter, and how to get more.
     private var balanceHero: some View {
-        VStack(spacing: 18) {
-            VStack(spacing: 4) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
+        VStack(spacing: 16) {
+            TrainingArc(minutes: model.trainedMinutesToday, goal: AppModel.dailyGoalMinutes) {
+                HStack(alignment: .firstTextBaseline, spacing: 5) {
                     Text(verbatim: "\(balance)")
-                        .font(.system(size: 76, weight: .light).monospacedDigit())
+                        .font(.system(size: 64, weight: .light).monospacedDigit())
                         .foregroundStyle(.ink)
-                        .contentTransition(.numericText())
-                    Text("min").font(.system(size: 22)).foregroundStyle(.muted)
+                    Text("min").font(.system(size: 19)).foregroundStyle(.muted)
                 }
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .frame(height: 76)
+                .padding(.horizontal, 30)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("\(balance) minutes of screen time to spend")
                 Text("Screen time")
                     .font(.system(size: 19, weight: .medium))
                     .foregroundStyle(.ink)
-                Text("Train 1 minute, earn \(ScreenTimeModel.earnedPerTrainedMinute).")
-                    .font(.subheadline)
-                    .foregroundStyle(.muted)
-                    .padding(.top, 2)
+                    .padding(.top, 4)
             }
-            if balance < ScreenTimeModel.unlockOptions[0] {
-                Button("Train") { model.openExercises = true }
-                    .buttonStyle(.cogniPill)
-            }
+            Text("Each minute you train earns \(ScreenTimeModel.earnedPerTrainedMinute).")
+                .font(.subheadline)
+                .foregroundStyle(.muted)
+            Button("Train") { model.openExercises = true }
+                .buttonStyle(.cogniPill)
         }
         .frame(maxWidth: .infinity)
     }
