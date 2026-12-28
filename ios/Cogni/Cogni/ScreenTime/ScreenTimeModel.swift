@@ -6,8 +6,8 @@ import UIKit
 
 // Training buys screen time (owner, 2026-12-19): the apps you pick stay locked
 // until you spend tokens earned by training. The currency is the token
-// (Token.swift; owner, 2026-12-28): a minute trained pays 2 tokens, the daily
-// goal adds a bonus (see AppModel), a token buys a minute, unlocks come in
+// (Token.swift; owner, 2026-12-28): a minute trained pays 40 tokens, the daily
+// goal adds a bonus (see AppModel), 20 tokens buy a minute, unlocks come in
 // 5 / 15 / 60 minutes, and at most 3 hours a day can be unlocked. (For a few
 // hours that day there was no currency at all, only minutes; the owner then
 // asked for the token and a price list.) The site still counts its own coins
@@ -17,12 +17,15 @@ import UIKit
 // minus what has been spent. The spend ledger lives in UserDefaults.
 @Observable
 final class ScreenTimeModel {
-    static let tokensPerTrainedMinute = 2
+    // Everything is times 20 (owner, 2026-12-29: "300 coins for 15 minutes is
+    // much more satisfying than 15 for 15"); the worth of training is the same.
+    static let tokensPerMinute = 20
+    static let tokensPerTrainedMinute = 40
     static let dailyCapMinutes = 180
     static let unlockOptions = [5, 15, 60]
 
     /// The price of an unlock: a token a minute.
-    static func cost(_ minutes: Int) -> Int { minutes }
+    static func cost(_ minutes: Int) -> Int { minutes * tokensPerMinute }
 
     /// `tokens` is missing on entries written before the token (they cost a
     /// token a minute, like now); older ones carry a "points" figure on disk
@@ -56,7 +59,7 @@ final class ScreenTimeModel {
         refresh()
     }
 
-    private var demo = false
+    private(set) var demo = false
 
     // MARK: State
 
@@ -64,7 +67,7 @@ final class ScreenTimeModel {
     var isSetUp: Bool { demo || (authorized && selectionCount > 0) }
     var isUnlocked: Bool { (unlockUntil ?? .distantPast) > .now }
 
-    var spentTokens: Int { spends.reduce(0) { $0 + ($1.tokens ?? $1.minutes) } }
+    var spentTokens: Int { spends.reduce(0) { $0 + Self.cost($1.minutes) } }
 
     /// Tokens left to spend, given the tokens earned so far.
     func balance(earned: Int) -> Int { max(0, earned - spentTokens) }

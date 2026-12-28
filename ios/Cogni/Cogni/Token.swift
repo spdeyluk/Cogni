@@ -151,7 +151,7 @@ struct TokenAmount: View {
     var body: some View {
         HStack(spacing: size * 0.32) {
             Token(size: size * 1.05)
-            Text(verbatim: "\(prefix)\(amount)")
+            Text(verbatim: "\(prefix)\(amount.formatted())")
                 .font(.system(size: size, weight: .medium).monospacedDigit())
         }
         .accessibilityElement(children: .ignore)

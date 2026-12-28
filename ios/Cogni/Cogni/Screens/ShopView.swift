@@ -14,8 +14,11 @@ struct ShopView: View {
     @Environment(AppModel.self) private var model
     @State private var picking = false
     @State private var draft = FamilyActivitySelection()
-    @State private var confirm: Int?
-    @State private var pendingBuy: Int?
+    /// The unlock that is picked, in minutes. `-buy 5|15|60` (screenshots).
+    @State private var picked = {
+        let m = UserDefaults.standard.integer(forKey: "buy")
+        return ScreenTimeModel.unlockOptions.contains(m) ? m : 15
+    }()
     /// The scroll view's visible height, between the bars.
     @State private var visibleHeight: CGFloat = 600
 
@@ -36,7 +39,11 @@ struct ShopView: View {
                     VStack(spacing: 0) {
                         Spacer(minLength: 0)
                         balanceHero
-                        priceList.padding(.top, 30)
+                        // The spare height is shared above, between and below,
+                        // so the cards sit lower (owner, 2026-12-29: "shorter
+                        // in height and more down").
+                        Spacer(minLength: 30)
+                        priceList
                         Spacer(minLength: 0)
                     }
                 }
@@ -50,18 +57,8 @@ struct ShopView: View {
             // Nothing to show in a bar here; the room goes to the page.
             .toolbar(.hidden, for: .navigationBar)
         }
-        .sheet(isPresented: $picking, onDismiss: {
-            // A buy that started the setup goes on once apps are chosen.
-            if let m = pendingBuy, st.isSetUp { confirm = m }
-            pendingBuy = nil
-        }) { pickerSheet }
-        // `-buy 60`: ask about that unlock at launch (screenshots).
-        .task {
-            let m = UserDefaults.standard.integer(forKey: "buy")
-            guard ScreenTimeModel.unlockOptions.contains(m), st.isSetUp else { return }
-            try? await Task.sleep(for: .milliseconds(600))
-            confirm = m
-        }
+        .sheet(isPresented: $picking) { pickerSheet }
+        .sensoryFeedback(.selection, trigger: picked)
     }
 
     // The tokens you have, inside today's training meter, and how to get more.
@@ -73,7 +70,7 @@ struct ShopView: View {
                 // was "a bit awkward" (owner, 2026-12-29).
                 VStack(spacing: 4) {
                     Token(size: 46)
-                    Text(verbatim: "\(balance)")
+                    Text(verbatim: balance.formatted())
                         .font(.system(size: 60, weight: .bold).monospacedDigit())
                         .foregroundStyle(.ink)
                         .lineLimit(1)
@@ -92,7 +89,8 @@ struct ShopView: View {
             .foregroundStyle(.muted)
             .accessibilityElement(children: .combine)
             Button("Train") { model.openExercises = true }
-                .buttonStyle(.cogniPill)
+                // Quiet: Buy is this page's one white button.
+                .buttonStyle(.cogniQuiet)
         }
         .frame(maxWidth: .infinity)
     }
@@ -109,7 +107,23 @@ struct ShopView: View {
                     unlockCard(m, level: index)
                 }
             }
-            statusRow.cogniCard(padding: 14)
+            .frame(height: 152)   // room for the picked card, so nothing below moves
+            Button(action: buy) {
+                HStack(spacing: 8) {
+                    Token(size: 20).opacity(canBuy ? 1 : 0.5)
+                    Text("Buy screen time")
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.cogniPill)
+            .disabled(!canBuy)
+            .accessibilityLabel("Buy \(picked) minutes of screen time for \(ScreenTimeModel.cost(picked)) tokens")
+            .padding(.bottom, 4)
+            VStack(alignment: .leading, spacing: 14) {
+                statusRow
+                if st.isSetUp { LockedApps(selection: st.selection, demo: st.demo, unlocked: st.isUnlocked) }
+            }
+            .cogniCard(padding: 14)
             if let problem = st.problem {
                 Text(problem)
                     .font(.caption)
@@ -123,77 +137,76 @@ struct ShopView: View {
     // One unlock as a card: its pile of coins, its price, and the minutes on
     // a strip along the bottom (owner, 2026-12-28, with a picture of such
     // cards: "can you do design like this for buying the time"). Lit once the
-    // balance covers it. All three are equal until one is tapped: a taller
-    // middle card with a white strip read as "always selected". The tapped
-    // one turns white and the question comes out of it; before any apps are
-    // chosen the tap starts the setup first.
+    // balance covers it. A tap picks a card, which stands taller with a white
+    // strip; the Buy button under them buys it (owner's second picture,
+    // 2026-12-29). A white card that could not be moved was "always
+    // selected", and a question popping out of each card came before this.
     private func unlockCard(_ m: Int, level: Int) -> some View {
         let cost = ScreenTimeModel.cost(m)
-        let ok = balance >= cost && m <= st.remainingMinutesToday
-        let picked = confirm == m
-        return Button { buy(m) } label: {
+        let ok = affordable(m)
+        let isPicked = picked == m
+        return Button {
+            withAnimation(.snappy(duration: 0.25)) { picked = m }
+        } label: {
             VStack(spacing: 0) {
                 TokenPile(level: level)
-                    .frame(height: 84)
+                    .frame(height: isPicked ? 78 : 66)
                     .padding(.horizontal, 6)
                     .padding(.top, 8)
                 TokenAmount(amount: cost, size: 15)
                     .foregroundStyle(.ink)
-                    .padding(.vertical, 8)
+                    .padding(.top, 3)
+                    .padding(.bottom, 7)
                     .opacity(ok ? 1 : 0.45)
                 Text(st.isUnlocked ? "+\(m) min" : "\(m) min")
                     .font(.system(size: 16, weight: .semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                    .foregroundStyle(!ok ? Color.cogniFaint : picked ? Color.cogniOnAccent : Color.cogniInk)
+                    .foregroundStyle(isPicked ? Color.cogniOnAccent : ok ? Color.cogniInk : Color.cogniFaint)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 42)
-                    .background(ok && picked ? Color.cogniAccent : Color.cogniRaised)
+                    .frame(height: isPicked ? 38 : 34)
+                    .background(isPicked ? Color.cogniAccent : Color.cogniRaised)
             }
             .background(Color.cogniCard)
             .clipShape(.rect(cornerRadius: 16, style: .continuous))
             .contentShape(.rect)
-            .animation(.easeOut(duration: 0.15), value: picked)
         }
         .buttonStyle(UnlockCardStyle())
-        .disabled(!ok)
-        .confirmationDialog("Unlock your apps for \(m) minutes?",
-                            isPresented: Binding(get: { confirm == m }, set: { if !$0, confirm == m { confirm = nil } }),
-                            titleVisibility: .visible) {
-            Button("Unlock") {
-                if st.unlock(minutes: m, earned: model.tokensEarned) {
-                    UINotificationFeedbackGenerator().notificationOccurred(.success)
-                }
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Costs \(cost) tokens. They lock again by themselves.")
-        }
-        .accessibilityLabel(ok ? "Unlock your apps for \(m) minutes, \(cost) tokens"
-                               : "\(m) minutes, \(cost) tokens. You have \(balance).")
+        .accessibilityLabel("\(m) minutes, \(cost) tokens\(ok ? "" : ". You have \(balance).")")
+        .accessibilityAddTraits(isPicked ? .isSelected : [])
     }
 
-    private func buy(_ m: Int) {
-        if st.isSetUp { confirm = m; return }
-        pendingBuy = m
-        startSetup()
+    private func affordable(_ m: Int) -> Bool {
+        balance >= ScreenTimeModel.cost(m) && m <= st.remainingMinutesToday
+    }
+    private var canBuy: Bool { affordable(picked) }
+
+    // Before any apps are chosen there is nothing to unlock: choose first.
+    private func buy() {
+        guard st.isSetUp else { startSetup(); return }
+        if st.unlock(minutes: picked, earned: model.tokensEarned) {
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+        }
     }
 
     private func startSetup() {
         Task {
             let ok = st.authorized ? true : await st.requestAuthorization()
-            if ok { openPicker() } else { pendingBuy = nil }
+            if ok { openPicker() }
         }
     }
 
     // What is locked, or the unlock running, or the setup.
     @ViewBuilder private var statusRow: some View {
         HStack(spacing: 10) {
-            Image(systemName: st.isUnlocked ? "lock.open.fill" : "lock.fill")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(.ink)
-                .frame(width: 30, height: 30)
-                .background(Color.cogniRaised, in: .circle)
+            // Once apps are chosen their own icons carry the lock.
+            if !st.isSetUp {
+                Image(systemName: "lock.fill")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.ink)
+                    .frame(width: 30, height: 30)
+                    .background(Color.cogniRaised, in: .circle)
+            }
             if let until = st.unlockUntil, st.isUnlocked {
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Unlocked").font(.subheadline.weight(.medium)).foregroundStyle(.ink)
@@ -241,7 +254,7 @@ struct ShopView: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel", role: .cancel) { pendingBuy = nil; picking = false }
+                        Button("Cancel", role: .cancel) { picking = false }
                     }
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Done") {
@@ -251,6 +264,65 @@ struct ShopView: View {
                     }
                 }
         }
+    }
+}
+
+/// The apps that are locked, as their own icons: darkened with a small lock
+/// while blocked, in full colour while unlocked (owner, 2026-12-29: "like a
+/// blocked apps visibility thing"). iOS draws the icons from the tokens the
+/// picker hands over; the app never learns which apps they are.
+private struct LockedApps: View {
+    let selection: FamilyActivitySelection
+    let demo: Bool
+    let unlocked: Bool
+
+    private static let most = 6
+    private static let size: CGFloat = 42
+
+    private var icons: [AnyView] {
+        if demo {   // the simulator has no Screen Time: two stand-ins
+            return ["play.rectangle.fill", "camera.fill"].map { name in
+                AnyView(Image(systemName: name).font(.system(size: 18)).foregroundStyle(.ink)
+                    .frame(width: Self.size, height: Self.size).background(Color.cogniSwitch.opacity(0.6)))
+            }
+        }
+        // The system draws these at about 28 pt whatever the font.
+        return selection.applicationTokens.map { AnyView(Label($0).labelStyle(.iconOnly).scaleEffect(1.5)) }
+            + selection.categoryTokens.map { AnyView(Label($0).labelStyle(.iconOnly).scaleEffect(1.3)) }
+            + selection.webDomainTokens.map { AnyView(Label($0).labelStyle(.iconOnly).scaleEffect(1.3)) }
+    }
+
+    var body: some View {
+        let all = icons
+        let shown = all.count > Self.most ? Self.most - 1 : all.count
+        HStack(spacing: 10) {
+            ForEach(0..<shown, id: \.self) { i in
+                all[i]
+                    .frame(width: Self.size, height: Self.size)
+                    .overlay(Color.black.opacity(unlocked ? 0 : 0.5))
+                    .clipShape(.rect(cornerRadius: 10, style: .continuous))
+                    .overlay(alignment: .bottomTrailing) {
+                        if !unlocked {
+                            Image(systemName: "lock.fill")
+                                .font(.system(size: 9, weight: .bold))
+                                .foregroundStyle(Color.cogniOnAccent)
+                                .frame(width: 18, height: 18)
+                                .background(Color.cogniAccent, in: .circle)
+                                .overlay { Circle().stroke(Color.cogniCard, lineWidth: 2) }
+                                .offset(x: 5, y: 5)
+                        }
+                    }
+            }
+            if all.count > shown {
+                Text(verbatim: "+\(all.count - shown)")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(.muted)
+                    .frame(width: Self.size, height: Self.size)
+                    .background(Color.cogniRaised, in: .rect(cornerRadius: 10, style: .continuous))
+            }
+        }
+        .animation(.easeOut(duration: 0.25), value: unlocked)
+        .accessibilityHidden(true)   // the line above says how many
     }
 }
 

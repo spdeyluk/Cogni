@@ -330,7 +330,7 @@ final class AppModel {
     // (owner, 2026-12-19: "Full ring pays a bonus"), once per day,
     // derived from the training record so it never needs its own storage.
     static let dailyGoalMinutes = 20.0
-    static let dailyGoalBonusTokens = 20
+    static let dailyGoalBonusTokens = 400
 
     func trainedMinutes(on day: Date) -> Double {
         exerciseSessions.filter { Calendar.current.isDate($0.date, inSameDayAs: day) }

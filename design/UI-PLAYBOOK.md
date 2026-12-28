@@ -181,25 +181,31 @@ a gold hexagon) picked the thick round one by dialog. Do not copy the other app'
 Every amount is shown as the mark plus the number (`TokenAmount`), never a bare number: a bare
 "1 min / Screen time" and "earns 3" made the owner ask what they meant.
 
-Rules of the economy: 1 minute of training = 2 tokens, any exercise; the daily 20-minute goal
-pays +20 once a day; 1 token buys 1 minute; unlocks are 5 / 15 / 60 minutes. So reaching the
-daily goal (40 + 20) buys exactly the 60-minute unlock. It was 3 a minute until a look at other
-earn-your-screen-time apps (owner: "change it whatever makes most sense"): they pay about 1 to
-1.5 minutes per minute of study, and Cogni paid 4 with the bonus.
+Rules of the economy: 1 minute of training = 40 tokens, any exercise; the daily 20-minute goal
+pays +400 once a day; 20 tokens buy 1 minute, so 5 / 15 / 60 minutes cost 100 / 300 / 1,200.
+Reaching the daily goal (800 + 400) buys exactly the 60-minute unlock. All amounts were 20 times
+smaller until the owner said "300 coins for 15 minutes is much more satisfying than 15 for 15".
+In worth: a minute trained is 2 minutes of screen time (3 with the bonus), against 1 to 1.5 in
+other earn-your-screen-time apps.
 
 The Shop, top to bottom, as one block in the middle of the screen (stacked under the status
 bar was "too high", resting on the tab bar "too low"): the daily training arc round the token
-balance (coin on top, bold number centred under it, no word) with "Trained N of 20 min today" and the +20 badge; "1 minute of training = 2"; Train;
-three unlock cards; the locked-apps row. No navigation bar. The arc's fill runs grey, white, then
-the coin's gold at the far end; the empty track shows a faint gold there too.
+balance (coin on top, bold number centred under it, no word) with "Trained N of 20 min today" and the +400 badge; "1 minute of training = 40"; Train;
+three unlock cards; the locked-apps row. No navigation bar. The bar that
+fills runs from grey to the coin's gold at its tip, at any length; the empty track is plain grey.
+
+**Locked apps** (owner: "a blocked apps visibility thing"): the locked-apps box shows the real
+icons of the chosen apps, darkened with a small white lock while blocked, full colour while
+unlocked; six at most, then "+N". No ice, no mascot.
 
 **Unlock cards** (replaced the price rows; owner sent a picture of coin-pile cards, "can you do
 design like this for buying the time"): 5 / 15 / 60 side by side, each a pile of our own coins
 that grows with the minutes (`TokenPile`, drawn in code), the price, and the minutes on a strip
-along the bottom. All three are equal, with grey strips; the one you tap turns white and the
-question comes out of that card. (A taller, white middle card was "always selected" to the
-owner: white on a card means picked, nothing else.) No blue and no light rays: the app stays black, white and gold. Too few tokens: price and minutes
-dim, the piles stay bright. A tap buys after a question; there is no separate Buy button.
+along the bottom. A tap picks a card: it stands taller with a white strip. One white **Buy screen
+time** button under them buys the picked one, with no further question; Train above is a quiet
+button so the page has one white one. (A white middle card that could not be moved was "always
+selected" to the owner.) No blue and no light rays: the app stays black, white and gold. Too few tokens: price, minutes and Buy
+dim, the piles stay bright. Keep the cards short (66 pt pile, 34 pt strip) and low on the page.
 
 ## Result rings (iPhone app, owner 2026-12-28)
 
