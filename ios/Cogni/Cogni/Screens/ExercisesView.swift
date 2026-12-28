@@ -192,23 +192,28 @@ private struct ExerciseSheet: View {
     }
 }
 
-/// How hard an exercise is: a dial whose needle climbs, green, yellow or red
-/// (owner's pick of three, 2026-12-29, over lightning bolts and rising bars;
-/// before it the word itself, "i was thinking more of an icon").
+/// How hard an exercise is: one, two or three arrows up, green, yellow or red
+/// (owner's pick, 2026-12-29, over a small arc and dots; a stock dial before
+/// it was "dogshit").
 struct DifficultyIcon: View {
     let exerciseId: String
 
     var body: some View {
         let level = ExerciseDifficulty.of(exerciseId)
-        let (needle, colour): (Int, Color) = switch level {
-        case .easy: (0, .cogniHigh)
-        case .medium: (50, .cogniMid)
-        case .hard: (100, .cogniLow)
+        let (count, colour): (Int, Color) = switch level {
+        case .easy: (1, .cogniHigh)
+        case .medium: (2, .cogniMid)
+        case .hard: (3, .cogniLow)
         }
-        Image(systemName: "gauge.with.dots.needle.\(needle)percent")
-            .font(.system(size: 20, weight: .semibold))
-            .foregroundStyle(colour)
-            .accessibilityLabel(level.rawValue)
+        VStack(spacing: -1) {
+            ForEach(0..<count, id: \.self) { _ in
+                Image(systemName: "chevron.compact.up")
+                    .font(.system(size: 17, weight: .black))
+                    .frame(height: 7)
+            }
+        }
+        .foregroundStyle(colour)
+        .accessibilityLabel(level.rawValue)
     }
 }
 
@@ -269,7 +274,7 @@ private struct PlaylistCard: View {
     var body: some View {
         Button(action: onOpen) {
             HStack(spacing: 12) {
-                RoutineIcon(routine: routine, size: 48)
+                RoutineIcon(routine: routine, size: 52)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(routine.name)
                         .font(.system(size: 17, weight: .bold))

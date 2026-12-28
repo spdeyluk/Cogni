@@ -30,12 +30,49 @@ struct ExerciseIcon: View {
     ]
 }
 
-/// A playlist's icon: its own symbol, drawn the same way.
+/// A playlist's icon: a cover made of four of its exercises (owner's pick,
+/// 2026-12-29, over a leaf, a battery and a drop; a stock sun before it).
+/// One exercise fills the cover; two or three leave the rest blank.
 struct RoutineIcon: View {
     let routine: Routine
     var size: CGFloat = 44
 
-    var body: some View { IconArt(art: .symbol(routine.symbol), size: size) }
+    /// CCT's "3+4" is unreadable this small, so it gives way if others can.
+    private var ids: [String] {
+        let all = routine.blocks.map(\.exerciseId)
+        return Array((all.count > 4 ? all.filter { $0 != "cct" } : all).prefix(4))
+    }
+
+    var body: some View {
+        let gap = size * 0.055
+        Group {
+            if ids.count == 1 {
+                tile(ids.first, side: size)
+            } else {
+                VStack(spacing: gap) {
+                    ForEach(0..<2, id: \.self) { row in
+                        HStack(spacing: gap) {
+                            ForEach(0..<2, id: \.self) { column in
+                                let i = row * 2 + column
+                                tile(i < ids.count ? ids[i] : nil, side: (size - gap) / 2)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(.rect(cornerRadius: size * 0.22, style: .continuous))
+        .accessibilityHidden(true)
+    }
+
+    private func tile(_ id: String?, side: CGFloat) -> some View {
+        ZStack {
+            Color.cogniLine
+            if let id, let exercise = AppModel.exercise(id) { ExerciseIcon(exercise: exercise, size: side * 0.86) }
+        }
+        .frame(width: side, height: side)
+    }
 }
 
 /// One icon in a square box of `size`.
