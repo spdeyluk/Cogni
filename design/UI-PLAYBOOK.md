@@ -181,12 +181,15 @@ a gold hexagon) picked the thick round one by dialog. Do not copy the other app'
 Every amount is shown as the mark plus the number (`TokenAmount`), never a bare number: a bare
 "1 min / Screen time" and "earns 3" made the owner ask what they meant.
 
-Rules of the economy: 1 minute of training = 3 tokens, any exercise; the daily 20-minute goal
-pays +20 once a day; 1 token buys 1 minute; unlocks are 5 / 15 / 60 minutes.
+Rules of the economy: 1 minute of training = 2 tokens, any exercise; the daily 20-minute goal
+pays +20 once a day; 1 token buys 1 minute; unlocks are 5 / 15 / 60 minutes. So reaching the
+daily goal (40 + 20) buys exactly the 60-minute unlock. It was 3 a minute until a look at other
+earn-your-screen-time apps (owner: "change it whatever makes most sense"): they pay about 1 to
+1.5 minutes per minute of study, and Cogni paid 4 with the bonus.
 
 The Shop, top to bottom, as one block in the middle of the screen (stacked under the status
 bar was "too high", resting on the tab bar "too low"): the daily training arc round the token
-balance with "Trained N of 20 min today" and the +20 badge; "1 minute of training = 3"; Train;
+balance with "Trained N of 20 min today" and the +20 badge; "1 minute of training = 2"; Train;
 the price list (a row per unlock, price in a grey capsule, dim until affordable); the
 locked-apps row. No navigation bar.
 

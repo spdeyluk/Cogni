@@ -6,7 +6,7 @@ import UIKit
 
 // Training buys screen time (owner, 2026-12-19): the apps you pick stay locked
 // until you spend tokens earned by training. The currency is the token
-// (Token.swift; owner, 2026-12-28): a minute trained pays 3 tokens, the daily
+// (Token.swift; owner, 2026-12-28): a minute trained pays 2 tokens, the daily
 // goal adds a bonus (see AppModel), a token buys a minute, unlocks come in
 // 5 / 15 / 60 minutes, and at most 3 hours a day can be unlocked. (For a few
 // hours that day there was no currency at all, only minutes; the owner then
@@ -17,7 +17,7 @@ import UIKit
 // minus what has been spent. The spend ledger lives in UserDefaults.
 @Observable
 final class ScreenTimeModel {
-    static let tokensPerTrainedMinute = 3
+    static let tokensPerTrainedMinute = 2
     static let dailyCapMinutes = 180
     static let unlockOptions = [5, 15, 60]
 
