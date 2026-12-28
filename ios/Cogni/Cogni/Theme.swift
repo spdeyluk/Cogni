@@ -9,9 +9,6 @@ import SwiftUI
 // text. Light is the same scale turned over. (Before this the app carried
 // kled.ai's slate and bluish greys; the site still does.)
 extension Color {
-    nonisolated private static func rgb(_ r: Int, _ g: Int, _ b: Int) -> Color {
-        Color(red: Double(r) / 255, green: Double(g) / 255, blue: Double(b) / 255)
-    }
     nonisolated private static func ui(_ r: Int, _ g: Int, _ b: Int) -> UIColor {
         UIColor(red: CGFloat(r) / 255, green: CGFloat(g) / 255, blue: CGFloat(b) / 255, alpha: 1)
     }
@@ -21,9 +18,6 @@ extension Color {
     nonisolated private static func grey(light: Int, dark: Int) -> Color {
         dynamic(light: ui(light, light, light), dark: ui(dark, dark, dark))
     }
-
-    /// Black in both appearances: text on a surface that is always light.
-    nonisolated static let labInk = rgb(0, 0, 0)
 
     // Semantic, light / dark.
     nonisolated static var cogniAccent: Color { grey(light: 0, dark: 255) }       // the primary button

@@ -444,7 +444,7 @@ final class AppModel {
             (20, "nback", 2, "2-back", "level", 0.71), (19, "mentalmath", 7, "7 / 10", "correct", 0.7),
             (17, "nback", 2, "2-back", "level", 0.78), (16, "gridmemory", 6, "6", "tiles", 0.83),
             (14, "rrt", 3, "3", "premises", 0.68), (13, "nback", 3, "3-back", "level", 0.66),
-            (11, "reaction", 291, "291 ms", "average reaction", nil), (10, "cct", 4, "Level 4", "level", 0.74),
+            (11, "gridmemory", 7, "7", "tiles", 0.85), (10, "cct", 4, "Level 4", "level", 0.74),
             (8, "nback", 3, "3-back", "level", 0.73), (7, "verbal", 34, "34", "words", 0.88),
             (5, "rrt", 4, "4", "premises", 0.72), (4, "nback", 3, "3-back", "level", 0.8),
             (3, "mentalmath", 8, "8 / 10", "correct", 0.8), (2, "ict", 5, "Level 5", "level", 0.86),
@@ -452,7 +452,7 @@ final class AppModel {
         ]
         return plan.map { daysAgo, id, score, value, label, accuracy in
             var outcome = ExerciseOutcome(metricValue: value, metricLabel: label, score: score,
-                                          higherIsBetter: id != "reaction", accuracy: accuracy, completedTrials: 20)
+                                          higherIsBetter: true, accuracy: accuracy, completedTrials: 20)
             outcome.correct = Int(Double(20) * (accuracy ?? 0.8))
             outcome.incorrect = 20 - outcome.correct
             let date = Calendar.current.date(byAdding: .day, value: -daysAgo, to: .now) ?? .now
@@ -503,9 +503,6 @@ final class AppModel {
         Exercise(id: "fallacy", name: "Spot the Fallacy", tags: ["Verbal", "Reasoning"],
                  blurb: "Read a short everyday argument and name what's wrong with it — or spot when it's actually valid. Adapts as you sharpen.",
                  minutes: 6, symbol: "bubble.left.and.exclamationmark.bubble.right.fill", free: false, tier: .light),
-        Exercise(id: "reaction", name: "Reaction Time", tags: ["Speed"],
-                 blurb: "Wait for the screen to turn green, then tap as fast as you can. 25 trials, averaged.",
-                 minutes: 3, symbol: "bolt.fill", free: true, tier: .light),
         Exercise(id: "patience", name: "Patience", tags: ["Focus", "Attention"],
                  blurb: "Hold one word in mind while others drift slowly past. Press only when yours returns. A long, calm session that rewards the quiet hold.",
                  minutes: 4, symbol: "hourglass", free: false, tier: .light)
@@ -520,6 +517,6 @@ final class AppModel {
     static let routines: [Routine] = [
         Routine(id: "daily-detox", name: "Daily detox", blurb: "Every exercise once, easiest settings. A short reset for the day.",
                 symbol: "sun.max.fill", free: true,
-                blocks: [("nback", 3), ("rrt", 3), ("cct", 2), ("ict", 2), ("gridmemory", 1), ("seqrecall", 1), ("numrecall", 1), ("verbal", 1), ("reaction", 1)])
+                blocks: [("nback", 3), ("rrt", 3), ("cct", 2), ("ict", 2), ("gridmemory", 1), ("seqrecall", 1), ("numrecall", 1), ("verbal", 1)])
     ]
 }

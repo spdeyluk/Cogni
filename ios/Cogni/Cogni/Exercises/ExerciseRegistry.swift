@@ -13,7 +13,6 @@ enum ExerciseRegistry {
         case "seqrecall": SequenceMemoryGame.self
         case "numrecall": NumberRecallGame.self
         case "verbal": WordMemoryGame.self
-        case "reaction": ReactionTimeGame.self
         case "mentalmath": MentalMathGame.self
         case "fallacy": FallacyGame.self
         case "patience": PatienceGame.self

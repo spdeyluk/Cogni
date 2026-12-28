@@ -88,7 +88,7 @@ private struct ExerciseCard: View {
         Button(action: onOpen) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .center, spacing: 14) {
-                    ExerciseEmblem(exercise: exercise, size: 58)
+                    ExerciseIcon(exercise: exercise, size: 44)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(exercise.name)
                             .font(.system(size: 18, weight: .medium))
@@ -154,9 +154,8 @@ private struct ExerciseSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    EmblemBanner(title: exercise.name, subtitle: exercise.tags.joined(separator: ", "),
-                                 color: CategoryPalette.color(exercise.domain)) {
-                        ExerciseEmblem(exercise: exercise, size: 96)
+                    IconBanner(title: exercise.name, subtitle: exercise.tags.joined(separator: ", ")) {
+                        ExerciseIcon(exercise: exercise, size: 60)
                     }
                     Text(exercise.blurb)
                         .font(.labBody)
@@ -288,7 +287,7 @@ private struct RoutineCard: View {
         Button(action: onOpen) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .center, spacing: 14) {
-                    RoutineEmblem(routine: routine, size: 58)
+                    RoutineIcon(routine: routine, size: 44)
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(spacing: 8) {
                             Text(routine.name).font(.labHeading)
@@ -362,10 +361,9 @@ private struct RoutineSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    EmblemBanner(title: routine.name,
-                                 subtitle: "\(routine.blocks.count) blocks, about \(routine.minutes) minutes",
-                                 color: RoutineEmblem.color(routine)) {
-                        RoutineEmblem(routine: routine, size: 96)
+                    IconBanner(title: routine.name,
+                               subtitle: "\(routine.blocks.count) blocks, about \(routine.minutes) minutes") {
+                        RoutineIcon(routine: routine, size: 60)
                     }
                     Text(routine.blurb)
                         .font(.subheadline)
@@ -379,7 +377,7 @@ private struct RoutineSheet: View {
                                         .monospacedDigit()
                                         .foregroundStyle(.muted)
                                         .frame(width: 16)
-                                    ExerciseEmblem(exercise: exercise, size: 32)
+                                    ExerciseIcon(exercise: exercise, size: 28)
                                     VStack(alignment: .leading, spacing: 1) {
                                         Text(exercise.name).font(.subheadline.weight(.medium))
                                         Text(exercise.domain).font(.caption).foregroundStyle(.muted)
@@ -484,7 +482,7 @@ private struct PlaylistBuilder: View {
                     ForEach($blocks) { $block in
                         if let exercise = AppModel.exercise(block.exerciseId) {
                             HStack(spacing: 12) {
-                                ExerciseEmblem(exercise: exercise, size: 32)
+                                ExerciseIcon(exercise: exercise, size: 28)
                                 Text(exercise.name).font(.subheadline).lineLimit(1)
                                 Spacer(minLength: 4)
                                 Stepper(value: $block.minutes, in: 1...30) {
@@ -511,7 +509,7 @@ private struct PlaylistBuilder: View {
                             }
                         } label: {
                             HStack(spacing: 12) {
-                                ExerciseEmblem(exercise: exercise, size: 32)
+                                ExerciseIcon(exercise: exercise, size: 28)
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(exercise.name).font(.subheadline).foregroundStyle(.ink).lineLimit(1)
                                     Text(exercise.tags.joined(separator: ", ")).font(.caption).foregroundStyle(.muted)

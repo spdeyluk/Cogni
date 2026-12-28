@@ -162,43 +162,24 @@ travelling-light box itself ("Find out yours" under the brain age arc on My brai
 is the quiet grey one: the box carries the light, and a second light inside it would be a border in a border.
 Every other primary button stays the plain white pill. Not on the site.
 
-## Exercise emblems (iPhone app, owner 2026-12-26)
+## Exercise icons (iPhone app, owner 2026-12-28)
 
-The owner pointed at a set of glossy medals ("these medals are so clean") and asked for
-"something clean for like the exercise banners and stuff". This is the second deliberate
-exception to the no-gradient rule, and it belongs to exercises only.
+The coloured glossy emblems of 2026-12-26 are gone ("leave out the emblems and keep it
+monochrome and maybe have more accurate like icon or image on them"); they are in git before
+2026-12-28 if ever wanted. Every exercise and playlist now has one plain icon in the text
+colour: no tile behind it, no colour, no shape code (`Exercises/ExerciseIcon.swift`).
 
-Every exercise has an emblem, drawn in code (`Exercises/ExerciseEmblem.swift`, no image files):
-a soft-cornered token with a paler rim, a satin body that is deep at the top and milky at the
-bottom, four soft bands of sheen (a cosine round the centre, never straight ramps: those leave hard lines), a faint one-pixel bevel, and a raised white glyph with a soft shadow.
-It carries three facts, so nothing on it is decoration:
-
-- **Shape = tier.** Hexagon "Most effective", diamond "Good carry-over", circle "Light work".
-- **Colour = first category**, the site's seven tag colours (`CategoryPalette`).
-- **Glyph = the exercise** (its SF Symbol; three have bolder stand-ins in `ExerciseEmblem.glyphs`).
-
-Two relatives in the same art: a **playlist** wears a seal with eight soft lobes
-(`RoutineEmblem`; the Daily detox is gold `#ED9921`, a person's own playlists steel `#6B7899`),
-and the **person** is a steel disc with their initial, or a figure while they are still "Guest"
-(`ProfileEmblem`, the avatar on My brain; a guest's "@guest" handle is not shown).
-
-**Glyphs are placed by their ink** (owner, 2026-12-26: "make sure the icons in the emblems and
-also the emblems themself are centered"). SF Symbols carry uneven padding and many are not
-centred in their own box, so `GlyphInk` draws each glyph once, finds the box of what was
-painted and its centre of mass, and the emblem sizes the glyph by that box (every glyph about
-the same area, a letter by its height) and moves it 60% of the way from box centre to centre of
-mass. Never drop a raw `Image(systemName:)` into an emblem. `-emblems 1` opens a sheet of every
-emblem with hairlines through the centres.
-
-Where it appears, always centred on its neighbours: 58pt at the left of each exercise and
-playlist card, centred on the text block (tier bars and the categories as plain text in the
-footer; the small coloured tag tiles are gone from the app); 96pt as the centred banner of the
-exercise and playlist sheets in a soft pool of its own colour (`EmblemBanner`), with Start
-pinned under the sheet; 88pt centred over the title on How to play; 64pt on the result screen;
-32 to 38pt in the lists on My brain, the playlist sheet and the playlist builder. A new
-exercise gets an emblem by having a tier, a first tag and a symbol; do not draw one-off art.
-Not on the site yet; medals for achievements in the same style are an idea the owner raised,
-not built.
+- Where a stock symbol says little, the icon is the exercise's own screen in miniature, drawn
+  in code: N-Back is its 3×3 board with one square lit, Grid Memory a 4×4 pattern, Sequence
+  Memory a board with a path through three squares, CCT its running sum "3+4".
+- The rest are SF Symbols: RRT three linked points, ICT a raised hand, Mental Math plus/minus,
+  Number Recall "123", Word Memory "Abc", Spot the Fallacy a speech bubble with "!", Patience
+  an hourglass. A playlist uses its own symbol (Daily detox: the sun).
+- Sizes (the square box; the picture fills about three quarters): 44 on cards, 60 on the sheet
+  banner and How to play, 48 on the result, 28 to 30 in rows.
+- A new exercise gets an entry in `ExerciseIcon.art`; prefer a miniature of its screen.
+- An exercise's level is still the bars in the card's footer, its categories the text beside
+  them.
 
 ## Chip rows (iPhone app, owner 2026-12-26)
 

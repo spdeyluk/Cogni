@@ -142,8 +142,8 @@ struct ExercisePlayer: View {
                 // Centred under the bar's title, emblem first.
                 VStack(spacing: 10) {
                     if let exercise {
-                        ExerciseEmblem(exercise: exercise, size: 88)
-                            .padding(.bottom, 8)
+                        ExerciseIcon(exercise: exercise, size: 60)
+                            .padding(.bottom, 4)
                     }
                     Eyebrow(intro.tag)
                     Text(intro.title)
@@ -363,7 +363,7 @@ struct ExerciseResultView: View {
         ScrollView {
             VStack(spacing: 16) {
                 VStack(spacing: 14) {
-                    ExerciseEmblem(exercise: exercise, size: 64)
+                    ExerciseIcon(exercise: exercise, size: 48)
                     Eyebrow(exercise.name)
                     Text(record.headline)
                         .font(.labTitle)

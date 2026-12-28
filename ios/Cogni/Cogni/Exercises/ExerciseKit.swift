@@ -14,12 +14,12 @@ struct ExerciseOutcome: Hashable {
     var headline: String = "Session complete"
     /// The number the run is judged by, as shown: "7", "312 ms", "2-back".
     var metricValue: String
-    /// What that number is: "tiles", "average reaction", "level reached".
+    /// What that number is: "tiles", "words", "level reached".
     var metricLabel: String
     /// The same number as a comparable value for "best" and progress charts.
     /// nil when a run has nothing to compare (a quit before the first trial).
     var score: Double?
-    /// false for times, where lower is better (Reaction Time).
+    /// false for times, where lower is better.
     var higherIsBetter = true
     /// Shown as "Level" on the result: "2-back", "Tier 3". Optional.
     var level: String?

@@ -1,7 +1,7 @@
 import SwiftUI
 
 // Shared pieces for the five small games ported from the site's miniGames
-// (Grid Memory, Sequence Memory, Number Recall, Word Memory, Reaction Time):
+// (Grid Memory, Sequence Memory, Number Recall, Word Memory):
 // the lives rule, sleeps that stop with the view, an inbox from tap handlers
 // to the game loop, the right/wrong colours and the tile the boards are made of.
 
@@ -79,15 +79,13 @@ enum MiniKitColor {
         return Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? d : l })
     }
 
-    /// Fills: a picked-right button, the green reaction field.
+    /// Fills: a picked-right button.
     nonisolated static let good = dynamic((34, 150, 86), (48, 170, 100))
-    /// Fills: a wrong tile, a picked-wrong button, the red reaction field.
+    /// Fills: a wrong tile, a picked-wrong button.
     nonisolated static let bad = dynamic((214, 64, 69), (222, 84, 88))
     /// Text on the page.
     nonisolated static let goodText = dynamic((22, 128, 66), (82, 206, 130))
     nonisolated static let badText = dynamic((196, 46, 52), (244, 118, 118))
-    /// The "too soon" field, with dark text.
-    nonisolated static let warn = Color(red: 246 / 255, green: 196 / 255, blue: 38 / 255)
 }
 
 // MARK: - Press

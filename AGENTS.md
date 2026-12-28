@@ -30,7 +30,7 @@ Three products share the repo:
 - **Web app** (Node 20, vanilla JS bundled by esbuild, static HTML/CSS). The main product.
 - **iOS app** (native SwiftUI, `ios/Cogni`). Tabs Shop · My brain · Exercises (black and white since 2026-12-28; the first tab was Home) (the web's two
   sections plus a phone Home; Studies inside Settings) in native iOS components; native IQ test;
-  all 12 exercises play natively.
+  all 11 exercises play natively (Reaction Time was removed from the app on 2026-12-28).
 - **Chrome extension** (`extension/`, see its README). v0.2 since 2026-12-16: distraction tools
   for YouTube, X, TikTok and Instagram (Shorts, feeds, thumbnails, counts, comments...), one switch
   each, NordVPN-style popup. Local only. The sidebar "Web Extension" link still shows a toast.

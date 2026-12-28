@@ -160,7 +160,7 @@ private struct FirstTrainingCard: View {
                     if let exercise = AppModel.exercise(id) {
                         Button { model.activePlay = .single(id) } label: {
                             HStack(spacing: 12) {
-                                ExerciseEmblem(exercise: exercise, size: 38)
+                                ExerciseIcon(exercise: exercise, size: 30)
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(exercise.name).font(.subheadline.weight(.medium)).foregroundStyle(.ink)
                                     Text(exercise.domain).font(.caption).foregroundStyle(.muted)
@@ -407,7 +407,7 @@ private struct ExerciseProgressRow: View {
     var body: some View {
         let scores = records.filter { !$0.endedEarly }.compactMap { r in r.score.map { r.higherIsBetter ? $0 : -$0 } }.suffix(10)
         HStack(spacing: 12) {
-            ExerciseEmblem(exercise: exercise, size: 34)
+            ExerciseIcon(exercise: exercise, size: 30)
             VStack(alignment: .leading, spacing: 1) {
                 Text(exercise.name).font(.subheadline.weight(.medium)).foregroundStyle(.ink).lineLimit(1)
                 Text("\(best.map { "Best \($0.metricValue)" } ?? "No finished run"), \(records.count) session\(records.count == 1 ? "" : "s")")
