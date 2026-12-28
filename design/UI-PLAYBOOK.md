@@ -246,6 +246,13 @@ do", for marketing as much as for the app. So a result is always shown as rings
     "dogshit": all rings at once, 30 frames a second, colours cross-fading through brown,
     numbers snapping. Reduce Motion shows one still result.
 
+## Exercise tiles (iPhone app, owner 2026-12-28)
+
+Two tiles to a row: large icon, tier bars in the corner, bold name on a lighter strip along the
+bottom, the same build as the Shop's unlock cards. No description, tier name or tags on the tile
+(they are on the sheet). Picked from three over slim rows and big banners. This replaces the
+site's card with a foot, in the app only.
+
 ## Exercise icons (iPhone app, owner 2026-12-28)
 
 The coloured glossy emblems of 2026-12-26 are gone ("leave out the emblems and keep it

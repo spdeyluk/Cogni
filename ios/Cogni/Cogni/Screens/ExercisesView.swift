@@ -57,8 +57,7 @@ private struct ExerciseLibrary: View {
                     .buttonStyle(ChipButtonStyle(selected: category == c))
                 }
             }
-            // One column of full-width cards, like the site on a phone.
-            LazyVStack(spacing: 12) {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
                 ForEach(AppModel.exercises.filter(category.includes)) { exercise in
                     ExerciseCard(exercise: exercise, locked: !exercise.free && !model.hasPass) { selected = exercise }
                 }
@@ -73,64 +72,48 @@ private struct ExerciseLibrary: View {
     }
 }
 
-// One exercise as the site draws it (lab.css .opp-card; owner, 2026-12-23:
-// "the exercise boxes could match more to the sites one"): the category tags
-// with their small colour tiles, the name, one line of what it is, then a
-// darker foot with the four-bar tier meter and the tier's name. No minutes
-// (owner, 2026-12-21).
+// One exercise as a tile, two to a row: its icon large, the tier bars in the
+// corner, the name on a strip below, like the Shop's unlock cards. Picked by
+// the owner on 2026-12-28 from three (slim rows, tiles, big banners) after
+// "lowk redesign of these boxes". The description, the tier's name and the
+// tags are on the sheet; the acronym in brackets is left off here.
 private struct ExerciseCard: View {
     let exercise: Exercise
     let locked: Bool
     var onOpen: () -> Void
 
-    var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
-        Button(action: onOpen) {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .center, spacing: 14) {
-                    ExerciseIcon(exercise: exercise, size: 44)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(exercise.name)
-                            .font(.system(size: 18, weight: .medium))
-                            .foregroundStyle(.ink)
-                            .lineLimit(2)
-                            .multilineTextAlignment(.leading)
-                        Text(exercise.blurb)
-                            .font(.subheadline)
-                            .foregroundStyle(.faint)
-                            .lineLimit(2)
-                            .multilineTextAlignment(.leading)
-                    }
-                    Spacer(minLength: 0)
-                    if locked {
-                        Image(systemName: "lock.fill")
-                            .font(.caption.weight(.medium))
-                            .foregroundStyle(.muted)
-                    }
-                }
-                .padding(16)
-                .frame(maxWidth: .infinity, minHeight: 96, alignment: .leading)
+    private var name: String { exercise.name.components(separatedBy: " (").first ?? exercise.name }
 
-                HStack(spacing: 10) {
-                    TierBars(lit: exercise.tier.bars)
-                    Text(exercise.tier.title)
-                        .font(.footnote.weight(.medium))
-                        .foregroundStyle(.ink)
-                    Spacer(minLength: 8)
-                    Text(exercise.tags.joined(separator: ", "))
-                        .font(.footnote)
-                        .foregroundStyle(.muted)
-                        .lineLimit(1)
-                }
-                .padding(.horizontal, 16)
-                .frame(height: 44)
-                .frame(maxWidth: .infinity)
-                .background(Color.cogniFoot)
+    var body: some View {
+        Button(action: onOpen) {
+            VStack(spacing: 0) {
+                ExerciseIcon(exercise: exercise, size: 84)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 112)
+                    .overlay(alignment: .topTrailing) {
+                        Group {
+                            if locked {
+                                Image(systemName: "lock.fill").font(.caption).foregroundStyle(.muted)
+                            } else {
+                                TierBars(lit: exercise.tier.bars)
+                            }
+                        }
+                        .padding(12)
+                    }
+                Text(name)
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(.ink)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.85)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 8)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 50)
+                    .background(Color.cogniRaised)
             }
-            .background(.card)
-            .clipShape(shape)
-            .overlay { shape.strokeBorder(Color.primary.opacity(0.05), lineWidth: 1) }
-            .contentShape(shape)
+            .background(Color.cogniCard)
+            .clipShape(.rect(cornerRadius: 16, style: .continuous))
+            .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
