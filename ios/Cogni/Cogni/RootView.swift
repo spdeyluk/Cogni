@@ -1,12 +1,13 @@
 import SwiftUI
 
 enum AppTab: Hashable {
-    case home, brain, exercises
+    case shop, brain, exercises
 }
 
-// Home · My brain · Exercises (owner, 2026-12-19): Home is what to do today,
-// then the site's two sections in its order. Studies is not a tab: it sits in
-// Settings › About, like the site's sidebar Explore section.
+// Shop · My brain · Exercises. The first tab was Home until 2026-12-28, when
+// the owner made it the Shop (screen time bought with training) and moved the
+// brain age to My brain. Studies is not a tab: it sits in Settings › About,
+// like the site's sidebar Explore section.
 // The tab bar is the system one: it floats
 // on Liquid Glass and shrinks on scroll. Settings live behind the person
 // button on My brain, like the site's account card.
@@ -18,7 +19,7 @@ struct RootView: View {
         switch UserDefaults.standard.string(forKey: "tab") {
         case "brain": .brain
         case "exercises": .exercises
-        default: .home
+        default: .shop
         }
     }()
 
@@ -34,8 +35,8 @@ struct RootView: View {
     private var tabs: some View {
         @Bindable var model = model
         return TabView(selection: $tab) {
-            Tab("Home", systemImage: "house.fill", value: .home) {
-                HomeView()
+            Tab("Shop", systemImage: "bag.fill", value: .shop) {
+                ShopView()
             }
             Tab("My brain", systemImage: "brain.fill", value: .brain) {
                 MyBrainView()
@@ -57,7 +58,7 @@ struct RootView: View {
                         .environment(model)
                 }
         }
-        // "Take the test" from Home or Studies: My brain consumes the flag and
+        // "Take the test" from Studies: My brain consumes the flag and
         // opens Measure; the root only has to show the tab.
         .onChange(of: model.openMeasure, initial: true) { _, open in
             if open { tab = .brain }

@@ -28,7 +28,7 @@ Training and the measurement are free; the one paid surface is My brain › Data
 Three products share the repo:
 
 - **Web app** (Node 20, vanilla JS bundled by esbuild, static HTML/CSS). The main product.
-- **iOS app** (native SwiftUI, `ios/Cogni`). Tabs Home · My brain · Exercises (the web's two
+- **iOS app** (native SwiftUI, `ios/Cogni`). Tabs Shop · My brain · Exercises (black and white since 2026-12-28; the first tab was Home) (the web's two
   sections plus a phone Home; Studies inside Settings) in native iOS components; native IQ test;
   all 12 exercises play natively.
 - **Chrome extension** (`extension/`, see its README). v0.2 since 2026-12-16: distraction tools

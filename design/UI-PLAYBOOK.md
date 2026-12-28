@@ -156,10 +156,10 @@ top edge at once). The owner picked it from four shown side by side on Home (202
 three fills before it all missed: a light on the rim of the white button ("i meant like a
 gradient feel type of thing"), a mesh fill ("too cloudy"), a pale blue-to-lavender gradient
 ("i really dont enjoy this design"). Do not go back to a light or pastel fill. Used only for
-the measurement's main action: Home's "Find out yours", "Start the measurement", and "Start a
-new measurement" (`onCard: true` there, one grey lighter because it sits on a card). Inside the
-travelling-light box itself ("Reveal my brain age" on My brain) the button is the quiet grey
-one: the box carries the light, and a second light inside it would be a border in a border.
+the measurement's main action: "Start the measurement" and "Start a new measurement"
+(`onCard: true` there, one grey lighter because it sits on a card). Inside the
+travelling-light box itself ("Find out yours" under the brain age arc on My brain) the button
+is the quiet grey one: the box carries the light, and a second light inside it would be a border in a border.
 Every other primary button stays the plain white pill. Not on the site.
 
 ## Exercise emblems (iPhone app, owner 2026-12-26)

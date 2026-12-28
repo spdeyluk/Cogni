@@ -4,24 +4,25 @@ import Foundation
 import ManagedSettings
 import UIKit
 
-// Points buy screen time (owner, 2026-12-19): the apps you pick stay locked
-// until you spend points earned by training. The economy is the site's
-// (src/app/main.js): an exercise pays its points when it ends (the same
-// amount shown as "+N points" on the result screen), 5 points buy a minute,
-// unlocks come in 15 / 30 / 60 minutes, and at most 3 hours a day.
+// Training buys screen time (owner, 2026-12-19): the apps you pick stay locked
+// until you spend screen time earned by training. Since 2026-12-28 there are
+// no points: a minute trained pays three minutes of screen time (the daily
+// goal adds a bonus, see AppModel), unlocks come in 15 / 30 / 60 minutes and
+// cost exactly that, and at most 3 hours a day can be unlocked. The site
+// still counts coins; map them when accounts sync.
 //
-// The balance is derived, not stored: points earned by every saved session
+// The balance is derived, not stored: minutes earned by every saved session
 // minus what has been spent. The spend ledger lives in UserDefaults.
 @Observable
 final class ScreenTimeModel {
-    static let pointsPerMinute = 5
+    static let earnedPerTrainedMinute = 3
     static let dailyCapMinutes = 180
     static let unlockOptions = [15, 30, 60]
 
+    /// Older entries also carry a "points" figure on disk; it is not read.
     struct Spend: Codable, Hashable {
         var date: Date
         var minutes: Int
-        var points: Int
     }
 
     private(set) var authorized = false
@@ -55,17 +56,16 @@ final class ScreenTimeModel {
     var isSetUp: Bool { demo || (authorized && selectionCount > 0) }
     var isUnlocked: Bool { (unlockUntil ?? .distantPast) > .now }
 
-    var spentPoints: Int { spends.reduce(0) { $0 + $1.points } }
+    var spentMinutes: Int { spends.reduce(0) { $0 + $1.minutes } }
 
-    func balance(earned: Int) -> Int { max(0, earned - spentPoints) }
+    /// Minutes left to spend, given the minutes earned so far.
+    func balance(earned: Int) -> Int { max(0, earned - spentMinutes) }
 
     var unlockedMinutesToday: Int {
         spends.filter { Calendar.current.isDateInToday($0.date) }.reduce(0) { $0 + $1.minutes }
     }
 
     var remainingMinutesToday: Int { max(0, Self.dailyCapMinutes - unlockedMinutesToday) }
-
-    static func cost(_ minutes: Int) -> Int { minutes * pointsPerMinute }
 
     /// Re-reads authorization and the shared state; re-locks if an unlock
     /// ran out while nothing was watching.
@@ -128,13 +128,12 @@ final class ScreenTimeModel {
         refresh()
     }
 
-    /// Spends points for `minutes` of unlocked time. Returns false (and spends
-    /// nothing) if the balance or today's cap doesn't allow it, or Screen Time
-    /// refused the timer.
+    /// Spends `minutes` of earned screen time on that much unlocked time.
+    /// Returns false (and spends nothing) if the balance or today's cap
+    /// doesn't allow it, or Screen Time refused the timer.
     @discardableResult
     func unlock(minutes: Int, earned: Int) -> Bool {
-        let cost = Self.cost(minutes)
-        guard isSetUp, minutes <= remainingMinutesToday, balance(earned: earned) >= cost else { return false }
+        guard isSetUp, minutes <= remainingMinutesToday, balance(earned: earned) >= minutes else { return false }
         let now = Date.now
         // Extending a running unlock adds to its end.
         let start = max(now, unlockUntil ?? now)
@@ -151,12 +150,12 @@ final class ScreenTimeModel {
             do {
                 try center.startMonitoring(CogniScreenTime.unlockActivity, during: schedule)
             } catch {
-                problem = "Screen Time couldn't start the timer, so no points were spent."
+                problem = "Screen Time couldn't start the timer, so nothing was spent."
                 return false
             }
             CogniScreenTime.clearShield(until: end)
         }
-        spends.append(Spend(date: now, minutes: minutes, points: cost))
+        spends.append(Spend(date: now, minutes: minutes))
         saveSpends()
         unlockUntil = end
         problem = nil

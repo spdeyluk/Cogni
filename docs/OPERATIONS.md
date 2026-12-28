@@ -98,12 +98,11 @@ xcrun simctl launch <udid> com.spidey.cogni -onboarded 1 -brain measure
 xcrun simctl io <udid> screenshot shot.png
 ```
 
-Launch arguments for screenshots and debugging: `-tab brain|exercises` (default Home),
+Launch arguments for screenshots and debugging: `-tab brain|exercises` (default Shop, the first tab; it was Home until 2026-12-28),
 `-ageBand 25-34` (answers the age question, not saved; with `-sample 1` shows a brain age),
 `-goalDone 1` (adds a 21-minute run today, not saved, and plays Home's ring-closed celebration),
 `-screenTimeDemo 1|2` (Home's screen-time card as if two apps are locked; `2` = unlocked,
 23 min left; Screen Time itself is never touched),
-`-homeBottom 1` (Home opens scrolled to the end: the shop's status row),
 `-settings about|studies|profile` (with `-tab brain`; opens Settings, or Studies / Edit profile inside it; add `-scroll library` to open Studies at its filter chips),
 `-play <exercise id>` (opens the exercise player), `-introSeen 1` (skip how to play),
 `-autobegin 1` (skip setup), `-autoplay 1` (the game plays itself to its result),

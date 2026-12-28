@@ -330,7 +330,7 @@ enum IntroSeen {
 // MARK: - Result
 
 // After every run: the headline, the run's number big, how it stands against
-// your best, the stats the game measured, the XP. The site's renderMiniResult,
+// your best, the stats the game measured, the screen time it paid. The site's renderMiniResult,
 // in the app's card grammar.
 struct ExerciseResultView: View {
     @Environment(AppModel.self) private var model
@@ -417,13 +417,13 @@ struct ExerciseResultView: View {
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 12)
                 }
-                if record.xp > 0 {
-                    Label("+\(record.xp) points", systemImage: "sparkles")
+                if record.earnedMinutes > 0 {
+                    Label("+\(record.earnedMinutes) min of screen time", systemImage: "sparkles")
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(Color.cogniAccent)
                 }
                 if model.goalClosedRecordId == record.id {
-                    Label("Ring closed: +\(AppModel.dailyGoalBonus) bonus points", systemImage: "circle.dashed.inset.filled")
+                    Label("Daily goal reached: +\(AppModel.dailyGoalBonusMinutes) min", systemImage: "checkmark.circle.fill")
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(Color.cogniAccent)
                 }

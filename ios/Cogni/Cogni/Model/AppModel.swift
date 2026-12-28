@@ -297,8 +297,7 @@ final class AppModel {
 
     @discardableResult
     func recordExercise(_ exerciseId: String, outcome: ExerciseOutcome, durationMs: Int, persist: Bool = true) -> ExerciseRecord {
-        let xp = ExerciseXP.award(exerciseId: exerciseId, durationMs: durationMs, endedEarly: outcome.endedEarly)
-        let record = ExerciseRecord(exerciseId: exerciseId, outcome: outcome, durationMs: durationMs, xp: xp)
+        let record = ExerciseRecord(exerciseId: exerciseId, outcome: outcome, durationMs: durationMs)
         guard persist else { return record }
         let before = trainedMinutesToday
         exerciseSessions.append(record)
@@ -327,13 +326,11 @@ final class AppModel {
         return exerciseSessions.filter { $0.date >= start && (exerciseId == nil || $0.exerciseId == exerciseId) }.count
     }
 
-    var totalXP: Int { exerciseSessions.reduce(0) { $0 + $1.xp } }
-
-    // Home's ring: the site's 20-minute daily goal. Closing it pays a bonus
-    // (owner, 2026-12-19: "Full ring pays a bonus"), once per day, derived
-    // from the training record so it never needs its own storage.
+    // The daily goal: the site's 20 minutes. Reaching it pays bonus screen
+    // time (owner, 2026-12-19: "Full ring pays a bonus"), once per day,
+    // derived from the training record so it never needs its own storage.
     static let dailyGoalMinutes = 20.0
-    static let dailyGoalBonus = 100
+    static let dailyGoalBonusMinutes = 20
 
     func trainedMinutes(on day: Date) -> Double {
         exerciseSessions.filter { Calendar.current.isDate($0.date, inSameDayAs: day) }
@@ -342,24 +339,27 @@ final class AppModel {
 
     var trainedMinutesToday: Double { trainedMinutes(on: .now) }
 
+    var trainedMinutesTotal: Double { exerciseSessions.reduce(0) { $0 + $1.minutes } }
+
     /// Days whose training reached the goal, each paying the bonus once.
-    var goalBonusPoints: Int {
+    var goalBonusMinutes: Int {
         var perDay: [Date: Double] = [:]
         for r in exerciseSessions { perDay[Calendar.current.startOfDay(for: r.date), default: 0] += Double(r.durationMs) / 60_000 }
-        return perDay.values.filter { $0 >= Self.dailyGoalMinutes }.count * Self.dailyGoalBonus
+        return perDay.values.filter { $0 >= Self.dailyGoalMinutes }.count * Self.dailyGoalBonusMinutes
     }
 
-    /// Every point ever earned: finished exercises plus closed rings.
-    var pointsEarned: Int { totalXP + goalBonusPoints }
+    /// Every minute of screen time ever earned: finished exercises plus
+    /// daily goals reached.
+    var minutesEarned: Int { exerciseSessions.reduce(0) { $0 + $1.earnedMinutes } + goalBonusMinutes }
 
-    /// The run that closed today's ring (its result screen shows the bonus),
-    /// and whether Home still owes the celebration.
+    /// The run that reached today's goal (its result screen shows the bonus),
+    /// and whether My brain still owes the celebration.
     var goalClosedRecordId: UUID?
     var celebrateGoal = false
 
-    /// Points earned by training and spent on screen time (Home).
+    /// Screen time earned by training, less what has been spent (the Shop).
     let screenTime = ScreenTimeModel()
-    var pointsBalance: Int { screenTime.balance(earned: pointsEarned) }
+    var minutesBalance: Int { screenTime.balance(earned: minutesEarned) }
 
     /// Calendar days with at least one run.
     var activeDays: Set<Date> {
@@ -457,8 +457,7 @@ final class AppModel {
             outcome.incorrect = 20 - outcome.correct
             let date = Calendar.current.date(byAdding: .day, value: -daysAgo, to: .now) ?? .now
             let ms = (id == "nback" || id == "rrt" || id == "cct" || id == "ict") ? 300_000 : 120_000
-            return ExerciseRecord(exerciseId: id, outcome: outcome, durationMs: ms,
-                                  xp: ExerciseXP.award(exerciseId: id, durationMs: ms, endedEarly: false), date: date)
+            return ExerciseRecord(exerciseId: id, outcome: outcome, durationMs: ms, date: date)
         }
     }
 

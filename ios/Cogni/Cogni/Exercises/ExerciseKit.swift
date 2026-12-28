@@ -119,9 +119,8 @@ struct ExerciseRecord: Codable, Identifiable, Hashable {
     var headline: String
     var level: String?
     var sub: String?
-    var xp: Int
 
-    init(exerciseId: String, outcome: ExerciseOutcome, durationMs: Int, xp: Int, date: Date = .now) {
+    init(exerciseId: String, outcome: ExerciseOutcome, durationMs: Int, date: Date = .now) {
         self.exerciseId = exerciseId
         self.date = date
         self.durationMs = durationMs
@@ -138,10 +137,17 @@ struct ExerciseRecord: Codable, Identifiable, Hashable {
         headline = outcome.headline
         level = outcome.level
         sub = outcome.sub
-        self.xp = xp
     }
 
     var minutes: Double { Double(durationMs) / 60_000 }
+
+    /// Screen time this run paid, in minutes: three for each minute trained,
+    /// whatever the exercise, and nothing for a run ended early. Derived, so
+    /// it holds for runs saved before points were dropped (2026-12-28; those
+    /// carry an "xp" figure on disk that is no longer read).
+    var earnedMinutes: Int {
+        endedEarly ? 0 : Int((minutes * Double(ScreenTimeModel.earnedPerTrainedMinute)).rounded())
+    }
 }
 
 enum ExerciseStore {
@@ -159,22 +165,5 @@ enum ExerciseStore {
     static func save(_ records: [ExerciseRecord]) {
         guard let data = try? JSONEncoder().encode(records) else { return }
         try? data.write(to: url, options: .atomic)
-    }
-}
-
-/// XP per finished run, the site's coin rule (sessionCoinReward + the
-/// catalogue's flat game coins): timed classics pay by the minute, games a
-/// flat amount, a quit pays nothing.
-enum ExerciseXP {
-    static func award(exerciseId: String, durationMs: Int, endedEarly: Bool) -> Int {
-        guard !endedEarly else { return 0 }
-        switch exerciseId {
-        case "nback", "rrt", "cct", "ict":
-            let m = Double(durationMs) / 60_000
-            return m <= 5 ? Int((m * 12).rounded()) : Int((5 * 12 + (m - 5) * 14).rounded())
-        case "reaction": return 0
-        case "patience": return 120
-        default: return 60
-        }
     }
 }

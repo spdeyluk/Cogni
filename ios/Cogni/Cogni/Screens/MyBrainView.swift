@@ -75,7 +75,7 @@ struct MyBrainView: View {
         guard model.openMeasure else { return }
         page = .measure
         // Cleared on the next turn, so the root has seen the request and
-        // switched to this tab first (it may come from Home).
+        // switched to this tab first (it may come from another tab).
         Task { model.openMeasure = false }
     }
 }
@@ -88,8 +88,8 @@ private struct BrainOverview: View {
 
     var body: some View {
         VStack(spacing: 14) {
-            ProfileHero()
             BrainAgeCard(onMeasure: onMeasure)
+            StatsStrip()
             if model.exerciseSessions.isEmpty {
                 FirstTrainingCard()
             } else {
@@ -101,43 +101,27 @@ private struct BrainOverview: View {
     }
 }
 
-// The person and their three numbers: a quiet header row, then one strip of
-// stats. IQ joins once measured. Editing the name lives behind the top-right
-// icon only (Settings › profile row; owner, 2026-12-23).
-private struct ProfileHero: View {
+// Three numbers in one strip. IQ joins once measured. The avatar and name
+// that sat above it left when the brain age arc took the top of the page
+// (2026-12-28; the owner had said of the avatar "lowk i dont like this");
+// the name is edited behind the top-right icon (Settings › profile row).
+private struct StatsStrip: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        VStack(spacing: 14) {
-            // Centred (owner, 2026-12-23).
-            VStack(spacing: 10) {
-                ProfileEmblem(name: model.displayName, size: 76)
-                VStack(spacing: 2) {
-                    Text(model.displayName).font(.labTitle).foregroundStyle(.ink)
-                    // A guest has no handle worth showing.
-                    if model.handle != "guest" {
-                        Text("@\(model.handle)").font(.subheadline).foregroundStyle(.muted)
-                    }
-                }
+        HStack(spacing: 0) {
+            if let latest = model.latest {
+                stat("\(latest.score)", "IQ")
+            } else {
+                stat("\(model.sessionsThisWeek())", "This week")
             }
-            .frame(maxWidth: .infinity)
-            .accessibilityElement(children: .combine)
-            HStack(spacing: 0) {
-                if let latest = model.latest {
-                    stat("\(latest.score)", "IQ")
-                    divider
-                } else {
-                    stat("\(model.sessionsThisWeek())", "This week")
-                    divider
-                }
-                stat("\(model.dayStreak)", "Day streak")
-                divider
-                stat("\(model.pointsEarned)", "Points")
-            }
-            .padding(.vertical, 14)
-            .background(Color.cogniCard, in: .rect(cornerRadius: 16, style: .continuous))
+            divider
+            stat("\(model.dayStreak)", "Day streak")
+            divider
+            stat("\(Int(model.trainedMinutesTotal.rounded()))", "Minutes trained")
         }
-        .padding(.top, 4)
+        .padding(.vertical, 14)
+        .background(Color.cogniCard, in: .rect(cornerRadius: 16, style: .continuous))
     }
 
     private var divider: some View {
@@ -200,67 +184,47 @@ private struct FirstTrainingCard: View {
     }
 }
 
-// Brain age: blurred and rolling until a measurement and the age band exist
-// (renderBrainPromo). Laid out as the site's box is on a phone: the tile and
-// the copy side by side, the button full width under them, inside the
-// travelling-light border.
+// The brain age, at the top of My brain (owner, 2026-12-28: "the brain age
+// thing doesnt really make sense in home and it could be moved to my brain"):
+// the arc that opened Home, inside the travelling-light box that already
+// promoted the measurement here, so the page says "brain age" once. The
+// number is blurred and rolling until a measurement and an age band exist.
+// The button is the quiet one: the box carries the light.
 private struct BrainAgeCard: View {
     @Environment(AppModel.self) private var model
     var onMeasure: () -> Void
 
     var body: some View {
-        let estimate = model.brainAge
-        let tested = model.latest != nil
         VStack(spacing: 14) {
-            HStack(alignment: .center, spacing: 14) {
-                VStack(spacing: 4) {
-                    Text("Brain age").font(.caption.weight(.medium)).foregroundStyle(.muted)
-                    if let estimate {
-                        Text(verbatim: "\(estimate.age)").font(.system(size: 32, weight: .medium).monospacedDigit())
-                    } else {
-                        RollingDigits(size: 32, blur: 6.6)
-                    }
-                }
-                .frame(width: 88, height: 84)
-                .background(Color.cogniFoot, in: .rect(cornerRadius: 12, style: .continuous))
-
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("Cognitive measurement")
-                        .font(.footnote.weight(.medium))
-                        .foregroundStyle(.muted)
-                    Text(title(estimate, tested: tested))
-                        .font(.system(size: 19, weight: .medium))
-                        .foregroundStyle(.ink)
-                    Text(copy(estimate, tested: tested))
-                        .font(.subheadline)
-                        .foregroundStyle(.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 0)
+            BrainArcHero(minutes: model.trainedMinutesToday, goal: AppModel.dailyGoalMinutes)
+            if let note {
+                Text(note)
+                    .font(.footnote)
+                    .foregroundStyle(.muted)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Button(action: onMeasure) {
-                Text(estimate == nil ? "Reveal my brain age" : "Measure again").frame(maxWidth: .infinity)
+                Text(model.brainAge == nil ? "Find out yours" : "Measure again").frame(maxWidth: .infinity)
             }
-            // Quiet: the box carries the light.
             .buttonStyle(.cogniQuiet)
         }
+        .padding(.top, 6)
+        .frame(maxWidth: .infinity)
         .cogniGlowCard(padding: 16)
     }
 
-    private func title(_ e: BrainAge.Estimate?, tested: Bool) -> String {
-        if let e { return "Your brain age is \(e.age)" }
-        return tested ? "Unlock your brain age" : "Find out your brain age"
-    }
-
-    private func copy(_ e: BrainAge.Estimate?, tested: Bool) -> String {
-        guard let e else {
-            return tested ? "Your next measurement asks your age once, then reveals it."
-                          : "An adaptive test of reasoning, memory and speed."
+    /// What the number means once there is one, and when the next
+    /// measurement is due. Nothing before the first measurement.
+    private var note: String? {
+        guard let e = model.brainAge else {
+            return model.latest != nil ? "Your next measurement asks your age once, then reveals it." : nil
         }
         let diff = e.age - e.mid
         let versus = diff == 0 ? "In line with your age group"
             : "\(abs(diff)) year\(abs(diff) == 1 ? "" : "s") \(diff < 0 ? "younger" : "older") than your age group"
-        return "\(versus) (\(BrainAge.bandLabel[e.band] ?? "")). Measured \(e.takenAt.shortDay)."
+        let due = model.testDueThisMonth ? " Your \(Date.now.monthName) measurement is due." : ""
+        return "\(versus) (\(BrainAge.bandLabel[e.band] ?? "")). Measured \(e.takenAt.shortDay).\(due)"
     }
 }
 
@@ -398,7 +362,7 @@ private struct BrainData: View {
                     metric("Training time", minutes < 1 && minutes > 0 ? "<1 min" : "\(Int(minutes.rounded())) min")
                     metric("Sessions", "\(records.count)")
                     metric("Accuracy", accuracies.isEmpty ? "—" : "\(Int((accuracies.reduce(0, +) / Double(accuracies.count) * 100).rounded()))%")
-                    metric("Points earned", "\(records.reduce(0) { $0 + $1.xp })")
+                    metric("Screen time earned", "\(records.reduce(0) { $0 + $1.earnedMinutes }) min")
                 }
             }
             .cogniCard()
