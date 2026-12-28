@@ -23,14 +23,14 @@ import SwiftUI
 struct Token: View {
     var size: CGFloat = 18
 
-    private static func gold(_ r: Double, _ g: Double, _ b: Double) -> Color { Color(red: r / 255, green: g / 255, blue: b / 255) }
-    private static var shine: Color { gold(255, 240, 170) }
-    private static var light: Color { gold(255, 221, 92) }
-    private static var mid: Color { gold(255, 190, 20) }
-    private static var deep: Color { gold(232, 150, 0) }
-    private static var groove: Color { gold(205, 125, 0) }
-    private static var mark: Color { gold(168, 98, 0) }
-    private static var edge: Color { gold(176, 104, 0) }
+    fileprivate static func gold(_ r: Double, _ g: Double, _ b: Double) -> Color { Color(red: r / 255, green: g / 255, blue: b / 255) }
+    fileprivate static var shine: Color { gold(255, 240, 170) }
+    fileprivate static var light: Color { gold(255, 221, 92) }
+    fileprivate static var mid: Color { gold(255, 190, 20) }
+    fileprivate static var deep: Color { gold(232, 150, 0) }
+    fileprivate static var groove: Color { gold(205, 125, 0) }
+    fileprivate static var mark: Color { gold(168, 98, 0) }
+    fileprivate static var edge: Color { gold(176, 104, 0) }
 
     var body: some View {
         // The face is nine tenths of the box; the edge shows in the rest.
@@ -85,6 +85,60 @@ private struct Hourglass: Shape {
         p.addLine(to: CGPoint(x: r.midX - neck, y: r.midY))
         p.closeSubpath()
         return p
+    }
+}
+
+/// A pile of tokens for the Shop's unlock cards: stacks of coins lying flat
+/// with one coin standing in front. More minutes, more coins.
+struct TokenPile: View {
+    /// 0, 1 or 2: a few, some, a lot.
+    var level: Int
+
+    /// Each stack: its middle and base as shares of the box, and its coins.
+    /// Back to front.
+    private var stacks: [(x: CGFloat, base: CGFloat, count: Int)] {
+        switch level {
+        case 0: [(0.63, 0.80, 2)]
+        case 1: [(0.66, 0.72, 4), (0.30, 0.80, 3)]
+        default: [(0.50, 0.68, 5), (0.24, 0.80, 3), (0.77, 0.80, 4)]
+        }
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width, h = geo.size.height
+            let coin = level == 0 ? min(w * 0.5, h * 0.62) : min(w * 0.42, h * 0.52)
+            ZStack {
+                Canvas { context, _ in
+                    for stack in stacks {
+                        for i in 0..<stack.count {
+                            // A hair of sideways wobble, so a stack looks stacked by hand.
+                            let wobble = CGFloat([0, 1, -1, 0.6, -0.5, 0.8][i % 6]) * coin * 0.022
+                            draw(in: context, centre: stack.x * w + wobble, bottom: stack.base * h - CGFloat(i) * coin * 0.15, width: coin)
+                        }
+                    }
+                }
+                Token(size: coin)
+                    .rotationEffect(.degrees(-9))
+                    .shadow(color: .black.opacity(0.35), radius: coin * 0.05, y: coin * 0.03)
+                    .position(x: w * (level == 0 ? 0.38 : 0.49), y: h * 0.93 - coin / 2)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func draw(in context: GraphicsContext, centre: CGFloat, bottom: CGFloat, width: CGFloat) {
+        let tall = width * 0.44, edge = width * 0.15
+        let face = CGRect(x: centre - width / 2, y: bottom - edge - tall, width: width, height: tall)
+        var side = Path(ellipseIn: face.offsetBy(dx: 0, dy: edge))
+        side.addRect(CGRect(x: face.minX, y: face.midY, width: width, height: edge))
+        context.fill(side, with: .linearGradient(Gradient(colors: [Token.edge, Token.deep, Token.edge]),
+                                                 startPoint: CGPoint(x: face.minX, y: 0), endPoint: CGPoint(x: face.maxX, y: 0)))
+        let top = Path(ellipseIn: face)
+        context.fill(top, with: .linearGradient(Gradient(colors: [Token.light, Token.mid]),
+                                                startPoint: CGPoint(x: 0, y: face.minY), endPoint: CGPoint(x: 0, y: face.maxY)))
+        context.stroke(top, with: .color(Token.shine.opacity(0.9)), lineWidth: width * 0.025)
+        context.stroke(Path(ellipseIn: face.insetBy(dx: width * 0.12, dy: tall * 0.13)), with: .color(Token.groove), lineWidth: width * 0.022)
     }
 }
 

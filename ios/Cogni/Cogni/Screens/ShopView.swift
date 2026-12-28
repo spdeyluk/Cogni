@@ -105,22 +105,18 @@ struct ShopView: View {
         .frame(maxWidth: .infinity)
     }
 
-    // The price list, then what is locked.
+    // The unlocks and their prices, then what is locked.
     private var priceList: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Unlock your apps")
                 .font(.subheadline)
                 .foregroundStyle(.muted)
                 .padding(.leading, 4)
-            VStack(spacing: 0) {
-                ForEach(ScreenTimeModel.unlockOptions, id: \.self) { m in
-                    priceRow(m)
-                    if m != ScreenTimeModel.unlockOptions.last {
-                        Rectangle().fill(Color.cogniLine).frame(height: 1).padding(.leading, 16)
-                    }
+            HStack(alignment: .center, spacing: 10) {
+                ForEach(Array(ScreenTimeModel.unlockOptions.enumerated()), id: \.element) { index, m in
+                    unlockCard(m, level: index, featured: index == 1)
                 }
             }
-            .background(Color.cogniCard, in: .rect(cornerRadius: 16, style: .continuous))
             statusRow.cogniCard(padding: 14)
             if let problem = st.problem {
                 Text(problem)
@@ -132,29 +128,39 @@ struct ShopView: View {
         }
     }
 
-    // One unlock and its price: lit once the balance covers it. Before any
-    // apps are chosen a tap starts the setup and then asks.
-    private func priceRow(_ m: Int) -> some View {
+    // One unlock as a card: its pile of coins, its price, and the minutes on
+    // a strip along the bottom; the middle one stands taller with a white
+    // strip (owner, 2026-12-28, with a picture of such cards: "can you do
+    // design like this for buying the time"). Lit once the balance covers it.
+    // A tap buys, after a question; before any apps are chosen it starts the
+    // setup first.
+    private func unlockCard(_ m: Int, level: Int, featured: Bool) -> some View {
         let cost = ScreenTimeModel.cost(m)
         let ok = balance >= cost && m <= st.remainingMinutesToday
         return Button { buy(m) } label: {
-            HStack {
-                Text(st.isUnlocked ? "\(m) more minutes" : "\(m) minutes")
-                    .font(.system(size: 17, weight: .medium))
-                    .foregroundStyle(ok ? Color.cogniInk : Color.cogniFaint)
-                Spacer()
+            VStack(spacing: 0) {
+                TokenPile(level: level)
+                    .frame(height: featured ? 92 : 78)
+                    .padding(.horizontal, 6)
+                    .padding(.top, 8)
                 TokenAmount(amount: cost, size: 15)
-                    .foregroundStyle(ok ? Color.cogniInk : Color.cogniFaint)
-                    .padding(.horizontal, 12)
-                    .frame(height: 32)
-                    .background(Color.cogniRaised, in: .capsule)
-                    .opacity(ok ? 1 : 0.55)
+                    .foregroundStyle(.ink)
+                    .padding(.vertical, 8)
+                    .opacity(ok ? 1 : 0.45)
+                Text(st.isUnlocked ? "+\(m) min" : "\(m) min")
+                    .font(.system(size: 16, weight: .semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .foregroundStyle(!ok ? Color.cogniFaint : featured ? Color.cogniOnAccent : Color.cogniInk)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: featured ? 44 : 40)
+                    .background(ok && featured ? Color.cogniAccent : Color.cogniRaised)
             }
-            .padding(.horizontal, 16)
-            .frame(height: 54)
+            .background(Color.cogniCard)
+            .clipShape(.rect(cornerRadius: 16, style: .continuous))
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(UnlockCardStyle())
         .disabled(!ok)
         .accessibilityLabel(ok ? "Unlock your apps for \(m) minutes, \(cost) tokens"
                                : "\(m) minutes, \(cost) tokens. You have \(balance).")
@@ -238,6 +244,15 @@ struct ShopView: View {
                     }
                 }
         }
+    }
+}
+
+/// Gives a little under the finger.
+private struct UnlockCardStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.96 : 1)
+            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
     }
 }
 

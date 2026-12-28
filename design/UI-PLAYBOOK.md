@@ -190,8 +190,14 @@ earn-your-screen-time apps (owner: "change it whatever makes most sense"): they 
 The Shop, top to bottom, as one block in the middle of the screen (stacked under the status
 bar was "too high", resting on the tab bar "too low"): the daily training arc round the token
 balance with "Trained N of 20 min today" and the +20 badge; "1 minute of training = 2"; Train;
-the price list (a row per unlock, price in a grey capsule, dim until affordable); the
-locked-apps row. No navigation bar.
+three unlock cards; the locked-apps row. No navigation bar.
+
+**Unlock cards** (replaced the price rows; owner sent a picture of coin-pile cards, "can you do
+design like this for buying the time"): 5 / 15 / 60 side by side, each a pile of our own coins
+that grows with the minutes (`TokenPile`, drawn in code), the price, and the minutes on a strip
+along the bottom. The middle card is taller with a white strip; the others have grey strips. No
+blue and no light rays: the app stays black, white and gold. Too few tokens: price and minutes
+dim, the piles stay bright. A tap buys after a question; there is no separate Buy button.
 
 ## Result rings (iPhone app, owner 2026-12-28)
 
