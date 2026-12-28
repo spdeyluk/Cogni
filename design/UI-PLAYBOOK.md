@@ -201,7 +201,7 @@ unlocked; six at most, then "+N". No ice, no mascot.
 **Unlock cards** (replaced the price rows; owner sent a picture of coin-pile cards, "can you do
 design like this for buying the time"): 5 / 15 / 60 side by side, each a pile of our own coins
 that grows with the minutes (`TokenPile`, drawn in code), the price, and the minutes on a strip
-along the bottom. A tap picks a card: it stands taller with a white strip. One white **Buy screen
+along the bottom. No card is picked at first; a tap picks one (taller, white strip), a second tap lets go, and buying clears it. Buy is dim until one is picked. One white **Buy screen
 time** button under them buys the picked one, with no further question; Train above is a quiet
 button so the page has one white one. (A white middle card that could not be moved was "always
 selected" to the owner.) No blue and no light rays: the app stays black, white and gold. Too few tokens: price, minutes and Buy

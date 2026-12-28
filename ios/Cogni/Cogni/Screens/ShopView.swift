@@ -14,10 +14,11 @@ struct ShopView: View {
     @Environment(AppModel.self) private var model
     @State private var picking = false
     @State private var draft = FamilyActivitySelection()
-    /// The unlock that is picked, in minutes. `-buy 5|15|60` (screenshots).
-    @State private var picked = {
+    /// The unlock that is picked, in minutes; none at first, and a second tap
+    /// lets go of it (owner, 2026-12-29). `-buy 5|15|60` (screenshots).
+    @State private var picked: Int? = {
         let m = UserDefaults.standard.integer(forKey: "buy")
-        return ScreenTimeModel.unlockOptions.contains(m) ? m : 15
+        return ScreenTimeModel.unlockOptions.contains(m) ? m : nil
     }()
     /// The scroll view's visible height, between the bars.
     @State private var visibleHeight: CGFloat = 600
@@ -98,10 +99,6 @@ struct ShopView: View {
     // The unlocks and their prices, then what is locked.
     private var priceList: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Unlock your apps")
-                .font(.subheadline)
-                .foregroundStyle(.muted)
-                .padding(.leading, 4)
             HStack(alignment: .center, spacing: 10) {
                 ForEach(Array(ScreenTimeModel.unlockOptions.enumerated()), id: \.element) { index, m in
                     unlockCard(m, level: index)
@@ -117,7 +114,7 @@ struct ShopView: View {
             }
             .buttonStyle(.cogniPill)
             .disabled(!canBuy)
-            .accessibilityLabel("Buy \(picked) minutes of screen time for \(ScreenTimeModel.cost(picked)) tokens")
+            .accessibilityLabel(picked.map { "Buy \($0) minutes of screen time for \(ScreenTimeModel.cost($0)) tokens" } ?? "Buy screen time. Pick an amount first.")
             .padding(.bottom, 4)
             VStack(alignment: .leading, spacing: 14) {
                 statusRow
@@ -146,7 +143,7 @@ struct ShopView: View {
         let ok = affordable(m)
         let isPicked = picked == m
         return Button {
-            withAnimation(.snappy(duration: 0.25)) { picked = m }
+            withAnimation(.snappy(duration: 0.25)) { picked = isPicked ? nil : m }
         } label: {
             VStack(spacing: 0) {
                 TokenPile(level: level)
@@ -179,12 +176,14 @@ struct ShopView: View {
     private func affordable(_ m: Int) -> Bool {
         balance >= ScreenTimeModel.cost(m) && m <= st.remainingMinutesToday
     }
-    private var canBuy: Bool { affordable(picked) }
+    private var canBuy: Bool { picked.map(affordable) ?? false }
 
     // Before any apps are chosen there is nothing to unlock: choose first.
     private func buy() {
+        guard let minutes = picked else { return }
         guard st.isSetUp else { startSetup(); return }
-        if st.unlock(minutes: picked, earned: model.tokensEarned) {
+        if st.unlock(minutes: minutes, earned: model.tokensEarned) {
+            withAnimation(.snappy(duration: 0.25)) { picked = nil }
             UINotificationFeedbackGenerator().notificationOccurred(.success)
         }
     }
