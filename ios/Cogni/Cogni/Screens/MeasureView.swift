@@ -222,7 +222,7 @@ struct MeasureSection: View {
                 Button { startMeasurement() } label: {
                     Text("Start a new measurement").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.cogniGlowPill)
+                .buttonStyle(.cogniGlowPill(onCard: true))
                 Text("About \(Measurement.totalMinutes + 2) minutes. Not a clinical or diagnostic assessment.")
                     .font(.caption)
                     .foregroundStyle(.muted)

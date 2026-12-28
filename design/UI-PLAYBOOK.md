@@ -137,17 +137,19 @@ fades up on arrival; hidden under 600px. The ring variable is declared per eleme
 `--bm-angle`, so it cannot sit on :root). Its third use (owner, 2026-12-16) is the curve card on My brain › Measure (`.mz-stage`,
 8 s turn, 22px halo at 22%). Do not reuse the ring anywhere else.
 
-**The measurement's button, iPhone app** (owner, 2026-12-26: "the gradient effect going around
-the boxes, add something of that style in this button", then, on seeing a light running round
-the rim of the white button, "i meant like a gradient feel type of thing"): `.cogniGlowPill` in
-Theme.swift. The fill is one smooth left-to-right gradient in the ring's colours (cool blue
-`#AABDED`, near-white `#EFF0F3` in the middle, lavender `#C6BDF6`) whose light middle slides
-side to side on a 6 s cycle (a mesh of drifting patches was "too cloudy"), with a faint halo
-of the ring's light travelling round the edge behind it (drawn along the path, not as a conic
-gradient, which on a long thin button lights the whole top edge at once). Dark label. Used only
-for the measurement's main action ("Reveal my brain age", "Start the measurement", "Start a new
-measurement", and Home's "Find out yours" under the arc, owner 2026-12-26); every other primary
-button stays the plain white pill. Not on the site yet.
+**The measurement's button, iPhone app**: `.cogniGlowPill` in Theme.swift. Dark like the
+measurement box (card grey, near-white label, 10pt corners) with a 1.5pt hairline, the ring's
+light travelling round that edge on a 6 s cycle, and a faint halo of the same light behind
+(drawn along the path, not as a conic gradient, which on a long thin button lights the whole
+top edge at once). The owner picked it from four shown side by side on Home (2026-12-28); the
+three fills before it all missed: a light on the rim of the white button ("i meant like a
+gradient feel type of thing"), a mesh fill ("too cloudy"), a pale blue-to-lavender gradient
+("i really dont enjoy this design"). Do not go back to a light or pastel fill. Used only for
+the measurement's main action: Home's "Find out yours", "Start the measurement", and "Start a
+new measurement" (`onCard: true` there, one grey lighter because it sits on a card). Inside the
+travelling-light box itself ("Reveal my brain age" on My brain) the button is the quiet grey
+one: the box carries the light, and a second light inside it would be a border in a border.
+Every other primary button stays the plain white pill. Not on the site.
 
 ## Exercise emblems (iPhone app, owner 2026-12-26)
 

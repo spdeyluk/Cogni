@@ -241,7 +241,8 @@ private struct BrainAgeCard: View {
             Button(action: onMeasure) {
                 Text(estimate == nil ? "Reveal my brain age" : "Measure again").frame(maxWidth: .infinity)
             }
-            .buttonStyle(.cogniGlowPill)
+            // Quiet: the box carries the light.
+            .buttonStyle(.cogniQuiet)
         }
         .cogniGlowCard(padding: 16)
     }

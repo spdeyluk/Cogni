@@ -399,53 +399,33 @@ struct CogniPillButtonStyle: ButtonStyle {
     }
 }
 
-// The measurement's own button (owner, 2026-12-26: "the gradient effect going
-// around the boxes, add something of that style in this button", then "i
-// meant like a gradient feel type of thing"). The fill is one smooth gradient
-// in the ring's colours, cool blue to lavender with a light middle that
-// slides slowly from side to side; a faint halo of the same light travels
-// round the edge behind it. One 6 s cycle, like the card's ring; still under
-// Reduce Motion. Only for the measurement's main action.
+// The measurement's own button: dark like the measurement box, with the
+// box's light travelling round its edge and a faint halo of it behind. The
+// owner picked it from four on Home (2026-12-28) after three fills missed: a
+// light on the rim of the white button, a mesh ("too cloudy"), a pale
+// gradient ("i really dont enjoy this design"). One 6 s cycle, like the
+// card's ring; still under Reduce Motion. Only for the measurement's main
+// action, and never inside the travelling-light box itself (two lights, a
+// border in a border): the button there is the quiet one.
 struct CogniGlowPillButtonStyle: ButtonStyle {
     var height: CGFloat = 44
+    /// On a card the fill steps up one grey, so the button still reads.
+    var onCard = false
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var scheme
 
     private static let period = 6.0
 
-    // Light fill for the dark app, slate fill for the light one; the label
-    // sits on all of them with plenty of contrast.
-    private static func tints(dark: Bool) -> (base: Color, warm: Color, cool: Color) {
-        dark ? (Color(red: 0.937, green: 0.941, blue: 0.953),
-                Color(red: 0.776, green: 0.741, blue: 0.965),
-                Color(red: 0.667, green: 0.741, blue: 0.929))
-             : (Color(red: 0.314, green: 0.361, blue: 0.478),
-                Color(red: 0.420, green: 0.376, blue: 0.640),
-                Color(red: 0.235, green: 0.318, blue: 0.520))
-    }
-
-    // One smooth sweep from the cool tint to the warm one, light in the
-    // middle; the light spot slides a little left and right. (A mesh of
-    // drifting patches read as "too cloudy", owner 2026-12-26.)
-    private static func fill(turn: Double, dark: Bool) -> LinearGradient {
-        let t = tints(dark: dark)
-        let middle = 0.5 + 0.16 * sin(turn * 2 * .pi)
-        return LinearGradient(stops: [.init(color: t.cool, location: 0),
-                                      .init(color: t.base, location: middle),
-                                      .init(color: t.warm, location: 1)],
-                              startPoint: .leading, endPoint: .trailing)
-    }
-
     func makeBody(configuration: Configuration) -> some View {
-        let dark = scheme == .dark
         let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
+        let fill: Color = configuration.isPressed ? .cogniLine : (onCard ? .cogniRaised : .cogniCard)
         configuration.label
             .labelStyle(.titleOnly)
             .font(.system(size: 16, weight: .medium))
             .kerning(0.16)
             .lineLimit(1)
-            .foregroundStyle(Color.cogniOnAccent)
+            .foregroundStyle(Color.cogniInkStrong)
             .padding(.horizontal, 22)
             .frame(minHeight: height)
             .background {
@@ -453,13 +433,14 @@ struct CogniGlowPillButtonStyle: ButtonStyle {
                     let turn = reduceMotion ? 0.9
                         : context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: Self.period) / Self.period
                     ZStack {
-                        // The halo shows outside the fill, on the card.
-                        GlowComet(turn: turn, colors: Color.glowRing(dark: dark), lineWidth: 6, cornerRadius: 10)
+                        // The halo shows outside the fill.
+                        GlowComet(turn: turn, colors: Color.glowRing, lineWidth: 6, cornerRadius: 10)
                             .padding(-2)
                             .blur(radius: 7)
-                            .opacity(dark ? 0.7 : 0.45)
-                        shape.fill(Self.fill(turn: turn, dark: dark))
-                        shape.fill(Color.black.opacity(configuration.isPressed ? 0.12 : 0))
+                            .opacity(scheme == .dark ? 0.6 : 0.4)
+                        shape.fill(fill)
+                        shape.strokeBorder(Color.glowRing[0], lineWidth: 1.5)
+                        GlowComet(turn: turn, colors: Color.glowRing, lineWidth: 1.5, cornerRadius: 10)
                     }
                 }
             }
@@ -545,7 +526,9 @@ extension ButtonStyle where Self == CogniPillButtonStyle {
 
 extension ButtonStyle where Self == CogniGlowPillButtonStyle {
     static var cogniGlowPill: CogniGlowPillButtonStyle { CogniGlowPillButtonStyle() }
-    static func cogniGlowPill(height: CGFloat) -> CogniGlowPillButtonStyle { CogniGlowPillButtonStyle(height: height) }
+    static func cogniGlowPill(height: CGFloat = 44, onCard: Bool = false) -> CogniGlowPillButtonStyle {
+        CogniGlowPillButtonStyle(height: height, onCard: onCard)
+    }
 }
 
 extension ButtonStyle where Self == CogniQuietButtonStyle {
