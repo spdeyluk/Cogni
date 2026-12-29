@@ -41,7 +41,7 @@ final class NBackSession {
     @ObservationIgnored private var hapticCount = 0
     @ObservationIgnored private var nextLevel: Int?
     @ObservationIgnored private var progressed = false
-    @ObservationIgnored private var synthesizer: AVSpeechSynthesizer?
+    @ObservationIgnored private var letters: [String: AVAudioPlayer] = [:]
     @ObservationIgnored private var audioActive = false
 
     /// Autoplay plays a short round so the result can be screenshotted.
@@ -160,7 +160,7 @@ final class NBackSession {
 
     func stop() {
         accepting = false
-        synthesizer?.stopSpeaking(at: .immediate)
+        letters.values.forEach { $0.stop() }
         if audioActive {
             try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
             audioActive = false
@@ -236,29 +236,29 @@ final class NBackSession {
 
     // MARK: Sound
 
-    /// The letters are spoken on device (the site's browser-voice fallback);
-    /// nothing is downloaded.
+    /// The site's recorded letters, trimmed and matched in loudness. All are
+    /// loaded up front so a letter starts with its trial.
     private func startAudio() {
         let session = AVAudioSession.sharedInstance()
         try? session.setCategory(.playback, mode: .spokenAudio, options: [.mixWithOthers])
         try? session.setActive(true)
         audioActive = true
-        let synthesizer = AVSpeechSynthesizer()
-        self.synthesizer = synthesizer
-        // Warm the voice so the first letter isn't late.
-        let warm = AVSpeechUtterance(string: " ")
-        warm.volume = 0
-        synthesizer.speak(warm)
+        for letter in NBackStimuli.letters {
+            guard let url = Bundle.main.url(forResource: "letter-\(letter.lowercased())", withExtension: "wav"),
+                  let player = try? AVAudioPlayer(contentsOf: url) else {
+                assertionFailure("No recording for \(letter)")
+                continue
+            }
+            player.prepareToPlay()
+            letters[letter] = player
+        }
     }
 
     private func speak(_ letter: String) {
-        guard let synthesizer else { return }
-        synthesizer.stopSpeaking(at: .immediate)
-        let utterance = AVSpeechUtterance(string: letter)
-        utterance.voice = AVSpeechSynthesisVoice(language: "en-US")
-        utterance.rate = min(AVSpeechUtteranceMaximumSpeechRate, AVSpeechUtteranceDefaultSpeechRate * 1.15)
-        utterance.volume = 0.85
-        synthesizer.speak(utterance)
+        letters.values.forEach { if $0.isPlaying { $0.stop() } }
+        guard let player = letters[letter] else { return }
+        player.currentTime = 0
+        player.play()
     }
 
     // MARK: Autoplay
