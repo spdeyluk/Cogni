@@ -281,13 +281,12 @@ categories"); the tiles.
 
 ## Exercise tiles (iPhone app, owner 2026-12-29)
 
-Two tiles to a row, 170 pt tall, 22 pt corners. **One surface, lit**: near-black, soft white light
-from the top right corner (20%), a faint pool of light behind the icon, the icon white at the top
-falling to 45% at the bottom with a soft glow, a 1 pt edge that goes from 28% white at the top to
-5% at the bottom, the name in semibold at the bottom left. Picked from three over a huge cropped
-icon and over light coloured by category. What it replaced "didnt feel premium": flat grey, the
-name centred on a second grey strip. The owner's reference was a brand board (one soft light over
-everything, few words, no hard divisions); take that from it, not its purple.
+Two tiles to a row, 170 pt tall, on the app's plain card (`cogniCard`, 16 pt corners): the icon
+in the middle of the upper part, the name in semibold at the bottom left, nothing dividing them.
+"The text and icon placement is really good now." Tried and turned down: the name centred on a
+second grey strip ("dont feel premium"), and the same placement on a lit surface with a gradient,
+glow and shiny edge ("doesnt look bad but its too different now"). Lesson: one card may not have
+its own material; change the surface everywhere or nowhere.
 
 ## Exercise icons (iPhone app, owner 2026-12-28)
 

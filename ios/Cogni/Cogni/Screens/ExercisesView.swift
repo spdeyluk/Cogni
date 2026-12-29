@@ -72,14 +72,13 @@ private struct ExerciseLibrary: View {
     }
 }
 
-// One exercise as a tile, two to a row: one dark surface with soft white light
-// falling in from the top corner, the icon lit from above over a faint pool of
-// light, a hairline edge that catches the light, the name bottom left.
-// Picked by the owner on 2026-12-29 from three (also: the icon huge and
-// cropped, the light coloured by category) after "these boxes dont feel
-// premium" of a flat grey tile with the name on a second grey strip. The tile
-// is dark in light appearance too. Description and tags are on the sheet; the
-// acronym in brackets is left off here.
+// One exercise as a tile, two to a row: the icon in the middle, the name
+// bottom left, on the same plain card as everything else in the app. The
+// placement came with a lit, glowing version (owner, 2026-12-29: "the text and
+// icon placement is really good now", but the surface was "too different");
+// before that the name sat centred on a second grey strip and "didnt feel
+// premium". Description and tags are on the sheet; the acronym in brackets is
+// left off here.
 private struct ExerciseCard: View {
     let exercise: Exercise
     let locked: Bool
@@ -88,43 +87,30 @@ private struct ExerciseCard: View {
     private var name: String { exercise.name.components(separatedBy: " (").first ?? exercise.name }
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
         Button(action: onOpen) {
             ZStack {
-                Color(white: 0.07)
-                RadialGradient(colors: [.white.opacity(0.2), .clear],
-                               center: UnitPoint(x: 0.85, y: -0.1), startRadius: 0, endRadius: 190)
-                RadialGradient(colors: [.white.opacity(0.08), .clear],
-                               center: UnitPoint(x: 0.5, y: 0.4), startRadius: 0, endRadius: 80)
-                LinearGradient(colors: [.white, .white.opacity(0.45)], startPoint: .top, endPoint: .bottom)
-                    .frame(width: 88, height: 88)
-                    .mask { ExerciseIcon(exercise: exercise, size: 88) }
-                    .shadow(color: .white.opacity(0.25), radius: 14)
+                ExerciseIcon(exercise: exercise, size: 88)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .padding(.bottom, 38)
                 Text(name)
                     .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.ink)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
                     .padding(14)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
             }
             .frame(height: 170)
-            .clipShape(shape)
-            .overlay {
-                shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.28), .white.opacity(0.05)],
-                                                  startPoint: .top, endPoint: .bottom), lineWidth: 1)
-            }
+            .background(Color.cogniCard, in: shape)
             .overlay(alignment: .topTrailing) {
                 if locked {
-                    Image(systemName: "lock.fill").font(.caption).foregroundStyle(.white.opacity(0.6)).padding(14)
+                    Image(systemName: "lock.fill").font(.caption).foregroundStyle(.muted).padding(14)
                 }
             }
             .contentShape(shape)
         }
         .buttonStyle(.plain)
-        .environment(\.colorScheme, .dark)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(exercise.name), \(exercise.tags.joined(separator: ", "))\(locked ? ", locked" : "")")
         .accessibilityAddTraits(.isButton)
