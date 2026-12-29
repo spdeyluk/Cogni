@@ -79,6 +79,17 @@ flag makes the session a fresh guest that never syncs; `?tester=0` clears it.
 - Every update message to the owner ends with the tester link **https://getcogni.app/?tester=1**.
   They walk each change as a new visitor.
 
+## Who does what (owner, 2026-12-29)
+
+- **UI design lead of the iPhone app: GPT-6.3-Astra** (Codex, in Orca, workspace `astra-design`,
+  its own branch). It owns the look: layout, type, colour, motion, components, and
+  `design/UI-PLAYBOOK.md`. When it and another agent disagree on looks, Astra decides; the owner
+  decides over everyone.
+- **Everything else** (features, scoring, tokens and Screen Time, data, the website, merging to
+  `main`) stays with whoever the owner is working with, normally Claude in the main checkout.
+  Other agents do not restyle iPhone screens on their own; they hand looks to Astra.
+- Work on a branch in your own worktree, one page per agent, and never edit someone else's.
+
 ## Design rules
 
 1. `design/kled-reference.md` is the measured reference; `design/UI-PLAYBOOK.md` is how it is
