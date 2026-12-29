@@ -279,12 +279,15 @@ or one "New playlist" row while there are none; four equal category chips on
 one line, All / Memory / Focus / Logic, each exercise in exactly one ("instead of a billion
 categories"); the tiles.
 
-## Exercise tiles (iPhone app, owner 2026-12-28)
+## Exercise tiles (iPhone app, owner 2026-12-29)
 
-Two tiles to a row: large icon, bold name on a lighter strip along the
-bottom, the same build as the Shop's unlock cards. No description, tier name or tags on the tile
-(they are on the sheet). Picked from three over slim rows and big banners. This replaces the
-site's card with a foot, in the app only.
+Two tiles to a row, 170 pt tall, 22 pt corners. **One surface, lit**: near-black, soft white light
+from the top right corner (20%), a faint pool of light behind the icon, the icon white at the top
+falling to 45% at the bottom with a soft glow, a 1 pt edge that goes from 28% white at the top to
+5% at the bottom, the name in semibold at the bottom left. Picked from three over a huge cropped
+icon and over light coloured by category. What it replaced "didnt feel premium": flat grey, the
+name centred on a second grey strip. The owner's reference was a brand board (one soft light over
+everything, few words, no hard divisions); take that from it, not its purple.
 
 ## Exercise icons (iPhone app, owner 2026-12-28)
 
