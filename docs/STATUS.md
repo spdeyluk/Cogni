@@ -520,3 +520,7 @@ Newest first inside each section. Dates are absolute.
 - 2026-12-29 (iOS, voices). Owner: "all the voice things are very bad rn". The iPhone N-Back used Apple's synthetic voice; the good recordings were always in `public/assets/audio/nback-letters` (site only). N-Back now plays those: six letters (B K M R S T) in `ios/Cogni/Cogni/Resources/letter-*.wav`, leading silence trimmed, loudness matched to about -21 LUFS. Built; not listened to by the agent.
   - TODO, still synthetic because no recordings exist: Cognitive Control digits 1 to 9, and "stop" in Inhibitory Control. Generate them in the same voice as the letters. Ask the owner which tool and voice made the letters.
   - The site: letters recorded; digits and other words use the browser's voice.
+- **2026-12-30** Onboarding storyboard (Claude, proposal only, nothing in the app yet): `design/onboarding/index.html`, open it
+  in a browser. Eight screens: welcome, one question, days a year, one Grid Memory round, +100 credits, choose apps, locked, Home.
+  Reminder, brain age and Pro come later. Open for the owner: the flow itself and the first-round gift of 100 credits (a new rule;
+  a normal round pays far less). After approval Astra designs the final screens and Claude does the logic.
