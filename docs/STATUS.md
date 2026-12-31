@@ -563,3 +563,7 @@ Newest first inside each section. Dates are absolute.
   starting point, blurred IQ test, choose apps, Cogni Pro. Not approved yet.
 - **2026-12-31** Onboarding, owner: "i didnt want you to copy the raining effect". The falling lines are gone for good; do not bring them
   back in the real build. The reference is for mood and flow, not for its signature effects.
+- **2026-12-31** Onboarding, owner: "the exercises are a bit too easy imo" (read as the three onboarding tests). Memory is now three rounds of
+  5, 6 and 7 random tiles; logic is two 3x3 matrices (shape plus hand angle, then exclusive-or dots); speed is 4x4 patterns that differ in
+  one tile, as many as possible in 15 s, wrong answers cost one. A miss moves on, never blocks. The starting point follows how you play;
+  the cut-offs are placeholders, not norms.
