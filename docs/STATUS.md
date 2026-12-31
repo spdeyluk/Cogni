@@ -555,3 +555,6 @@ Newest first inside each section. Dates are absolute.
 - **2026-12-31** Onboarding, owner: "i want the thing more in cogni UI, just a bit". Same 16 screens, now with the mono ground and light,
   filled soft boxes, medium-weight titles, thin big numbers, white buttons and the app's score rings on the first look. Line drawings,
   falling lines, centered text and life in weeks stay. The flat black version is commit 9e30338. Not approved yet.
+- **2026-12-31** Onboarding, owner: "why is the 'how old are you' so misaligned". Titles now end at one fixed line and answers start at one
+  fixed line on every question, with equal box heights, however many answers there are. Never center a question by its own height. Keep
+  this in the real build.
