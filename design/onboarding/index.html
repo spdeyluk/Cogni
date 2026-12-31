@@ -14,7 +14,7 @@ p{margin:0}.lead{color:#4a5877;max-width:62ch}
 @media(min-width:1700px){main{max-width:2100px}.sheet{grid-template-columns:repeat(8,minmax(0,1fr))}}
 /* phone: every size is in points of a 402 pt iPhone */
 .p{container-type:inline-size;aspect-ratio:402/874;width:100%;border-radius:13%/6%;overflow:hidden;position:relative;color:#fffaf8;background:#0c0c0c;--pt:.24876cqw}
-.s{position:absolute;inset:0;display:flex;flex-direction:column;padding:calc(var(--pt)*78) calc(var(--pt)*25) calc(var(--pt)*42);font-size:calc(var(--pt)*17);line-height:1.35;letter-spacing:-.015em;
+.s{position:absolute;inset:0;display:flex;flex-direction:column;padding:calc(var(--pt)*78) calc(var(--pt)*25) calc(var(--pt)*84);font-size:calc(var(--pt)*17);line-height:1.35;letter-spacing:-.015em;
 --g:#0c0c0c;--mu:#b4b4b4;--li:#3f3f3f;--sh:#1a1a1acc;--ra:#2a2a2a;--ac:#e4e4e4;--co:#f2f2f2;--ti:#262626;--at:#fafafa;--on:#161616;--ti:#1c1c1c;--ra:#242424;--li:#333;--tr:#3a3a3a;background:radial-gradient(120% 42% at var(--x,85%) 0%,#5858588c,#5858582e 55%,transparent),#0c0c0c}
 .s::before{content:"";position:absolute;top:calc(var(--pt)*13);left:50%;width:calc(var(--pt)*122);height:calc(var(--pt)*36);translate:-50%;border-radius:99px;background:#000}
 .t{font-size:calc(var(--pt)*34);line-height:1.1;font-weight:500;letter-spacing:-.035em;text-wrap:balance}
@@ -34,6 +34,8 @@ p{margin:0}.lead{color:#4a5877;max-width:62ch}
 .h{font-size:calc(var(--pt)*22);font-weight:500;letter-spacing:-.03em}
 .line{display:flex;justify-content:space-between;align-items:center;padding:calc(var(--pt)*14) 0}
 .tabs{display:flex;justify-content:space-around;width:78%;margin:calc(var(--pt)*18) auto 0;padding:calc(var(--pt)*16) 0;border-radius:99px;background:var(--ra);font-size:calc(var(--pt)*13);color:var(--mu);flex:none}.tabs b{all:unset;color:#fffaf8}
+.q,.tabs{margin-bottom:calc(var(--pt)*-46)}
+.mid{padding-top:calc(var(--pt)*178)}.mid .f{justify-content:flex-start;padding-top:calc(var(--pt)*44)}
 .blur{filter:blur(calc(var(--pt)*13))}
 .later{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:20px}.later b{display:block;font-weight:600}.later p{color:#4a5877;font-size:15px}@media(max-width:760px){.later{grid-template-columns:1fr;gap:16px}}
 dialog{border:0;padding:0;background:none;max-width:none;max-height:none;margin:auto;overflow:visible}dialog::backdrop{background:#0d1730e6}
@@ -60,7 +62,7 @@ const tabs='<div class="tabs"><b>Home</b><span>Exercises</span><span>My brain</s
 const S=[
 ['Welcome','One promise, one button.',()=>sp+img('Four','','')
  .replace('class=""','style="width:74%;margin:0 auto calc(var(--pt)*64)"')+top3('Train your brain.<br>Earn your screen time.')+`<div style="height:calc(var(--pt)*36)"></div>`+cta('Get started'),'50%','34%'],
-['One question','The only thing we ask.',()=>top3('How long are you on your phone each day?')+sp+[2,4,6,8].map(h=>`<button class="o ${h==hours?'on':''}" data-h="${h}">${h==8?'8 hours or more':h+' hours'}</button>`).join('')+sp+cta('Continue'),'10%','22%'],
+['One question','The only thing we ask.',()=>top3('How long are you on your phone each day?')+'<div style="height:calc(var(--pt)*30)"></div>'+[2,4,6,8].map(h=>`<button class="o ${h==hours?'on':''}" data-h="${h}">${h==8?'8 hours or more':h+' hours'}</button>`).join('')+sp+cta('Continue'),'10%','22%'],
 ['The wake-up','Their own answer, as days of the year.',()=>`<div class="n">${days()}</div><div class="t" style="margin-top:calc(var(--pt)*8)">days a year on your phone</div><div class="f"><div class="dots">${Array.from({length:365},(_,i)=>`<i class="${i<days()?'on':''}"></i>`).join('')}</div></div>`+cta('Change that'),'90%','14%'],
 ['Play a round','They learn by doing. Easy to win.',()=>top3('Remember these tiles','Then tap them back.')+`<div class="f"><div class="g">${Array.from({length:25},(_,i)=>`<button aria-label="Tile ${i+1}" data-i="${i}" class="${T.includes(i)?'on':''}"></button>`).join('')}</div></div>`+q('Skip'),'50%','50%'],
 ['First reward','Training now equals time.',()=>`<div class="f">${img('Two').replace('class=""','style="width:76%"')}<div class="n" style="margin-top:calc(var(--pt)*20)">+100</div><div class="t" style="font-size:calc(var(--pt)*26);margin-top:calc(var(--pt)*12)">You earned 5 minutes</div></div>`+cta('Choose my apps'),'50%','36%'],
@@ -72,7 +74,7 @@ const S=[
 ['Day two','The big test, once they trust the app.',()=>top3('Find out your brain age','A longer test. Pick a quiet moment.')+`<div class="f"><div class="n blur" style="font-size:calc(var(--pt)*150)">24</div></div>`+cta('Start measurement')+q('Later'),'50%','46%'],
 ['After the results','Pro comes when there is something to open.',()=>`<div style="color:var(--ac)">Cogni Pro</div>`+top3('See your full report')+`<div class="f" style="align-items:stretch">${['Every exercise','Training history','Full IQ report'].map(x=>`<div class="line" style="border-bottom:calc(var(--pt)*1) solid var(--li);font-size:calc(var(--pt)*20);padding:calc(var(--pt)*20) 0">${x}</div>`).join('')}</div>`+cta('See plans')+q('Not now'),'92%','20%']];
 const T=[6,12,18];
-const phone=i=>`<div class="p"><div class="s" style="--x:${S[i][3]};--y:${S[i][4]}">${S[i][2]()}</div></div>`;
+const phone=i=>`<div class="p"><div class="s ${[1,2,3,5,10,11].includes(i)?'mid':''}" style="--x:${S[i][3]};--y:${S[i][4]}">${S[i][2]()}</div></div>`;
 const draw=()=>{[['a',0,8],['b',8,12]].forEach(([id,f,t])=>{$(id).innerHTML=S.slice(f,t).map((s,j)=>`<button data-n="${f+j}" aria-label="Enlarge ${s[0]}">${phone(f+j).replace(/<button/g,'<div').replace(/<\/button>/g,'</div>')}<b>${s[0]}</b><small>${s[1]}</small></button>`).join('')})};
 const show=i=>{cur=(i+S.length)%S.length;run++;$('z').innerHTML=phone(cur);if(cur==3)play(run)};
 const play=r=>{const c=[...$('z').querySelectorAll('.g button')],t=$('z').querySelector('.t');let left=new Set(T),live=false;

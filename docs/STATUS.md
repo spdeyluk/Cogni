@@ -531,3 +531,5 @@ Newest first inside each section. Dates are absolute.
 - **2026-12-31** DECIDED, color: owner picked **Subtle mono** ("subtle mono looks good") over Cobalt: near-black, neutral greys,
   one faint grey light at the top, gold coins the only strong color. Astra builds it on its branch; Cobalt kept as local tag
   `saved/cobalt-default`. The onboarding storyboard is recolored to match; its flow is not approved yet.
+- **2026-12-31** Onboarding storyboard, owner: "why is the text so high on these?" Headings now sit lower, grouped with their
+  content instead of pinned to the top edge, and the main button is at the same height on every onboarding screen. Keep this in the real build.
