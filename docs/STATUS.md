@@ -524,3 +524,5 @@ Newest first inside each section. Dates are absolute.
   in a browser. Eight screens: welcome, one question, days a year, one Grid Memory round, +100 credits, choose apps, locked, Home.
   Reminder, brain age and Pro come later. Open for the owner: the flow itself and the first-round gift of 100 credits (a new rule;
   a normal round pays far less). After approval Astra designs the final screens and Claude does the logic.
+- **2026-12-31** Color comparison for the owner (mockups, no decision yet): `design/onboarding/colors.html` shows black and white,
+  subtle blue and the current Cobalt on four screens. Cobalt stays until the owner picks.
