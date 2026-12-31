@@ -533,3 +533,8 @@ Newest first inside each section. Dates are absolute.
   `saved/cobalt-default`. The onboarding storyboard is recolored to match; its flow is not approved yet.
 - **2026-12-31** Onboarding storyboard, owner: "why is the text so high on these?" Headings now sit lower, grouped with their
   content instead of pinned to the top edge, and the main button is at the same height on every onboarding screen. Keep this in the real build.
+- **2026-12-31** iPhone color: Mono is built on Astra's branch (3cde7b6), not merged yet.
+- **2026-12-31** Look reference from the owner ("i love this UI so clean and professional"): an achievements screen with metal medals.
+  What works in it: near-black page, cards only a shade lighter with no outlines, one big 3D metal object as the hero of a sheet,
+  large centered title, one small grey line, one small pill, lots of air; medals not earned yet are only a faint outline.
+  Mood only, never copy the medal shapes. Nothing asked for yet: medals page, sheets, or both is the owner's call.
