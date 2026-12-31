@@ -552,3 +552,6 @@ Newest first inside each section. Dates are absolute.
   - Life in weeks is arithmetic: hours a day times the years left until 80. "Cut that in half" is half of it, not a promised result.
   - The short test shows a rough start for memory, logic and speed only; brain age stays with the full test.
   - Open: the 100 credit gift, whether the offer belongs in onboarding, and how the short test is scored.
+- **2026-12-31** Onboarding, owner: "i want the thing more in cogni UI, just a bit". Same 16 screens, now with the mono ground and light,
+  filled soft boxes, medium-weight titles, thin big numbers, white buttons and the app's score rings on the first look. Line drawings,
+  falling lines, centered text and life in weeks stay. The flat black version is commit 9e30338. Not approved yet.
