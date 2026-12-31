@@ -528,3 +528,6 @@ Newest first inside each section. Dates are absolute.
   subtle blue and the current Cobalt on four screens. Cobalt stays until the owner picks.
 - **2026-12-31** Owner on the flat black version: "no but black and white like as in mono, same as the blue with the gradients".
   `design/onboarding/colors.html` now shows Mono, Subtle mono, Subtle blue and current Cobalt. No pick yet.
+- **2026-12-31** DECIDED, color: owner picked **Subtle mono** ("subtle mono looks good") over Cobalt: near-black, neutral greys,
+  one faint grey light at the top, gold coins the only strong color. Astra builds it on its branch; Cobalt kept as local tag
+  `saved/cobalt-default`. The onboarding storyboard is recolored to match; its flow is not approved yet.
