@@ -538,3 +538,7 @@ Newest first inside each section. Dates are absolute.
   What works in it: near-black page, cards only a shade lighter with no outlines, one big 3D metal object as the hero of a sheet,
   large centered title, one small grey line, one small pill, lots of air; medals not earned yet are only a faint outline.
   Mood only, never copy the medal shapes. Nothing asked for yet: medals page, sheets, or both is the owner's call.
+- **2026-12-31** Owner: Easy / Medium / Hard are for normal people; "hardcore mindbuilders" need an advanced settings page. Sent to Astra:
+  setup sheets of RRT, N-Back, CCT and ICT become a simple page (difficulty in plain words, length, Start) plus a separate Advanced
+  page with every existing setting; custom setups are remembered. Open: credits are paid per trial, so very fast custom settings earn
+  faster (Claude, scoring).
