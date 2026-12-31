@@ -526,3 +526,5 @@ Newest first inside each section. Dates are absolute.
   a normal round pays far less). After approval Astra designs the final screens and Claude does the logic.
 - **2026-12-31** Color comparison for the owner (mockups, no decision yet): `design/onboarding/colors.html` shows black and white,
   subtle blue and the current Cobalt on four screens. Cobalt stays until the owner picks.
+- **2026-12-31** Owner on the flat black version: "no but black and white like as in mono, same as the blue with the gradients".
+  `design/onboarding/colors.html` now shows Mono, Subtle mono, Subtle blue and current Cobalt. No pick yet.
