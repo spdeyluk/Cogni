@@ -561,3 +561,5 @@ Newest first inside each section. Dates are absolute.
 - **2026-12-31** Onboarding, owner: only two test examples were shown, swap the reward and the starting point, and show the blurred full IQ
   screen after the starting point. Now 18 screens; the end runs memory, logic, speed (same or different, timed), +100 credits,
   starting point, blurred IQ test, choose apps, Cogni Pro. Not approved yet.
+- **2026-12-31** Onboarding, owner: "i didnt want you to copy the raining effect". The falling lines are gone for good; do not bring them
+  back in the real build. The reference is for mood and flow, not for its signature effects.
