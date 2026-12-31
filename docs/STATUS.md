@@ -567,3 +567,5 @@ Newest first inside each section. Dates are absolute.
   5, 6 and 7 random tiles; logic is two 3x3 matrices (shape plus hand angle, then exclusive-or dots); speed is 4x4 patterns that differ in
   one tile, as many as possible in 15 s, wrong answers cost one. A miss moves on, never blocks. The starting point follows how you play;
   the cut-offs are placeholders, not norms.
+- **2026-12-31** Onboarding, owner: "remove the speed exercise". The onboarding tests are now memory and logic only, 17 screens, and the
+  starting point shows those two rings. Speed stays in the full IQ test and in the app.
