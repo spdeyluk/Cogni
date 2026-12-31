@@ -542,3 +542,13 @@ Newest first inside each section. Dates are absolute.
   setup sheets of RRT, N-Back, CCT and ICT become a simple page (difficulty in plain words, length, Start) plus a separate Advanced
   page with every existing setting; custom setups are remembered. Open: credits are paid per trial, so very fast custom settings earn
   faster (Claude, scoring).
+- **2026-12-31** iPhone setup pages: simple page + Advanced built on Astra's branch (d833c28), not merged. Owner asked to see the whole
+  design before the merge ("show me first"); a gallery of 15 real screenshots was shown, no answer yet.
+- **2026-12-31** Onboarding, second version. Owner gave a screen recording of another app as the style he wants (pure black, thin white line
+  drawings, centered text that fades in line by line, falling lines, one outlined question per screen, "life in weeks", big years, offer
+  at the end) plus "training the brain to earn points to earn screen time" and "a little brain measurement". `design/onboarding/index.html`
+  is that version: 16 screens, own drawings and words. The first version is `first-idea.html`. Still a drawing, not approved.
+  - Left out on purpose: reviews and user counts (we have none that are real) and a fake "building your experience" wait.
+  - Life in weeks is arithmetic: hours a day times the years left until 80. "Cut that in half" is half of it, not a promised result.
+  - The short test shows a rough start for memory, logic and speed only; brain age stays with the full test.
+  - Open: the 100 credit gift, whether the offer belongs in onboarding, and how the short test is scored.
