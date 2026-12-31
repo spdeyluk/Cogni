@@ -569,3 +569,7 @@ Newest first inside each section. Dates are absolute.
   the cut-offs are placeholders, not norms.
 - **2026-12-31** Onboarding, owner: "remove the speed exercise". The onboarding tests are now memory and logic only, 17 screens, and the
   starting point shows those two rings. Speed stays in the full IQ test and in the app.
+- **2026-12-31** Wording, owner: "i like the language 'unrot' or 'reverse brainrot'". Used in the onboarding storyboard. A direct competitor is
+  named "Unrot: Earn your Screen Time" (App Store id 6746537171: lock apps, earn credits, unlock), so "reverse brainrot" leads and
+  "unrot" is only a verb inside the app, never a name, store title or headline next to "earn your screen time". Say "helps you reverse",
+  never promise a medical result.
